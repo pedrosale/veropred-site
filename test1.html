@@ -370,13 +370,21 @@ backdrop-filter: blur(8px);
         </div>
     </section>
 
+<section class="card" style="margin-top:18px;">
+    <h2>4. Sugestão de jogos por quarta-feira</h2>
+    <div class="status">
+        Sugestões automáticas considerando disponibilidade e priorizando quem tem menos jogos.
+    </div>
+    <div class="history" id="suggestions"></div>
+</section>
+
     <section class="card" style="margin-top:18px;">
-        <h2>4. Histórico de jogos</h2>
+        <h2>5. Histórico de jogos</h2>
         <div class="history" id="history"></div>
     </section>
 
     <section class="card" style="margin-top:18px;">
-        <h2>5. Participantes</h2>
+        <h2>6. Participantes</h2>
 
         <label>Nome do jogador</label>
         <input id="playerName" placeholder="Ex: Pedro" />
@@ -387,7 +395,7 @@ backdrop-filter: blur(8px);
     </section>
 	
 	<section class="card" style="margin-top:18px;">
-    <h2>6. Administração</h2>
+    <h2>7. Administração</h2>
     <div class="status">
         Use apenas se quiser apagar todos os jogadores, resultados, confrontos e disponibilidades.
     </div>
@@ -490,6 +498,68 @@ function normalizeState() {
         }
     }
 }
+}
+
+function suggestMatchesByDate() {
+    const playedIds = new Set(state.matches.map(m => m.id));
+    const pendingMatches = state.schedule.filter(m => !playedIds.has(m.id));
+    const gamesCount = {};
+
+    state.players.forEach(player => {
+        gamesCount[player] = state.matches.filter(m =>
+            m.playerA === player || m.playerB === player
+        ).length;
+    });
+
+    return wednesdays2026.map(date => {
+        const availablePlayers = state.players.filter(player =>
+            state.availability?.[player]?.[date] !== false
+        );
+
+        const possibleMatches = pendingMatches
+            .filter(m =>
+                availablePlayers.includes(m.playerA) &&
+                availablePlayers.includes(m.playerB)
+            )
+            .sort((a, b) => {
+                const totalA = gamesCount[a.playerA] + gamesCount[a.playerB];
+                const totalB = gamesCount[b.playerA] + gamesCount[b.playerB];
+
+                return totalA - totalB;
+            });
+
+        return {
+            date,
+            match: possibleMatches[0] || null
+        };
+    });
+}
+
+function renderSuggestions() {
+    const container = document.getElementById("suggestions");
+    const suggestions = suggestMatchesByDate();
+
+    container.innerHTML = suggestions.map(item => {
+        if (!item.match) {
+            return `
+                <div class="match">
+                    <div>
+                        <strong>${formatDateBR(item.date)}</strong><br>
+                        <small>Nenhum confronto possível com a disponibilidade atual.</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="match">
+                <div>
+                    <strong>${formatDateBR(item.date)} · ${item.match.playerA} x ${item.match.playerB}</strong><br>
+                    <small>Sugestão automática: ambos disponíveis e com menor volume de jogos.</small>
+                </div>
+            </div>
+        `;
+    }).join("");
 }
 
 async function saveState() {
@@ -835,6 +905,7 @@ function render() {
     renderMatchSelect();
     renderRanking();
     renderAvailability();
+    renderSuggestions();
     renderHistory();
     renderPlayers();
     renderStatus();
