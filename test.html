@@ -8,21 +8,21 @@
 <!-- Tipografia Editorial Premium -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Georgia:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Georgia:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --bg: #030303;
+    --bg: #020202;
     --gold: #c8944f;
     --gold2: #f1c27a;
-    --gold-glow: rgba(241, 194, 122, 0.15);
-    --text: #f4efe7;
-    --muted: #9e917d;
-    --border: rgba(229, 178, 100, 0.12);
-    --panel-bg: rgba(7, 6, 5, 0.75);
+    --gold-glow: rgba(241, 194, 122, 0.08);
+    --text: #f5f0e8;
+    --muted: #8a7e6e;
+    --border: rgba(229, 178, 100, 0.08);
     --font-serif: 'Georgia', serif;
     --font-sans: 'Plus Jakarta Sans', sans-serif;
-    --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-cinema: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-fast: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 * {
@@ -37,196 +37,221 @@ body {
     color: var(--text);
     font-family: var(--font-sans);
     overflow: hidden;
-    perspective: 1000px;
+    perspective: 1200px;
+    letter-spacing: -0.01em;
 }
 
-/* Fundo Estelar/Neural Dinâmico */
+/* Campo Cognitivo Atmosférico (Canvas) */
 canvas {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    transition: opacity 1s ease;
+    mix-blend-mode: screen;
+    transition: filter 1s ease;
 }
 
-/* Layout Principal */
+/* Layout Estrutural */
 .page {
     position: relative;
     z-index: 2;
     width: 100vw;
     height: 100vh;
     display: grid;
-    grid-template-columns: minmax(720px, 1fr) minmax(540px, 640px);
+    grid-template-columns: minmax(760px, 1fr) minmax(560px, 660px);
 }
 
-/* Espaço de Exploração do Mapa */
+/* Espaço Sideral / Território do Grafo */
 .hero {
     position: relative;
-    padding: 40px 60px;
+    padding: 50px 60px;
     display: grid;
     grid-template-rows: auto 1fr;
     overflow: hidden;
 }
 
 .brand {
-    font-size: 11px;
-    letter-spacing: 0.25em;
+    font-size: 10px;
+    letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--gold2);
     font-weight: 500;
-    opacity: 0.7;
-    animation: fadeIn 1.5s ease forward;
+    opacity: 0.6;
 }
 
 h1 {
     font-family: var(--font-serif);
-    font-size: clamp(32px, 3vw, 44px);
-    line-height: 1.15;
-    max-width: 600px;
+    font-size: clamp(30px, 2.8vw, 40px);
+    line-height: 1.25;
+    max-width: 580px;
     font-weight: 400;
-    margin-top: 20px;
-    color: #fff;
-    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    margin-top: 25px;
+    color: #ffffff;
+    opacity: 0.95;
 }
 
 .lead {
-    max-width: 500px;
-    margin-top: 16px;
+    max-width: 480px;
+    margin-top: 20px;
     color: var(--muted);
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.7;
     font-weight: 300;
 }
 
-/* Território Espacial Interativo (Brain) */
-.brain {
+/* Espacialidade e Profundidade Humana (Grafo Central) */
+.brain-container {
     position: absolute;
-    left: 52%;
-    top: 58%;
-    transform: translate(-50%, -50%);
-    width: 650px;
-    height: 650px;
-    border-radius: 50%;
-    will-change: transform;
-    transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
 }
 
-/* Âncora Central Atmosférica */
+.brain {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    will-change: transform;
+    /* Correção do Parallax: Preservação do ponto central absoluto */
+    transform: translate(-50%, -50%) translate(0px, 0px);
+    left: 50%;
+    top: 53%;
+}
+
+/* Âncora Central Gravitacional e Emocional */
 .core {
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
-    width: 210px;
-    height: 210px;
+    transform: translate(-50%, -50%) translateZ(10px);
+    width: 220px;
+    height: 220px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 214, 139, 0.12) 0%, rgba(200, 148, 79, 0.03) 50%, transparent 70%);
-    border: 1px solid rgba(255, 211, 142, 0.2);
-    box-shadow: 0 0 100px rgba(220, 159, 78, 0.08), inset 0 0 40px rgba(255, 211, 142, 0.05);
+    background: radial-gradient(circle, rgba(255, 214, 139, 0.08) 0%, rgba(200, 148, 79, 0.02) 60%, transparent 100%);
+    border: 1px solid rgba(255, 211, 142, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 30px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    animation: coreBreathing 6s ease-in-out infinite;
+    padding: 35px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    pointer-events: auto;
     z-index: 3;
+}
+
+/* Halo Atmosférico Volumétrico */
+.core::before {
+    content: '';
+    position: absolute;
+    inset: -15px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(241, 194, 122, 0.03) 0%, transparent 70%);
+    border: 1px solid rgba(241, 194, 122, 0.04);
+    animation: corePulse 8s ease-in-out infinite;
+    pointer-events: none;
 }
 
 .core span {
     font-family: var(--font-serif);
-    font-size: 17px;
-    color: #fff3d9;
-    letter-spacing: 0.05em;
-    line-height: 1.3;
+    font-size: 16px;
+    color: #fff4e0;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
     font-weight: 400;
-    text-shadow: 0 0 15px rgba(241, 194, 122, 0.3);
 }
 
-@keyframes coreBreathing {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 100px rgba(220, 159, 78, 0.08), inset 0 0 40px rgba(255, 211, 142, 0.05); }
-    50% { transform: translate(-50%, -50%) scale(1.03); box-shadow: 0 0 130px rgba(220, 159, 78, 0.15), inset 0 0 50px rgba(255, 211, 142, 0.08); border-color: rgba(255, 211, 142, 0.35); }
+@keyframes corePulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.06); opacity: 1; filter: blur(1px); }
 }
 
-/* Nós Organizados por Hierarquia Espacial */
+/* Sistema de Nós com Blurring Diferencial */
 .node {
     position: absolute;
     border-radius: 50%;
     border: 1px solid var(--border);
-    background: radial-gradient(circle at 30% 30%, rgba(35, 28, 20, 0.75) 0%, rgba(10, 8, 6, 0.9) 80%);
+    background: radial-gradient(circle at 35% 35%, rgba(26, 22, 18, 0.85) 0%, rgba(6, 5, 4, 0.98) 90%);
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
     padding: 16px;
-    color: #e3dcd0;
-    letter-spacing: 0.02em;
+    color: #e6e0d5;
     cursor: pointer;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transition: var(--transition-smooth);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: var(--transition-cinema), filter 0.5s ease;
+    pointer-events: auto;
     z-index: 4;
+    transform-style: preserve-3d;
 }
 
-/* Camadas de Peso Cognitivo */
+/* Hierarquias Cognitivas Implicitas */
 .node-fundacional {
-    width: 114px;
-    height: 114px;
+    width: 118px;
+    height: 118px;
     font-size: 12.5px;
     font-weight: 600;
-    border-color: rgba(241, 194, 122, 0.25);
-    box-shadow: 0 0 25px rgba(206, 143, 63, 0.08);
+    border-color: rgba(241, 194, 122, 0.22);
+    transform: translateZ(30px);
 }
 
 .node-intermediario {
-    width: 100px;
-    height: 100px;
+    width: 104px;
+    height: 104px;
     font-size: 11.5px;
     font-weight: 500;
-    border-color: rgba(241, 194, 122, 0.15);
+    border-color: rgba(241, 194, 122, 0.12);
+    transform: translateZ(15px);
 }
 
 .node-emergente {
-    width: 90px;
-    height: 90px;
+    width: 94px;
+    height: 94px;
     font-size: 10.5px;
     font-weight: 400;
-    color: var(--muted);
+    color: #aba090;
+    transform: translateZ(0px);
 }
 
 .node small {
     display: block;
-    margin-top: 4px;
+    margin-top: 5px;
     color: var(--gold);
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 400;
-    letter-spacing: 0.05em;
-    opacity: 0.8;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
 }
 
-/* Estados de Reorganização de Atenção */
+/* Reorganização Dinâmica de Atenção */
 .node:hover, .node.active {
-    transform: scale(1.12) translateZ(20px);
-    box-shadow: 0 0 45px rgba(241, 194, 122, 0.4), inset 0 0 15px rgba(241, 194, 122, 0.15);
-    border-color: rgba(255, 218, 145, 0.8);
-    color: #fff;
-    z-index: 10;
+    transform: scale(1.1) translateZ(45px);
+    box-shadow: 0 0 50px rgba(241, 194, 122, 0.35), inset 0 0 15px rgba(241, 194, 122, 0.1);
+    border-color: rgba(255, 228, 175, 0.8);
+    color: #ffffff;
+    z-index: 12;
 }
 
 .node.related {
-    transform: scale(1.04);
-    box-shadow: 0 0 30px rgba(241, 194, 122, 0.2);
-    border-color: rgba(241, 194, 122, 0.5);
+    transform: scale(1.03) translateZ(25px);
+    border-color: rgba(241, 194, 122, 0.45);
     color: #fff3d9;
 }
 
 .node.dimmed {
-    opacity: 0.12;
-    filter: blur(1px) saturate(0.3);
+    opacity: 0.08;
+    filter: blur(2px) saturate(0.2);
 }
 
-/* Conexões Neurais em Linhas de Fluxo */
+/* Caminhos de Transmissão de Atividade */
 .cognitive-svg {
     position: absolute;
     inset: 0;
@@ -237,38 +262,37 @@ h1 {
 }
 
 .cognitive-line {
-    stroke: rgba(241, 194, 122, 0.2);
+    stroke: rgba(241, 194, 122, 0.06);
     stroke-width: 1;
     fill: none;
-    transition: var(--transition-smooth);
+    transition: var(--transition-cinema);
 }
 
 .cognitive-line.active-path {
-    stroke: rgba(241, 194, 122, 0.7);
+    stroke: rgba(241, 194, 122, 0.65);
     stroke-width: 1.5;
-    stroke-dasharray: 5 5;
-    filter: drop-shadow(0 0 6px rgba(241, 194, 122, 0.6));
-    animation: flowLine 3s linear infinite;
+    stroke-dasharray: 4 6;
+    filter: drop-shadow(0 0 4px rgba(241, 194, 122, 0.4));
+    animation: flowLine 4s linear infinite;
 }
 
 @keyframes flowLine {
-    from { stroke-dashoffset: 60; }
+    from { stroke-dashoffset: 50; }
     to { stroke-dashoffset: 0; }
 }
 
-/* Painel Direito: Camada Contextual Editorial */
+/* Painel Direito: Camada Contextual e Silêncio Visual Editorial */
 .panel {
     height: 100vh;
-    background: linear-gradient(135deg, rgba(12, 10, 9, 0.85) 0%, rgba(4, 4, 4, 0.96) 100%);
+    background: linear-gradient(180deg, rgba(8, 7, 6, 0.8) 0%, rgba(3, 3, 3, 0.98) 100%);
     border-left: 1px solid var(--border);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    padding: 60px 50px;
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+    padding: 70px 65px;
     overflow-y: auto;
-    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+    box-shadow: -25px 0 70px rgba(0, 0, 0, 0.7);
     display: flex;
     flex-direction: column;
-    gap: 0;
     scrollbar-width: none;
 }
 
@@ -278,49 +302,49 @@ h1 {
 
 .panel-tag {
     color: var(--gold);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.25em;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
     text-transform: uppercase;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     opacity: 0;
     transform: translateY(10px);
-    transition: var(--transition-smooth);
+    transition: var(--transition-cinema);
 }
 
 .panel h2 {
     font-family: var(--font-serif);
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 400;
-    line-height: 1.1;
-    color: #fff;
-    margin-bottom: 16px;
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 20px;
     opacity: 0;
     transform: translateY(15px);
-    transition: var(--transition-smooth);
+    transition: var(--transition-cinema);
 }
 
 .subtitle {
     color: var(--muted);
-    line-height: 1.6;
-    margin-bottom: 40px;
+    line-height: 1.7;
+    margin-bottom: 50px;
     font-size: 15px;
     font-weight: 300;
+    max-width: 500px;
     opacity: 0;
     transform: translateY(15px);
-    transition: var(--transition-smooth);
+    transition: var(--transition-cinema);
 }
 
-/* Seções Editoriais com Absorção Progressiva */
+/* Ampliação de Espaçamento e Absorção Coerente */
 .section {
-    padding: 24px 0;
+    padding: 35px 0;
     opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(25px);
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
 }
 
-/* Substituindo bordas rígidas por transições de luz sutis */
 .section::after {
     content: '';
     position: absolute;
@@ -328,7 +352,7 @@ h1 {
     left: 0;
     width: 100%;
     height: 1px;
-    background: linear-gradient(90deg, rgba(255,220,160,0.08) 0%, rgba(255,220,160,0.02) 100%);
+    background: linear-gradient(90deg, rgba(255, 220, 160, 0.05) 0%, transparent 100%);
 }
 
 .section:last-of-type::after {
@@ -337,119 +361,110 @@ h1 {
 
 .section h3 {
     color: var(--gold2);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.18em;
-    margin-bottom: 10px;
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
 }
 
 .section p {
-    color: #cfc6b8;
-    line-height: 1.65;
+    color: #d1c8bc;
+    line-height: 1.75;
     font-size: 14.5px;
     font-weight: 300;
 }
 
-/* Badges de Arquitetura */
+/* Badges Metódicos */
 .badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
+    gap: 10px;
+    margin-top: 5px;
 }
 
 .badge {
-    background: linear-gradient(135deg, rgba(255,205,120,0.04) 0%, rgba(255,205,120,0.01) 100%);
-    border: 1px solid rgba(255, 211, 142, 0.12);
-    color: #e0d5c1;
-    border-radius: 4px;
-    padding: 6px 12px;
-    font-size: 11.5px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    transition: var(--transition-smooth);
+    background: rgba(255, 205, 120, 0.02);
+    border: 1px solid rgba(255, 211, 142, 0.1);
+    color: #ded6c8;
+    border-radius: 3px;
+    padding: 7px 14px;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.03em;
 }
 
-.badge:hover {
-    border-color: rgba(255, 211, 142, 0.35);
-    background: rgba(255, 205, 120, 0.06);
-}
-
-/* Portais de Aprofundamento (Simuladores) */
+/* Portais de Aprofundamento Operacional */
 .sim-links {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 6px;
+    gap: 14px;
+    margin-top: 5px;
 }
 
 .sim-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #fff;
-    background: linear-gradient(90deg, rgba(200, 148, 79, 0.05) 0%, transparent 100%);
-    border: 1px solid rgba(255, 211, 142, 0.15);
-    border-radius: 6px;
-    padding: 16px 20px;
+    color: #e6e0d5;
+    background: linear-gradient(90deg, rgba(200, 148, 79, 0.03) 0%, transparent 100%);
+    border: 1px solid rgba(255, 211, 142, 0.12);
+    border-radius: 4px;
+    padding: 18px 24px;
     text-decoration: none;
-    transition: var(--transition-smooth);
+    transition: var(--transition-cinema);
     font-size: 13px;
     font-weight: 400;
-    letter-spacing: 0.03em;
-    position: relative;
-    overflow: hidden;
-}
-
-.sim-link::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(255, 211, 142, 0.08) 0%, transparent 100%);
-    opacity: 0;
-    transition: var(--transition-smooth);
 }
 
 .sim-link:hover {
-    border-color: rgba(255, 218, 145, 0.6);
-    transform: translateX(4px);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    border-color: rgba(255, 218, 145, 0.5);
+    background: linear-gradient(90deg, rgba(200, 148, 79, 0.06) 0%, transparent 100%);
+    transform: translateX(6px);
+    color: #ffffff;
 }
 
-.sim-link:hover::before {
-    opacity: 1;
-}
-
-/* Status Premium Especial: Runtime Observatory Portal */
+/* Gateway Premium: Runtime Observatory Vivo */
 .sim-link.runtime-portal {
-    background: linear-gradient(90deg, rgba(241, 194, 122, 0.12) 0%, rgba(200, 148, 79, 0.03) 100%);
-    border: 1px solid rgba(241, 194, 122, 0.4);
-    box-shadow: 0 0 15px rgba(241, 194, 122, 0.05);
+    background: linear-gradient(90deg, rgba(241, 194, 122, 0.08) 0%, rgba(5, 5, 5, 0.2) 100%);
+    border: 1px solid rgba(241, 194, 122, 0.35);
+    position: relative;
+    box-shadow: 0 0 20px rgba(241, 194, 122, 0.02);
+}
+
+.sim-link.runtime-portal::before {
+    content: '• RUNTIME OPERATIONAL';
+    position: absolute;
+    right: 55px;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--gold2);
+    opacity: 0.8;
+    animation: runtimePulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .sim-link.runtime-portal:hover {
-    border-color: #fff;
-    box-shadow: 0 0 25px rgba(241, 194, 122, 0.2);
+    border-color: #ffffff;
+    box-shadow: 0 0 25px rgba(241, 194, 122, 0.1);
 }
 
-.sim-link span {
-    position: relative;
-    z-index: 2;
+@keyframes runtimePulse {
+    0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 0px var(--gold)); }
+    50% { opacity: 1; filter: drop-shadow(0 0 3px var(--gold2)); }
 }
 
 .sim-arrow {
-    font-size: 14px;
-    transition: var(--transition-smooth);
+    font-size: 13px;
+    transition: var(--transition-fast);
     color: var(--gold2);
 }
 
 .sim-link:hover .sim-arrow {
-    transform: translateX(5px);
-    color: #fff;
+    transform: translateX(4px);
 }
 
-/* Estado de Animação Ativa (Revelação em Camadas) */
+/* Ativação por Estágios Sequenciais */
 .panel.data-active .panel-tag,
 .panel.data-active h2,
 .panel.data-active .subtitle,
@@ -458,44 +473,51 @@ h1 {
     transform: translateY(0);
 }
 
-/* Delays para Escalonamento da Descoberta Progressiva */
-.panel.data-active h2 { transition-delay: 0.1s; }
-.panel.data-active .subtitle { transition-delay: 0.2s; }
-.panel.data-active .section:nth-of-type(1) { transition-delay: 0.3s; }
-.panel.data-active .section:nth-of-type(2) { transition-delay: 0.4s; }
-.panel.data-active .section:nth-of-type(3) { transition-delay: 0.5s; }
-.panel.data-active .section:nth-of-type(4) { transition-delay: 0.6s; }
-.panel.data-active .section:nth-of-type(5) { transition-delay: 0.7s; }
-.panel.data-active .section:nth-of-type(6) { transition-delay: 0.8s; }
+.panel.data-active h2 { transition-delay: 0.08s; }
+.panel.data-active .subtitle { transition-delay: 0.15s; }
+.panel.data-active .section:nth-of-type(1) { transition-delay: 0.22s; }
+.panel.data-active .section:nth-of-type(2) { transition-delay: 0.28s; }
+.panel.data-active .section:nth-of-type(3) { transition-delay: 0.34s; }
+.panel.data-active .section:nth-of-type(4) { transition-delay: 0.40s; }
+.panel.data-active .section:nth-of-type(5) { transition-delay: 0.46s; }
+.panel.data-active .section:nth-of-type(6) { transition-delay: 0.52s; }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 0.7; }
-}
-
-/* Responsividade Adaptativa Fina */
-@media(max-width:1280px) {
-    .page { grid-template-columns: 1fr 480px; }
-    .brain { transform: translate(-50%, -50%) scale(0.85); left: 50%; }
-}
-
+/* Adaptação Mobile: Navegação Focada e Drawer Unitário */
 @media(max-width:1100px) {
     body { overflow-y: auto; overflow-x: hidden; }
     .page { display: block; height: auto; width: 100%; }
-    .hero { min-height: 750px; height: auto; padding: 40px 24px; }
-    .brain { position: relative; left: 50%; top: auto; margin: 60px 0 20px; transform: translateX(-50%) scale(1); max-width: 100%; }
-    .panel { height: auto; border-left: 0; border-top: 1px solid var(--border); padding: 50px 30px; }
+    .hero { min-height: 100vh; padding: 40px 24px; display: flex; flex-direction: column; justify-content: flex-start; }
+    .brain-container { position: relative; width: 100%; height: 520px; margin-top: 40px; }
+    .brain { top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.85); }
+    
+    /* Configuração Drawer Oculto */
+    .panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 75vh;
+        z-index: 20;
+        transform: translateY(100%);
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        padding: 40px 24px;
+        border-radius: 20px 20px 0 0;
+    }
+    .panel.mobile-open {
+        transform: translateY(0);
+    }
 }
 
 @media(max-width:680px) {
-    .hero { min-height: 620px; padding: 30px 20px; }
-    .brain { width: 100%; height: 500px; transform: translateX(-50%) scale(0.75); margin-top: 20px; }
-    .node-fundacional { width: 96px; height: 96px; font-size: 11px; }
-    .node-intermediario { width: 86px; height: 86px; font-size: 10px; }
-    .node-emergente { width: 76px; height: 76px; font-size: 9px; }
-    .core { width: 150px; height: 150px; padding: 15px; }
+    .brain { transform: translate(-50%, -50%) scale(0.68); }
+    .node-fundacional { width: 100px; height: 100px; font-size: 11px; }
+    .node-intermediario { width: 90px; height: 90px; font-size: 10px; }
+    .node-emergente { width: 80px; height: 80px; font-size: 9px; }
+    .core { width: 160px; height: 160px; }
     .core span { font-size: 13px; }
-    .panel h2 { font-size: 30px; }
+    h1 { font-size: 26px; }
 }
 </style>
 </head>
@@ -506,22 +528,22 @@ h1 {
 <div class="page">
     <main class="hero">
         <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
-        <h1>Arquiteturas cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.</h1>
+        <h1>Arquiteturas cognitivas artificiais e os mechanisms computacionais que sustentam sistemas modernos de IA.</h1>
         <p class="lead">
             Selecione cada capacidade para detalhar.<br><br>
             As conexões destacadas representam relações entre capacidades cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.
         </p>
 
-        <!-- Território do Grafo Espacial -->
-        <div class="brain" id="brain">
-            <svg class="cognitive-svg" id="cognitiveSvg"></svg>
-            <div class="core">
-                <span>Arquiteturas<br>Cognitivas de IA</span>
+        <div class="brain-container">
+            <div class="brain" id="brain">
+                <svg class="cognitive-svg" id="cognitiveSvg"></svg>
+                <div class="core" id="systemCore">
+                    <span>Arquiteturas<br>Cognitivas de IA</span>
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- Camada Contextual Editorial -->
     <aside class="panel" id="panel">
         <div class="panel-tag">Ecossistema</div>
         <h2>Atlas Cognitivo da IA</h2>
@@ -540,7 +562,6 @@ h1 {
 </div>
 
 <script>
-// Estrutura de dados original enriquecida internamente com mapeamento de hierarquia sutil
 const modules = [
 {
     id:"memoria",
@@ -779,8 +800,9 @@ const modules = [
 
 const brain = document.getElementById("brain");
 const panel = document.getElementById("panel");
+let activeModuleId = null;
 
-// Geração dos nós com atribuição automática de classes de peso visual (Hierarquia)
+// Geração de Elementos do Grafo Territorial
 modules.forEach(m => {
     const node = document.createElement("div");
     node.className = `node node-${m.tier}`;
@@ -788,11 +810,19 @@ modules.forEach(m => {
     node.style.left = `calc(${m.x}% - 50px)`;
     node.style.top = `calc(${m.y}% - 50px)`;
     node.innerHTML = `<div>${m.label}<small>${m.tech}</small></div>`;
-    node.onclick = () => selectModule(m.id);
+    node.onclick = (e) => {
+        e.stopPropagation();
+        selectModule(m.id);
+    };
     brain.appendChild(node);
 });
 
-// Inicialização e Renderização das Linhas Iniciais Estáticas e Sutis
+// Respiro ao clicar no Core ou fora dos Nós
+document.getElementById("systemCore").onclick = (e) => {
+    e.stopPropagation();
+    resetAthention();
+};
+
 function drawAllBaseLines() {
     const svg = document.getElementById("cognitiveSvg");
     svg.innerHTML = "";
@@ -812,10 +842,9 @@ function drawAllBaseLines() {
             const x2 = targetRect.left + targetRect.width/2 - brainRect.left;
             const y2 = targetRect.top + targetRect.height/2 - brainRect.top;
 
-            // Evitar duplicidade visual criando um identificador único de via
             if(m.id < relId) {
                 const midX = (x1 + x2) / 2;
-                const midY = (y1 + y2) / 2 - 20;
+                const midY = (y1 + y2) / 2 - 25;
                 const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
                 path.setAttribute("class", "cognitive-line");
                 path.setAttribute("data-path-from", m.id);
@@ -827,11 +856,11 @@ function drawAllBaseLines() {
     });
 }
 
-// Seleção de Módulo com Animação Cinemática e Descoberta Progressiva
 function selectModule(id) {
+    activeModuleId = id;
     const m = modules.find(x => x.id === id);
     
-    // Reset e aplicação dos estados de foco e atenuação
+    // Atualização de Estados Visuais dos Nós (Blurring Diferencial)
     document.querySelectorAll(".node").forEach(n => {
         n.classList.remove("active", "related", "dimmed");
         if (n.dataset.id === id) {
@@ -843,7 +872,7 @@ function selectModule(id) {
         }
     });
 
-    // Reorganização luminosa das conexões ativas do cluster
+    // Intensificação Luminosa das Linhas Corporificadas
     document.querySelectorAll(".cognitive-line").forEach(line => {
         const from = line.getAttribute("data-path-from");
         const to = line.getAttribute("data-path-to");
@@ -854,10 +883,8 @@ function selectModule(id) {
         }
     });
 
-    // Descoberta Progressiva de Conteúdo Técnico na Camada Contextual
+    // Transição Cinemática Baseada em Descoberta Progressiva
     panel.classList.remove("data-active");
-    
-    // Forçar reflow para reiniciar fluxo de transição suave
     void panel.offsetWidth; 
 
     panel.innerHTML = `
@@ -890,7 +917,6 @@ function selectModule(id) {
             <h3>Simulação Interativa</h3>
             <div class="sim-links">
                 ${m.simuladores.map(s => {
-                    // Dar status visual premium exclusivo ao Runtime Observatory
                     const isRuntime = s.label.includes("Runtime Observatory") || s.url.includes("veropred_ai_lab");
                     const classLabel = isRuntime ? "sim-link runtime-portal" : "sim-link";
                     return `
@@ -913,85 +939,177 @@ function selectModule(id) {
     `;
 
     panel.classList.add("data-active");
+    if(window.innerWidth <= 1100) {
+        panel.classList.add("mobile-open");
+    }
 }
 
-/* Efeito Parallax de Território Espacial baseado no Mouse */
+// Retorno ao Estado Contemplativo Inicial (Silêncio de Atividade)
+function resetAthention() {
+    activeModuleId = null;
+    document.querySelectorAll(".node").forEach(n => n.classList.remove("active", "related", "dimmed"));
+    document.querySelectorAll(".cognitive-line").forEach(line => line.setAttribute("class", "cognitive-line"));
+    panel.classList.remove("mobile-open", "data-active");
+    
+    panel.innerHTML = `
+        <div class="panel-tag">Ecossistema</div>
+        <h2>Atlas Cognitivo da IA</h2>
+        <p class="subtitle">
+            Uma exploration das capacidades cognitivas artificiais e dos mecanismos computacionais que transformam contexto, memória, atenção e inferência em sistemas modernos de IA.
+        </p>
+        <div class="section">
+            <h3>Perspectiva</h3>
+            <p>Uma visão de IA centrada em capacidades cognitivas artificiais.</p>
+        </div>
+        <div class="section">
+            <h3>Exploração Cognitiva</h3>
+            <p>Uma exploração das capacidades cognitivas artificiais utilizadas para representar contexto, reduzir ambiguidade e orientar ação inteligente.</p>
+        </div>
+    `;
+    void panel.offsetWidth;
+    panel.classList.add("data-active");
+}
+
+/* Correção Obrigatória de Parallax e Amortecimento */
 const heroSection = document.querySelector('.hero');
-let mouseX = 0, mouseY = 0;
-let brainX = 0, brainY = 0;
+let mouseX = 0, mouseY = 0, brainX = 0, brainY = 0;
 
 heroSection.addEventListener('mousemove', (e) => {
     const rect = heroSection.getBoundingClientRect();
-    // Normalizar coordenadas entre -1 e 1
     mouseX = ((e.clientX - rect.left) / rect.width) - 0.5;
     mouseY = ((e.clientY - rect.top) / rect.height) - 0.5;
 });
 
 heroSection.addEventListener('mouseleave', () => {
-    mouseX = 0;
-    mouseY = 0;
+    mouseX = 0; mouseY = 0;
 });
 
-// Loop de interpolação suave (Lerp) para movimento fluido de luxo
 function updateParallax() {
-    brainX += (mouseX * 40 - brainX) * 0.08;
-    brainY += (mouseY * 40 - brainY) * 0.08;
+    // Interpolação superamortecida para preservação de estabilidade premium
+    brainX += (mouseX * 36 - brainX) * 0.05;
+    brainY += (mouseY * 36 - brainY) * 0.05;
     
-    // Aplica o deslocamento mantendo o alinhamento central original
-    brain.style.transform = `translate(calc(-50% + ${brainX}px), calc(-50% + ${brainY}px))`;
+    // CORREÇÃO EFETUADA: Preserva o alinhamento central e desloca espacialmente de forma consistente
+    brain.style.transform = `translate(-50%, -50%) translate(${brainX}px, ${brainY}px)`;
     requestAnimationFrame(updateParallax);
 }
 updateParallax();
 
-/* Canvas Neural Background Avançado */
+/* Canvas Reativo Avançado: Campo Cognitivo Dinâmico */
 const canvas = document.getElementById("network");
 const ctx = canvas.getContext("2d");
 let W, H, particles = [];
+let globalSpeedFactor = 1.0;
+let cycleCounter = 0;
 
 function resize() {
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
     drawAllBaseLines();
-    const active = document.querySelector(".node.active");
-    if(active) selectModule(active.dataset.id);
 }
 window.addEventListener("resize", resize);
 
-// Inicialização do ecossistema de partículas sutis
-for (let i = 0; i < 90; i++) {
+// População de micro-partículas volumétricas
+for (let i = 0; i < 110; i++) {
     particles.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        vx: (Math.random() - .5) * .12,
-        vy: (Math.random() - .5) * .12,
-        r: Math.random() * 1.4 + 0.4
+        baseVx: (Math.random() - .5) * 0.18,
+        baseVy: (Math.random() - .5) * 0.18,
+        vx: 0,
+        vy: 0,
+        r: Math.random() * 1.5 + 0.3,
+        noiseSeed: Math.random() * 100
     });
 }
 
 function animate() {
     ctx.clearRect(0, 0, W, H);
-    
-    // Desenhar gradiente atmosférico estático de fundo no canvas
-    const gradient = ctx.createRadialGradient(W * 0.38, H * 0.54, 0, W * 0.38, H * 0.54, W * 0.5);
-    gradient.addColorStop(0, 'rgba(15, 12, 10, 0.4)');
-    gradient.addColorStop(1, 'rgba(3, 3, 3, 0)');
+    cycleCounter += 0.005; // Ritmo respiratório interno global
+
+    // Ritmo de respiração da velocidade geral para induzir ao estado contemplativo
+    let breathingSpeed = 0.7 + Math.sin(cycleCounter) * 0.3;
+
+    // Gradiente Atmosférico Flutuante de Fundo
+    const gradient = ctx.createRadialGradient(W * 0.4 + brainX*0.3, H * 0.5 + brainY*0.3, 0, W * 0.4, H * 0.5, W * 0.6);
+    gradient.addColorStop(0, 'rgba(12, 10, 8, 0.45)');
+    gradient.addColorStop(0.5, 'rgba(4, 4, 5, 0.15)');
+    gradient.addColorStop(1, 'rgba(2, 2, 2, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
 
-    // Movimentação e renderização dos nodos neurais flutuantes de fundo
-    for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+    // Ajuste dinâmico das partículas dependendo do Módulo Ativo (Física Reativa)
+    particles.forEach((p, idx) => {
+        p.noiseSeed += 0.01;
+        
+        if (!activeModuleId) {
+            // Estado Contemplativo Padrão: Fluxos orbitais e lentos
+            p.vx += (p.baseVx * breathingSpeed - p.vx) * 0.05;
+            p.vy += (p.baseVy * breathingSpeed - p.vy) * 0.05;
+        } else {
+            // Reatividades Contextuais Customizadas por Conceito
+            switch (activeModuleId) {
+                case 'atencao': // Fluxo rápido e convergência direcional concentrada
+                    let targetX = W * 0.4 + brainX;
+                    let targetY = H * 0.5 + brainY;
+                    let dx = targetX - p.x;
+                    let dy = targetY - p.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    p.vx += ((dx / (dist + 10)) * 0.8 - p.vx) * 0.1;
+                    p.vy += ((dy / (dist + 10)) * 0.8 - p.vy) * 0.1;
+                    break;
+
+                case 'memoria': // Clusters e agrupamentos por proximidade
+                    let clusterId = idx % 4;
+                    let cx = W * (0.2 + clusterId * 0.15);
+                    let cy = H * (0.3 + (idx % 3) * 0.2);
+                    p.vx += (((cx - p.x) * 0.005) - p.vx) * 0.08;
+                    p.vy += (((cy - p.y) * 0.005) - p.vy) * 0.08;
+                    break;
+
+                case 'sequencia': // Geração e propagação linear token-like
+                    p.vx += (0.9 - p.vx) * 0.1;
+                    p.vy += ((Math.sin(p.noiseSeed) * 0.2) - p.vy) * 0.1;
+                    if (p.x > W) p.x = 0;
+                    break;
+
+                case 'imaginacao': // Ruído difuso e expansão orgânica tridimensional
+                    p.vx += ((Math.sin(p.noiseSeed * 2) * 0.7) - p.vx) * 0.05;
+                    p.vy += ((Math.cos(p.noiseSeed * 2) * 0.7) - p.vy) * 0.05;
+                    break;
+
+                case 'planejamento': // Estruturas coordenadas em malha ortogonal
+                    let stepX = Math.round(p.x / 80) * 80;
+                    p.vx += (((stepX - p.x) * 0.02) - p.vx) * 0.1;
+                    p.vy += ((p.baseVy * 0.2) - p.vy) * 0.1;
+                    break;
+
+                default: // Outros módulos ativos aceleram levemente o fluxo
+                    p.vx += (p.baseVx * 1.8 - p.vx) * 0.05;
+                    p.vy += (p.baseVy * 1.8 - p.vy) * 0.05;
+                    break;
+            }
+        }
+
+        // Execução da movimentação física
         p.x += p.vx;
         p.y += p.vy;
+
+        // Limites de tela
         if (p.x < 0 || p.x > W) p.vx *= -1;
         if (p.y < 0 || p.y > H) p.vy *= -1;
 
-        for (let j = i + 1; j < particles.length; j++) {
+        // Renderização de Conexões de Proximidade (Malha Neural Coerente)
+        for (let j = i = idx + 1; j < particles.length; j++) {
             const b = particles[j];
-            const dx = p.x - b.x, dy = p.y - b.y;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            if (d < 160) {
-                ctx.strokeStyle = `rgba(200, 148, 79, ${(1 - d / 160) * 0.07})`;
+            const dX = p.x - b.x;
+            const dY = p.y - b.y;
+            const distance = Math.sqrt(dX*dX + dY*dY);
+            if (distance < 140) {
+                let alphaFactor = (1 - distance / 140) * 0.06;
+                // Se houver um módulo selecionado, a malha de fundo silencia ainda mais para focar no cluster principal
+                if (activeModuleId) alphaFactor *= 0.4;
+                ctx.strokeStyle = `rgba(216, 178, 115, ${alphaFactor})`;
                 ctx.lineWidth = 0.5;
                 ctx.beginPath();
                 ctx.moveTo(p.x, p.y);
@@ -1000,17 +1118,20 @@ function animate() {
             }
         }
 
-        ctx.fillStyle = "rgba(241, 194, 122, 0.18)";
+        // Desenho dos micro-nodos do campo
+        ctx.fillStyle = activeModuleId ? "rgba(241, 194, 122, 0.12)" : "rgba(241, 194, 122, 0.22)";
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
-    }
+    });
+
     requestAnimationFrame(animate);
 }
 
-// Inicialização completa do sistema
+// Inicializações do Sistema
 resize();
 animate();
+resetAthention();
 </script>
 </body>
 </html>
