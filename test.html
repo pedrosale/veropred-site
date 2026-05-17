@@ -257,7 +257,7 @@ button:hover{
 }
 
 .step{
-    min-height:196px;
+    min-height:278px;
     border:1px solid rgba(132,160,166,.20);
     border-radius:22px;
     padding:20px;
@@ -369,6 +369,128 @@ button:hover{
 
 .step.active .status{
     color:var(--green2);
+}
+
+/* PROCESSAMENTO INTERNO DAS CAIXAS */
+
+.mini-terminal{
+    position:relative;
+    z-index:1;
+    margin-top:14px;
+    min-height:78px;
+    border:1px solid rgba(100,255,191,.13);
+    border-radius:14px;
+    padding:10px 11px;
+    background:
+        linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.18)),
+        rgba(0,0,0,.22);
+    box-shadow:inset 0 0 22px rgba(100,255,191,.025);
+    overflow:hidden;
+}
+
+.mini-terminal::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(100,255,191,.035) 0px,
+            rgba(100,255,191,.035) 1px,
+            transparent 2px,
+            transparent 5px
+        );
+    opacity:.18;
+    pointer-events:none;
+}
+
+.terminal-line{
+    position:relative;
+    z-index:1;
+    color:#9dffd8;
+    font-size:10.5px;
+    line-height:1.45;
+    opacity:.95;
+    margin-bottom:4px;
+    text-shadow:0 0 10px rgba(100,255,191,.16);
+}
+
+.terminal-line::before{
+    content:"> ";
+    color:var(--green);
+}
+
+.cursor{
+    display:inline-block;
+    width:7px;
+    height:12px;
+    margin-left:3px;
+    background:var(--green);
+    box-shadow:0 0 12px rgba(100,255,191,.55);
+    animation:blink .75s infinite;
+    vertical-align:-2px;
+}
+
+@keyframes blink{
+    0%,45%{opacity:1}
+    46%,100%{opacity:0}
+}
+
+.progress-line{
+    position:relative;
+    z-index:1;
+    height:5px;
+    margin-top:12px;
+    border-radius:999px;
+    background:rgba(100,255,191,.08);
+    overflow:hidden;
+    border:1px solid rgba(100,255,191,.10);
+}
+
+.progress-line span{
+    display:block;
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg, rgba(100,255,191,.35), rgba(157,255,216,.95));
+    box-shadow:0 0 18px rgba(100,255,191,.45);
+    transition:width .35s ease;
+}
+
+.step.active .progress-line span{
+    animation:progressPulse .9s ease infinite;
+}
+
+@keyframes progressPulse{
+    0%,100%{filter:brightness(1)}
+    50%{filter:brightness(1.45)}
+}
+
+.processing-grid{
+    position:absolute;
+    inset:auto 0 0 0;
+    height:54%;
+    opacity:0;
+    pointer-events:none;
+    background:
+        linear-gradient(180deg, transparent, rgba(100,255,191,.045)),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0,
+            transparent 9px,
+            rgba(100,255,191,.045) 10px
+        );
+    transform:translateY(35%);
+}
+
+.step.active .processing-grid{
+    opacity:1;
+    animation:gridRise 1.4s linear infinite;
+}
+
+@keyframes gridRise{
+    from{transform:translateY(36%)}
+    to{transform:translateY(0%)}
 }
 
 .trace-panel{
@@ -500,6 +622,32 @@ button:hover{
     grid-column:1 / -1;
 }
 
+.btn-back{
+    margin-left:2px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:28px;
+    padding:12px 18px;
+    border-radius:999px;
+    border:1px solid rgba(100,255,191,.20);
+    background:rgba(255,255,255,.03);
+    color:var(--green2);
+    text-decoration:none;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    transition:.25s ease;
+    backdrop-filter:blur(8px);
+}
+
+.btn-back:hover{
+    transform:translateY(-2px);
+    border-color:rgba(100,255,191,.55);
+    box-shadow:0 0 24px rgba(100,255,191,.12);
+    color:#fff;
+}
+
 @media(max-width:980px){
     .hero,
     .pipeline-head,
@@ -546,6 +694,7 @@ button:hover{
 <body>
 
 <main class="page">
+    <a href="index.html" class="btn-back">← Voltar ao site</a>
 
     <div class="topbar">
         <div class="brand">VEROPRED • AI LAB • PIPELINE INFERENCIAL</div>
@@ -555,9 +704,6 @@ button:hover{
         <div>
             <div class="kicker">Inferência observável</div>
             <h1>Pipeline inferencial observável.</h1>
-            <p class="lead">
-                Texto → vetorização → recuperação contextual → inferência probabilística → reconstrução textual.
-            </p>
         </div>
 
         <div class="lab-panel">
@@ -642,7 +788,12 @@ const steps = [
         title:"Entrada textual",
         text:"Sequência textual ainda não vetorizada.",
         code:"“reduzir inadimplência sem perder aprovação”",
-        log:"Sequência textual indexada."
+        log:"Sequência textual indexada.",
+        terminal:[
+            "lendo entrada textual...",
+            "normalizando caracteres...",
+            "sequência capturada"
+        ]
     },
     {
         id:"tokens",
@@ -650,7 +801,12 @@ const steps = [
         title:"Tokenização",
         text:"Fragmentação textual em tokens indexados.",
         code:"[reduzir] [inadimplência] [aprovação] → [1842, 9921, 441]",
-        log:"Tokens identificados: [reduzir] [inadimplência] [aprovação] → IDs [1842, 9921, 441]."
+        log:"Tokens identificados: [reduzir] [inadimplência] [aprovação] → IDs [1842, 9921, 441].",
+        terminal:[
+            "quebrando sequência em unidades...",
+            "mapeando termos para índices...",
+            "tokens principais isolados"
+        ]
     },
     {
         id:"vetorizacao",
@@ -658,7 +814,12 @@ const steps = [
         title:"Vetorização",
         text:"Projeção vetorial em espaço semântico.",
         code:"[0.42, -0.18, 0.77, 0.09, ...]",
-        log:"Representação vetorial gerada: [0.42, -0.18, 0.77, 0.09, ...]."
+        log:"Representação vetorial gerada: [0.42, -0.18, 0.77, 0.09, ...].",
+        terminal:[
+            "projetando tokens em espaço latente...",
+            "calculando embedding semântico...",
+            "vetor consolidado"
+        ]
     },
     {
         id:"busca",
@@ -666,7 +827,12 @@ const steps = [
         title:"Busca semântica",
         text:"Busca contextual por proximidade vetorial.",
         code:"cos(θ) = 0.87 • score.html ≈ pergunta",
-        log:"Proximidade vetorial calculada: score.html = 0.87; raroc.html = 0.82."
+        log:"Proximidade vetorial calculada: score.html = 0.87; raroc.html = 0.82.",
+        terminal:[
+            "consultando base semântica...",
+            "comparando similaridade cosseno...",
+            "documentos próximos encontrados"
+        ]
     },
     {
         id:"contexto",
@@ -674,7 +840,12 @@ const steps = [
         title:"Contexto recuperado",
         text:"Expansão contextual via recuperação semântica.",
         code:"pergunta + score.html + raroc.html + simulador.html",
-        log:"Contexto recuperado: pergunta + score.html + raroc.html + simulador.html."
+        log:"Contexto recuperado: pergunta + score.html + raroc.html + simulador.html.",
+        terminal:[
+            "recuperando trechos relacionados...",
+            "filtrando redundância contextual...",
+            "contexto expandido montado"
+        ]
     },
     {
         id:"atencao",
@@ -682,7 +853,12 @@ const steps = [
         title:"Atenção contextual",
         text:"Redistribuição probabilística de relevância contextual.",
         code:"cutoff 0.31 • aprovação 0.26 • inadimplência 0.24 • capital 0.19",
-        log:"Redistribuição contextual: cutoff 0.31; aprovação 0.26; inadimplência 0.24; capital 0.19."
+        log:"Redistribuição contextual: cutoff 0.31; aprovação 0.26; inadimplência 0.24; capital 0.19.",
+        terminal:[
+            "ponderando termos críticos...",
+            "redistribuindo pesos de atenção...",
+            "prioridade contextual definida"
+        ]
     },
     {
         id:"probabilidade",
@@ -690,7 +866,12 @@ const steps = [
         title:"Distribuição probabilística",
         text:"Estimativa condicionada das próximas unidades de saída.",
         code:"P('política')=0.34 • P('cutoff')=0.27 • P('risco')=0.21",
-        log:"Probabilidades estimadas: P('política')=0.34; P('cutoff')=0.27; P('risco')=0.21."
+        log:"Probabilidades estimadas: P('política')=0.34; P('cutoff')=0.27; P('risco')=0.21.",
+        terminal:[
+            "estimando próximas unidades...",
+            "avaliando coerência da sequência...",
+            "distribuição de saída estabilizada"
+        ]
     },
     {
         id:"reconstrucao",
@@ -698,21 +879,37 @@ const steps = [
         title:"Reconstrução textual",
         text:"Reconstrução final em linguagem natural.",
         code:"resposta executiva consolidada",
-        log:"Reconstrução textual concluída: resposta executiva consolidada."
+        log:"Reconstrução textual concluída: resposta executiva consolidada.",
+        terminal:[
+            "recompondo linguagem natural...",
+            "aplicando tom executivo...",
+            "resposta final consolidada"
+        ]
     }
 ];
 
 const pipeline = document.getElementById("pipeline");
 const traceLog = document.getElementById("traceLog");
 const result = document.getElementById("result");
+let runningTimers = [];
 
 function buildPipeline(){
     pipeline.innerHTML = steps.map(s => `
         <div class="step" id="step-${s.id}">
+            <div class="processing-grid"></div>
             <small>${s.tag}</small>
             <h3>${s.title}</h3>
             <p>${s.text}</p>
             <code>${s.code}</code>
+
+            <div class="mini-terminal" id="terminal-${s.id}">
+                <div class="terminal-line">standby<span class="cursor"></span></div>
+            </div>
+
+            <div class="progress-line">
+                <span id="progress-${s.id}"></span>
+            </div>
+
             <div class="status">Aguardando</div>
         </div>
     `).join("");
@@ -726,7 +923,14 @@ function addLog(text){
     traceLog.scrollTop = traceLog.scrollHeight;
 }
 
+function clearTimers(){
+    runningTimers.forEach(timer => clearTimeout(timer));
+    runningTimers = [];
+}
+
 function resetPipeline(){
+    clearTimers();
+
     result.classList.remove("show");
 
     traceLog.innerHTML = `<div class="log-item">Aguardando entrada textual.</div>`;
@@ -735,6 +939,63 @@ function resetPipeline(){
         step.classList.remove("active","done");
         step.querySelector(".status").textContent = "Aguardando";
     });
+
+    steps.forEach(s=>{
+        const terminal = document.getElementById("terminal-" + s.id);
+        const progress = document.getElementById("progress-" + s.id);
+
+        if(terminal){
+            terminal.innerHTML = `<div class="terminal-line">standby<span class="cursor"></span></div>`;
+        }
+
+        if(progress){
+            progress.style.width = "0%";
+        }
+    });
+}
+
+function typeTerminalLine(terminal, text, delay){
+    const timer = setTimeout(()=>{
+        const line = document.createElement("div");
+        line.className = "terminal-line";
+        line.innerHTML = `${text}<span class="cursor"></span>`;
+
+        terminal.querySelectorAll(".cursor").forEach(cursor => cursor.remove());
+        terminal.appendChild(line);
+        terminal.scrollTop = terminal.scrollHeight;
+    }, delay);
+
+    runningTimers.push(timer);
+}
+
+function runStepVisuals(stepData){
+    const terminal = document.getElementById("terminal-" + stepData.id);
+    const progress = document.getElementById("progress-" + stepData.id);
+
+    terminal.innerHTML = "";
+    progress.style.width = "8%";
+
+    stepData.terminal.forEach((line, i)=>{
+        typeTerminalLine(terminal, line, i * 260);
+
+        const timer = setTimeout(()=>{
+            progress.style.width = `${Math.min(100, 24 + (i + 1) * 26)}%`;
+        }, i * 260 + 120);
+
+        runningTimers.push(timer);
+    });
+
+    const finalTimer = setTimeout(()=>{
+        progress.style.width = "100%";
+        terminal.querySelectorAll(".cursor").forEach(cursor => cursor.remove());
+
+        const ok = document.createElement("div");
+        ok.className = "terminal-line";
+        ok.innerHTML = "processamento interno concluído";
+        terminal.appendChild(ok);
+    }, stepData.terminal.length * 260 + 180);
+
+    runningTimers.push(finalTimer);
 }
 
 function runPipeline(){
@@ -749,7 +1010,7 @@ function runPipeline(){
     `;
 
     steps.forEach((s, index)=>{
-        setTimeout(()=>{
+        const timer = setTimeout(()=>{
             const el = document.getElementById("step-" + s.id);
 
             document.querySelectorAll(".step").forEach(step=>{
@@ -759,21 +1020,28 @@ function runPipeline(){
             el.classList.add("active");
             el.querySelector(".status").textContent = "Processando";
 
+            runStepVisuals(s);
             addLog(`<b>${s.title}</b><br>${s.log}`);
 
-            setTimeout(()=>{
+            const doneTimer = setTimeout(()=>{
                 el.classList.remove("active");
                 el.classList.add("done");
                 el.querySelector(".status").textContent = "Concluído";
-            }, 650);
+            }, 1050);
+
+            runningTimers.push(doneTimer);
 
             if(index === steps.length - 1){
-                setTimeout(()=>{
+                const resultTimer = setTimeout(()=>{
                     result.classList.add("show");
                     result.scrollIntoView({behavior:"smooth", block:"start"});
-                }, 1100);
+                }, 1450);
+
+                runningTimers.push(resultTimer);
             }
-        }, index * 950);
+        }, index * 1250);
+
+        runningTimers.push(timer);
     });
 }
 
