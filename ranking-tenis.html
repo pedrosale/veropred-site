@@ -435,9 +435,9 @@ let state = {
 
 let firebaseLoaded = false;
 
-function getWednesdaysFromJune2026() {
+function getWednesdaysFrom2026() {
     const dates = [];
-    const start = new Date(2026, 5, 1);
+    const start = new Date(2026, 4, 20);
     const end = new Date(2026, 11, 31);
 
     const current = new Date(start);
@@ -454,7 +454,17 @@ function getWednesdaysFromJune2026() {
     return dates;
 }
 
-const wednesdays2026 = getWednesdaysFromJune2026();
+const wednesdays2026 = getWednesdaysFrom2026();
+function getTodayISO() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today.toISOString().split("T")[0];
+}
+
+function getVisibleWednesdays() {
+    const todayISO = getTodayISO();
+    return wednesdays2026.filter(date => date >= todayISO);
+}
 
 function formatDateBR(dateString) {
     const [year, month, day] = dateString.split("-");
@@ -512,7 +522,7 @@ function suggestMatchesByDate() {
         ).length;
     });
 
-    return wednesdays2026.map(date => {
+    return getVisibleWednesdays().map(date => {
         const availablePlayers = state.players.filter(player =>
             state.availability?.[player]?.[date] !== false
         );
@@ -814,20 +824,21 @@ function renderRanking() {
 }
 
 function renderAvailability() {
+    const visibleWednesdays = getVisibleWednesdays();
     const head = document.getElementById("availabilityHead");
     const body = document.getElementById("availabilityBody");
 
     head.innerHTML = `
         <tr>
             <th>Participante</th>
-            ${wednesdays2026.map(date => `<th>${formatDateBR(date)}</th>`).join("")}
+            ${visibleWednesdays.map(date => `<th>${formatDateBR(date)}</th>`).join("")}
         </tr>
     `;
 
     if (!state.players.length) {
         body.innerHTML = `
             <tr>
-                <td colspan="${wednesdays2026.length + 1}">
+                <td colspan="${visibleWednesdays.length + 1}">
                     Cadastre participantes para montar a tabela de disponibilidade.
                 </td>
             </tr>
@@ -838,7 +849,7 @@ function renderAvailability() {
     body.innerHTML = state.players.map(player => `
         <tr>
             <td><strong>${player}</strong></td>
-            ${wednesdays2026.map(date => {
+            ${visibleWednesdays.map(date => {
                 const checked = state.availability?.[player]?.[date] !== false;
                 return `
                     <td class="check-cell">
