@@ -565,19 +565,11 @@ function suggestMatchesByDate() {
 }
 function renderSuggestions() {
     const container = document.getElementById("suggestions");
-    const suggestions = suggestMatchesByDate();
+    const suggestions = suggestMatchesByDate()
+    .filter(item => item.match);
 
     container.innerHTML = suggestions.map(item => {
-        if (!item.match) {
-            return `
-                <div class="match">
-                    <div>
-                        <strong>${formatDateBR(item.date)}</strong><br>
-                        <small>Nenhum confronto possível com a disponibilidade atual.</small>
-                    </div>
-                </div>
-            `;
-        }
+
 
         return `
             <div class="match">
