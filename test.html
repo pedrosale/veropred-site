@@ -323,109 +323,6 @@ h1{
     line-height:1.5;
 }
 
-.depth-ribbon{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:8px;
-    margin:22px 0 8px;
-}
-.depth-step{
-    border:1px solid rgba(255,211,142,.18);
-    background:rgba(255,205,120,.045);
-    border-radius:14px;
-    padding:10px 9px;
-    color:#d9c39d;
-    font-size:10px;
-    line-height:1.25;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-}
-.depth-step b{
-    display:block;
-    color:#fff0cf;
-    font-size:11px;
-    margin-bottom:3px;
-    font-weight:600;
-}
-.action-grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:10px;
-}
-.action-card{
-    display:block;
-    border:1px solid rgba(255,211,142,.22);
-    border-radius:18px;
-    padding:14px 15px;
-    background:linear-gradient(135deg, rgba(255,205,120,.08), rgba(255,255,255,.018));
-    color:#f4d59d;
-    text-decoration:none;
-    transition:.25s ease;
-}
-.action-card:hover{
-    transform:translateY(-2px);
-    border-color:rgba(255,218,145,.62);
-    color:white;
-    background:rgba(255,205,120,.10);
-}
-.action-card small{
-    display:block;
-    color:#9f9078;
-    text-transform:uppercase;
-    letter-spacing:.12em;
-    font-size:10px;
-    margin-bottom:5px;
-}
-.action-card span{
-    display:block;
-    font-size:14px;
-    line-height:1.35;
-}
-.reflection-box{
-    border:1px solid rgba(255,211,142,.22);
-    border-radius:18px;
-    padding:16px 17px;
-    background:
-        radial-gradient(circle at top left, rgba(255,205,120,.10), transparent 42%),
-        rgba(255,205,120,.045);
-    color:#fff0cf;
-    font-family:Georgia,serif;
-    font-size:18px;
-    line-height:1.45;
-}
-.question-box-panel{
-    border-left:3px solid rgba(241,194,122,.72);
-    padding:12px 0 12px 16px;
-    color:#eadcc6;
-    font-size:16px;
-    line-height:1.55;
-    background:linear-gradient(90deg, rgba(255,205,120,.055), transparent);
-    border-radius:0 14px 14px 0;
-}
-.micro-list{
-    display:grid;
-    gap:8px;
-}
-.micro-item{
-    border:1px solid rgba(255,211,142,.15);
-    background:rgba(0,0,0,.16);
-    border-radius:14px;
-    padding:10px 12px;
-    color:#ded4c3;
-    font-size:14px;
-    line-height:1.42;
-}
-.micro-item b{
-    color:#f1c27a;
-    font-weight:600;
-}
-.path-note{
-    margin-top:12px;
-    color:#8f806a;
-    font-size:12px;
-    line-height:1.5;
-}
-
 @media(max-width:1100px){
     body{overflow:auto}
 
@@ -527,16 +424,16 @@ h1{
         <h1>Inteligência artificial como sistema de capacidades emergentes.</h1>
 
 <p class="lead">
-    Selecione uma capacidade para navegar entre conceito, mecanismo, impacto operacional e reflexão epistemológica.<br><br>
+    Selecione cada capacidade para detalhar.<br><br>
 
-    O Atlas agora funciona como camada estrutural do sistema de domínio em IA.
+    As conexões neurais destacadas representam relações entre capacidades cognitivas artificiais.
 </p>
 
 <div class="brain" id="brain">
     <svg class="cognitive-svg" id="cognitiveSvg"></svg>
 
     <div class="core">
-        <span>DECISÃO<br>SOB INCERTEZA</span>
+        <span>AI<br>Inferential</span>
     </div>
 </div>
     </main>
@@ -546,21 +443,20 @@ h1{
         <h2>Atlas Cognitivo da IA</h2>
 
         <p class="subtitle">
-Um mapa vivo das capacidades cognitivas artificiais, conectado à inferência observável e à maturidade operacional no uso de IA.
+Uma exploração das arquiteturas cognitivas artificiais utilizadas para ampliar contexto, reduzir incerteza e orientar ação sob complexidade.
         </p>
 
-        <div class="depth-ribbon">
-            <div class="depth-step"><b>01</b>Conceito</div>
-            <div class="depth-step"><b>02</b>Mecanismo</div>
-            <div class="depth-step"><b>03</b>Operação</div>
-            <div class="depth-step"><b>04</b>Epistemologia</div>
+        <div class="section">
+<h3>Perspectiva</h3>
+<p>
+    Uma visão de IA centrada em capacidades cognitivas artificiais.
+</p>
         </div>
 
         <div class="section">
-<h3>Como usar</h3>
+<h3>Exploração Cognitiva</h3>
 <p>
-Clique em uma região cognitiva para entender que limitação ela resolve, qual mecanismo computacional está por trás, como isso impacta o uso real de IA e qual pergunta de domínio deve orientar a reflexão.
-</p>
+Uma exploração das capacidades cognitivas artificiais utilizadas para representar contexto, reduzir ambiguidade e orientar ação inteligente.</p>
         </div>
     </aside>
 </div>
@@ -835,108 +731,6 @@ exemplo:"Um chatbot corporativo usa embeddings para busca, RAG para recuperar do
 }
 ];
 
-const atlasDepth = {
-    memoria:{
-        mecanismo:["RAG combina recuperação externa com geração autoregressiva.","Embeddings aproximam consulta e documentos em espaço vetorial.","Trechos recuperados entram no contexto antes da resposta."],
-        impacto:"Sem memória externa, o modelo depende apenas do que está no prompt e nos parâmetros. Com memória, ele pode responder com base em documentos, políticas e evidências disponíveis no momento da inferência.",
-        reflexao:"RAG não aumenta inteligência. Aumenta contexto acessível durante a inferência.",
-        pergunta:"Quando uma resposta parece correta, ela veio de conhecimento paramétrico ou de evidência recuperada?",
-        missao:{label:"Ver impacto operacional da falta de contexto",url:"veropred_treinamentos_ia.html"}
-    },
-    associacao:{
-        mecanismo:["Textos, imagens ou eventos são convertidos em vetores numéricos.","A proximidade entre vetores permite busca semântica e comparação.","Similaridade vetorial não equivale automaticamente a verdade lógica."],
-        impacto:"Embeddings permitem recuperar informações parecidas mesmo sem palavras iguais, mas também podem aproximar conceitos semanticamente próximos e operacionalmente diferentes.",
-        reflexao:"Semântica computacional não é significado humano. É geometria de proximidade em espaço latente.",
-        pergunta:"Dois conceitos próximos no espaço vetorial podem exigir decisões opostas?",
-        missao:{label:"Ver missão sobre validação de hipóteses",url:"veropred_treinamentos_ia.html"}
-    },
-    atencao:{
-        mecanismo:["O modelo projeta tokens em Query, Key e Value.","A matriz de atenção estima relevância cruzada entre posições do contexto.","Os pesos redistribuem informação antes das próximas camadas."],
-        impacto:"Prompts longos, ambíguos ou com intenções concorrentes podem diluir relevância contextual e induzir respostas menos coerentes.",
-        reflexao:"Attention não é consciência. É redistribuição probabilística de relevância contextual.",
-        pergunta:"O que acontece quando múltiplas intenções competem pelo mesmo contexto?",
-        missao:{label:"Ver impacto operacional de prompt ambíguo",url:"veropred_treinamentos_ia.html"}
-    },
-    previsao:{
-        mecanismo:["O modelo aprende relações entre variáveis de entrada e uma resposta observada.","A saída geralmente é uma classe, valor ou probabilidade.","A qualidade depende da representatividade histórica e da estabilidade do fenômeno."],
-        impacto:"Previsões ajudam a antecipar risco, demanda ou comportamento, mas não substituem decisão: exigem corte, política, custo de erro e governança.",
-        reflexao:"Previsão não é decisão. É estimativa sob condições históricas e incerteza futura.",
-        pergunta:"A organização sabe o que fará quando a previsão estiver errada?",
-        missao:{label:"Ver maturidade operacional em decisão",url:"veropred_treinamentos_ia.html"}
-    },
-    sequencia:{
-        mecanismo:["O modelo estima o próximo token condicionado ao histórico.","O token escolhido é adicionado ao contexto.","O ciclo se repete até formar a resposta completa."],
-        impacto:"A resposta nasce passo a passo. Pequenas escolhas iniciais podem influenciar o rumo semântico da continuação.",
-        reflexao:"O LLM não despeja uma resposta pronta. Ele constrói sequência por sequência sob distribuição probabilística.",
-        pergunta:"Em que ponto uma resposta coerente pode deixar de ser verdadeira?",
-        missao:{label:"Ver missão sobre resposta convincente sem evidência",url:"veropred_treinamentos_ia.html"}
-    },
-    descoberta:{
-        mecanismo:["Algoritmos agrupam observações por similaridade ou densidade.","A estrutura surge sem rótulo humano explícito.","Os grupos precisam ser interpretados antes de virar ação."],
-        impacto:"Descobrir padrões ocultos pode revelar segmentos e anomalias, mas agrupamento não explica sozinho causa, valor ou prioridade.",
-        reflexao:"Cluster não é verdade de negócio. É estrutura estatística esperando interpretação.",
-        pergunta:"O agrupamento encontrado muda alguma decisão concreta?",
-        missao:{label:"Ver missão sobre sinais e hipóteses",url:"veropred_treinamentos_ia.html"}
-    },
-    semi:{
-        mecanismo:["Poucos exemplos rotulados orientam o aprendizado inicial.","O modelo propaga rótulos prováveis para dados sem resposta conhecida.","A confiança precisa ser controlada para evitar propagação de erro."],
-        impacto:"Pode acelerar aprendizado em bases caras de rotular, mas pseudo-rótulos precisam ser tratados como evidência fraca, não como verdade observada.",
-        reflexao:"Pseudo-label não é fato. É hipótese operacional com grau de confiança.",
-        pergunta:"Quando um rótulo inferido começa a contaminar a avaliação real?",
-        missao:{label:"Ver missão sobre fato vs hipótese",url:"veropred_treinamentos_ia.html"}
-    },
-    auto:{
-        mecanismo:["O próprio dado cria a tarefa de aprendizado.","O modelo esconde partes da sequência e aprende a reconstruí-las ou prevê a continuação.","Escala massiva substitui parte da rotulação manual."],
-        impacto:"A auto-supervisão permite modelos gerais muito fortes, mas o aprendizado vem de padrões estatísticos do corpus, não de verificação direta do mundo.",
-        reflexao:"Auto-supervisão ensina regularidades da linguagem. Não garante validade factual.",
-        pergunta:"Que tipo de conhecimento emerge de prever texto, e que tipo não emerge?",
-        missao:{label:"Ver missão sobre limites da IA externa",url:"veropred_treinamentos_ia.html"}
-    },
-    imaginacao:{
-        mecanismo:["Modelos generativos aprendem distribuições de dados.","Diffusion reconstrói sinal a partir de ruído progressivamente.","GANs colocam geração e discriminação em tensão competitiva."],
-        impacto:"Geração sintética amplia possibilidades criativas, mas pode produzir imagens, textos ou cenários plausíveis sem compromisso com ocorrência real.",
-        reflexao:"Imaginação generativa produz plausibilidade. Plausibilidade não é evidência.",
-        pergunta:"Quando uma simulação criativa começa a ser confundida com realidade?",
-        missao:{label:"Ver missão sobre validação de outputs",url:"veropred_treinamentos_ia.html"}
-    },
-    adaptacao:{
-        mecanismo:["Um agente executa ações em um ambiente.","Cada ação recebe recompensa, penalidade ou retorno acumulado.","A política melhora por tentativa, erro e otimização sequencial."],
-        impacto:"Reinforcement Learning é poderoso quando há ambiente, feedback e objetivo mensurável; mal definido, otimiza atalhos indesejados.",
-        reflexao:"O sistema aprende o que a recompensa incentiva, não necessariamente o que o humano desejava.",
-        pergunta:"A função de recompensa captura o objetivo real ou apenas uma proxy conveniente?",
-        missao:{label:"Ver missão sobre controles e governança",url:"veropred_treinamentos_ia.html"}
-    },
-    alinhamento:{
-        mecanismo:["Humanos comparam respostas e expressam preferências.","Um modelo de recompensa aprende essas preferências.","O modelo é ajustado para produzir respostas mais aceitáveis."],
-        impacto:"Alinhamento melhora utilidade e aceitabilidade, mas pode favorecer respostas agradáveis, seguras ou convincentes sem garantir verdade factual.",
-        reflexao:"RLHF não cria verdade. Cria aderência probabilística à preferência humana.",
-        pergunta:"Uma resposta alinhada ao usuário é necessariamente epistemicamente válida?",
-        missao:{label:"Ver missão sobre erro grave da IA",url:"veropred_treinamentos_ia.html"}
-    },
-    especializacao:{
-        mecanismo:["Um modelo geral recebe ajuste adicional com exemplos de domínio.","Pesos ou instruções são adaptados para linguagem, tarefa ou formato específico.","A especialização melhora aderência, mas pode estreitar comportamento."],
-        impacto:"Fine-tuning ajuda em domínios específicos, mas não substitui recuperação de dados atualizados nem validação humana sobre casos críticos.",
-        reflexao:"Especialização aumenta adequação de domínio. Não elimina incerteza.",
-        pergunta:"O problema exige mudar o modelo ou fornecer melhor contexto?",
-        missao:{label:"Ver missão sobre arquitetura operacional",url:"veropred_treinamentos_ia.html"}
-    },
-    planejamento:{
-        mecanismo:["O sistema decompõe objetivo em etapas.","Pode chamar ferramentas, consultar fontes e revisar saídas.","A execução depende de orquestração e controle de erro."],
-        impacto:"Agentes ampliam capacidade operacional, mas também ampliam risco de cadeia: um erro inicial pode se propagar por múltiplas ações.",
-        reflexao:"Agente não é autonomia plena. É orquestração condicionada por objetivos, ferramentas e validação.",
-        pergunta:"Quais etapas podem ser automatizadas e quais exigem supervisão explícita?",
-        missao:{label:"Ver missão de arquitetura final",url:"veropred_treinamentos_ia.html"}
-    },
-    hibrido:{
-        mecanismo:["Sistemas modernos combinam LLMs, RAG, embeddings, agentes, fine-tuning e validação.","Cada componente compensa uma limitação de outro.","A inteligência final emerge da arquitetura, não de uma técnica isolada."],
-        impacto:"Sistemas híbridos são mais realistas para uso corporativo, mas exigem desenho de fluxo, governança, logs, métricas e papéis humanos.",
-        reflexao:"A IA moderna é menos um modelo isolado e mais uma arquitetura de compensações.",
-        pergunta:"Qual limitação estrutural cada componente do sistema está resolvendo?",
-        missao:{label:"Ver jornada de maturidade operacional",url:"veropred_treinamentos_ia.html"}
-    }
-};
-
-
 const brain = document.getElementById("brain");
 const panel = document.getElementById("panel");
 
@@ -967,71 +761,19 @@ function selectModule(id){
 
     drawCognitiveLines(m);
 
-    const d = atlasDepth[m.id] || {};
-
     panel.innerHTML=`
-        <div class="panel-tag">Região Cognitiva • Atlas Integrado</div>
+        <div class="panel-tag">Região Cognitiva</div>
         <h2>${m.title}</h2>
         <p class="subtitle">${m.subtitle}</p>
 
-        <div class="depth-ribbon">
-            <div class="depth-step"><b>01</b>Conceito</div>
-            <div class="depth-step"><b>02</b>Mecanismo</div>
-            <div class="depth-step"><b>03</b>Operação</div>
-            <div class="depth-step"><b>04</b>Domínio</div>
-        </div>
-
         <div class="section">
-            <h3>Visão cognitiva</h3>
+            <h3>Função cognitiva</h3>
             <p>${m.funcao}</p>
         </div>
 
         <div class="section">
-            <h3>Limitação que resolve</h3>
+            <h3>Limitação computacional</h3>
             <p>${m.problema}</p>
-        </div>
-
-        <div class="section">
-            <h3>Mecanismo computacional</h3>
-            <div class="micro-list">
-                ${(d.mecanismo || []).map(item=>`<div class="micro-item">${item}</div>`).join("")}
-            </div>
-        </div>
-
-        <div class="section">
-            <h3>Ver mecanismo em execução</h3>
-            <div class="action-grid">
-                ${(m.simuladores || []).map(s=>`
-                    <a class="action-card" href="${s.url}">
-                        <small>Inferência observável</small>
-                        <span>${s.label} →</span>
-                    </a>
-                `).join("")}
-            </div>
-            <div class="path-note">Esta etapa conecta o Atlas ao laboratório de simulação.</div>
-        </div>
-
-        <div class="section">
-            <h3>Impacto operacional</h3>
-            <p>${d.impacto || m.exemplo}</p>
-            ${d.missao ? `
-                <div class="action-grid" style="margin-top:12px;">
-                    <a class="action-card" href="${d.missao.url}">
-                        <small>Maturidade operacional</small>
-                        <span>${d.missao.label} →</span>
-                    </a>
-                </div>
-            ` : ""}
-        </div>
-
-        <div class="section">
-            <h3>Reflexão epistemológica</h3>
-            <div class="reflection-box">${d.reflexao || "Toda capacidade artificial deve ser analisada pelo que resolve, pelo que não resolve e pelo risco que introduz."}</div>
-        </div>
-
-        <div class="section">
-            <h3>Pergunta de domínio</h3>
-            <div class="question-box-panel">${d.pergunta || "Qual limitação estrutural esta capacidade está tentando compensar?"}</div>
         </div>
 
         <div class="section">
@@ -1044,8 +786,27 @@ function selectModule(id){
             <p>${m.exemplo}</p>
         </div>
 
+${m.relacoes ? `
+
+` : ""}
+
+        ${m.simuladores ? `
         <div class="section">
-            <h3>Arquiteturas relacionadas</h3>
+            <h3>Simulação Interativa</h3>
+
+            <div class="sim-links">
+                ${m.simuladores.map(s=>`
+                    <a class="sim-link" href="${s.url}">
+                        ${s.label} →
+                    </a>
+                `).join("")}
+            </div>
+        </div>
+        ` : ""}
+
+        <div class="section">
+            <h3>Arquiteturas Relacionadas</h3>
+
             <div class="badges">
                 ${m.tecnicas.map(t=>`<span class="badge">${t}</span>`).join("")}
             </div>
