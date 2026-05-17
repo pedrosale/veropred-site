@@ -806,6 +806,14 @@ function renderStatus() {
 }
 
 window.resetAll = async function () {
+
+    const senha = prompt("Digite a senha de administrador:");
+
+    if (senha !== "adminsagrada") {
+        alert("Senha incorreta.");
+        return;
+    }
+
     if (!confirm("Tem certeza que deseja apagar todos os dados?")) return;
 
     state = {
@@ -816,6 +824,8 @@ window.resetAll = async function () {
     };
 
     await saveState();
+
+    alert("Banco resetado com sucesso.");
 };
 
 function render() {
