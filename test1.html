@@ -7,15 +7,24 @@
 
 <style>
 :root {
-    --bg: #0d0f12;
-    --panel: #151922;
-    --panel-2: #1d2330;
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
-    --gold: #d6a85f;
-    --green: #22c55e;
-    --red: #ef4444;
-    --line: rgba(255,255,255,.09);
+    /* 60% — Saibro / terra batida */
+    --bg: #8f3f24;
+    --panel: #a84f2b;
+    --panel-2: #6f2f1c;
+
+    /* 30% — Verde Roland Garros */
+    --green-rg: #1f5f3b;
+    --green-rg-2: #17472d;
+
+    /* 10% — Creme / linha branca */
+    --cream: #f4ead7;
+    --text: #fff8ec;
+    --muted: #e2c7a7;
+
+    --gold: #f4ead7;
+    --green: #1f5f3b;
+    --red: #c0392b;
+    --line: rgba(244,234,215,.22);
 }
 
 * { box-sizing: border-box; }
@@ -24,8 +33,9 @@ body {
     margin: 0;
     font-family: Inter, Arial, sans-serif;
     background:
-        radial-gradient(circle at top, rgba(214,168,95,.16), transparent 32%),
-        var(--bg);
+        radial-gradient(circle at top left, rgba(244,234,215,.20), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(31,95,59,.28), transparent 34%),
+        linear-gradient(135deg, var(--bg), #6f2f1c 60%, var(--green-rg-2));
     color: var(--text);
 }
 
@@ -93,16 +103,16 @@ input, select, button {
 
 button {
     cursor: pointer;
-    background: linear-gradient(135deg, #c99648, #f0c879);
-    color: #111;
+    background: linear-gradient(135deg, var(--green-rg), #2f7d4f);
+    color: var(--cream);
     font-weight: 700;
     border: none;
     margin-top: 14px;
 }
 
 button.secondary {
-    background: #252b38;
-    color: var(--text);
+    background: rgba(244,234,215,.10);
+    color: var(--cream);
     border: 1px solid var(--line);
 }
 
@@ -192,16 +202,16 @@ td:first-child, th:first-child {
     padding: 4px 8px;
     border-radius: 999px;
     font-size: 12px;
-    background: rgba(214,168,95,.12);
-    color: var(--gold);
-    border: 1px solid rgba(214,168,95,.25);
+    background: rgba(31,95,59,.28);
+    color: var(--cream);
+    border: 1px solid rgba(244,234,215,.28);
 }
 
 .check-cell input {
     width: 22px;
     height: 22px;
     cursor: pointer;
-    accent-color: var(--gold);
+    accent-color: var(--green-rg);
 }
 
 .availability-table th {
