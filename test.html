@@ -1,967 +1,937 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Atlas Cognitivo da IA</title>
+<title>Ranking de Tênis</title>
 
 <style>
-:root{
-    --bg:#050505;
-    --gold:#c8944f;
-    --gold2:#f1c27a;
-    --text:#f4efe7;
-    --muted:#b8aa96;
-    --border:rgba(229,178,100,.22);
+:root {
+    /* 60% — Saibro / terra batida */
+    --bg: #8f3f24;
+    --panel: #a84f2b;
+    --panel-2: #6f2f1c;
+
+    /* 30% — Verde Roland Garros */
+    --green-rg: #1f5f3b;
+    --green-rg-2: #17472d;
+
+    /* 10% — Creme / linha branca */
+    --cream: #f4ead7;
+    --text: #fff8ec;
+    --muted: #e2c7a7;
+
+    --gold: #f4ead7;
+    --green: #1f5f3b;
+    --red: #c0392b;
+    --line: rgba(244,234,215,.22);
 }
 
-*{box-sizing:border-box;margin:0;padding:0}
+* { box-sizing: border-box; }
 
-body{
-    min-height:100vh;
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+background:
+radial-gradient(circle at top left, rgba(244,234,215,.10), transparent 22%),
+radial-gradient(circle at bottom right, rgba(31,95,59,.12), transparent 28%),
+linear-gradient(
+    145deg,
+    #7a341d 0%,
+    #8f3f24 35%,
+    #5c2617 72%,
+    #173827 100%
+);
+    color: var(--text);
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: rgba(244,234,215,.45);
+    box-shadow: 0 0 0 3px rgba(244,234,215,.08);
+}
+
+.app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 18px 60px;
+}
+
+header { margin-bottom: 28px; }
+
+h1 {
+    font-weight: 800;
+    line-height: .96;
+    margin: 0;
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: -1px;
+}
+
+input::placeholder {
+    color: rgba(244,234,215,.45);
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: 8px;
+    max-width: 760px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
+
+@media (min-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
     background:
-        radial-gradient(circle at 38% 54%, rgba(200,148,79,.16), transparent 34%),
-        radial-gradient(circle at 18% 18%, rgba(255,210,130,.06), transparent 26%),
-        linear-gradient(135deg,#030303,#0b0805 55%,#020202);
-    color:var(--text);
-    font-family:Inter,Segoe UI,Arial,sans-serif;
-    overflow:hidden;
+        linear-gradient(
+            180deg,
+            rgba(168,79,43,.92),
+            rgba(111,47,28,.96)
+        );
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.35);
 }
 
-canvas{
-    position:fixed;
-    inset:0;
-    z-index:0;
+.card h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
 }
 
-.page{
-    position:relative;
-    z-index:2;
-    width:100vw;
-    height:100vh;
-    display:grid;
-    grid-template-columns:minmax(680px,1fr) minmax(520px,620px);
-}
-
-.hero{
-    position:relative;
-    padding:28px 44px 34px;
-    overflow:hidden;
-    display:grid;
-    grid-template-rows:auto 1fr;
-}
-
-.brand{
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--gold2);
-    font-size:12px;
-    margin-bottom:14px;
-}
-
-h1{
-    font-family:Georgia,serif;
-    font-size:clamp(34px,3.4vw,52px);
-    line-height:1.02;
-    max-width:560px;
-    font-weight:500;
-}
-
-.lead{
-    max-width:540px;
-    margin-top:16px;
-    color:var(--muted);
-    font-size:15.5px;
-    line-height:1.45;
-    opacity:.92;
-}
-
-.brain{
-    position:absolute;
-    left:56%;
-    top:66%;
-    transform:translate(-50%,-50%);
-    width:min(48vw,580px);
-    height:min(48vw,580px);
-    border-radius:50%;
-    pointer-events:none;
-}
-
-.core{
+.card {
     transition:
-        transform .35s ease,
-        box-shadow .35s ease,
-        border-color .35s ease;
-
-    position:absolute;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    width:190px;
-    height:190px;
-    border-radius:50%;
-    border:1px solid rgba(255,211,142,.34);
-    box-shadow:0 0 80px rgba(220,159,78,.34), inset 0 0 40px rgba(255,211,142,.18);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:28px;
-    animation:pulse 4s ease-in-out infinite;
-    pointer-events:auto;
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
 }
 
-.core span{
-    font-family:Georgia,serif;
-    font-size:19px;
-    color:#fff3d9;
-    letter-spacing:.04em;
-    line-height:1.1;
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.42);
+    border-color: rgba(244,234,215,.30);
 }
 
-@keyframes pulse{
-    0%,100%{opacity:.9}
-    50%{opacity:1}
-}
-.node{
-    position:absolute;
-    width:100px;
-    height:100px;
-    border-radius:50%;
-    border:1px solid var(--border);
-    background:radial-gradient(circle, rgba(238,188,105,.28), rgba(70,44,18,.34) 45%, rgba(10,8,6,.62));
-    box-shadow:0 0 38px rgba(206,143,63,.24);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:12px;
-    color:#ffe6b8;
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.04em;
-    cursor:pointer;
-    pointer-events:auto;
-    transition:.35s ease;
+button {
+    transition:
+        transform .18s ease,
+        opacity .18s ease,
+        box-shadow .18s ease;
 }
 
-.node.related{
-    transform:scale(1.06);
-    box-shadow:0 0 46px rgba(244,190,98,.34);
-    border-color:rgba(255,218,145,.48);
-    color:#fff3d9;
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.28);
 }
 
-.node.dimmed{
-    opacity:.18;
-    filter:saturate(.6);
+button:active {
+    transform: translateY(1px);
 }
 
-.lab-core{
-    cursor:pointer;
-
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    pointer-events: none;
     background:
-        radial-gradient(circle at center,
-            rgba(100,255,191,.58) 0%,
-            rgba(127,216,255,.22) 26%,
-            rgba(8,18,20,.82) 58%,
-            rgba(0,0,0,.96) 100%);
-
-    border:1px solid rgba(100,255,191,.42);
-
-box-shadow:
-    0 0 54px rgba(100,255,191,.22),
-    0 0 26px rgba(127,216,255,.10),
-    inset 0 0 34px rgba(100,255,191,.10);
-
-    backdrop-filter:blur(14px);
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.06),
+            transparent 30%
+        );
 }
 
-.lab-core span{
-    font-family:"IBM Plex Mono","Consolas",monospace;
-    font-size:17px;
-    font-weight:500;
-    letter-spacing:.08em;
-    line-height:1.15;
-
-    color:#dffff3;
-
-    text-shadow:
-        0 0 18px rgba(100,255,191,.55),
-        0 0 34px rgba(127,216,255,.22);
+label {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.lab-core:hover{
-    transform:translate(-50%,-50%) scale(1.08);
-    border-color:rgba(157,255,216,.78);
-box-shadow:
-    0 0 72px rgba(100,255,191,.34),
-    0 0 34px rgba(127,216,255,.18),
-    inset 0 0 44px rgba(100,255,191,.16);
+input, select, button {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    padding: 12px;
+    background: rgba(244,234,215,.08);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    font-size: 14px;
 }
 
-.cognitive-svg{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    z-index:1;
+select {
+    background: rgba(244,234,215,.12);
+    color: var(--cream);
 }
 
-.cognitive-line{
-    stroke:rgba(241,194,122,.55);
-    stroke-width:1.4;
-    fill:none;
-    stroke-dasharray:6 8;
-    filter:drop-shadow(0 0 8px rgba(241,194,122,.55));
-    animation:flowLine 2.4s linear infinite;
+select option {
+    background: #5c2617;
+    color: #f4ead7;
 }
 
-@keyframes flowLine{
-    from{stroke-dashoffset:80}
-    to{stroke-dashoffset:0}
+button {
+    cursor: pointer;
+background: linear-gradient(
+    135deg,
+    #315f45,
+    #214332
+);
+    color: var(--cream);
+    font-weight: 700;
+    border: none;
+    margin-top: 14px;
 }
 
-.flow-list{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
+button.secondary {
+    background: rgba(244,234,215,.10);
+    color: var(--cream);
+    border: 1px solid var(--line);
 }
 
-.flow-item{
-    border:1px solid rgba(255,211,142,.18);
-    background:rgba(255,205,120,.055);
-    border-radius:16px;
-    padding:11px 13px;
-    color:#f4d59d;
-    font-size:13px;
+button.danger {
+    background: rgba(239,68,68,.16);
+    color: #fecaca;
+    border: 1px solid rgba(239,68,68,.35);
 }
 
-.flow-arrow{
-    color:#8f806a;
-    font-size:14px;
-    padding-left:12px;
-}
-.core{
-    backdrop-filter:blur(12px);
+.table-wrap {
+    overflow-x: auto;
 }
 
-.node{
-    backdrop-filter:blur(8px);
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
 }
 
-.node:hover{
-    z-index:10;
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
 }
 
-.node:hover,
-.node.active{
-    transform:scale(1.12);
-    box-shadow:0 0 68px rgba(244,190,98,.55);
-    border-color:rgba(255,218,145,.72);
-    color:white;
+th {
+    color: var(--gold);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
 }
 
-.node small{
-    display:block;
-    margin-top:5px;
-    color:var(--muted);
-    font-size:9px;
-    font-weight:400;
+td:first-child, th:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+   background: rgba(122,52,29,.92);
+backdrop-filter: blur(8px);
+    z-index: 2;
 }
 
-.sim-links{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
+.rank {
+    color: var(--gold);
+    font-weight: 800;
 }
 
-.sim-link{
-    display:inline-flex;
-    color:#f4d59d;
-    border:1px solid rgba(255,211,142,.25);
-    border-radius:999px;
-    padding:10px 14px;
-    text-decoration:none;
-    transition:.25s ease;
-    font-size:13px;
+.history,
+.players-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
 }
 
-.sim-link:hover{
-    background:rgba(255,205,120,.08);
-    border-color:rgba(255,218,145,.55);
-    color:white;
+.match,
+.player-pill {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
 }
 
-.panel{
-    height:100vh;
-    background:linear-gradient(180deg, rgba(17,12,8,.9), rgba(5,5,5,.94));
-    border-left:1px solid var(--border);
-    backdrop-filter:blur(20px);
-    padding:42px 44px;
-    overflow-y:auto;
-    box-shadow:-30px 0 80px rgba(0,0,0,.35);
+.match {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
 }
 
-.panel-tag{
-    color:var(--gold2);
-    font-size:11px;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    margin-bottom:14px;
+.match small,
+.player-pill,
+.status {
+    color: var(--muted);
 }
 
-.panel h2{
-    font-family:Georgia,serif;
-    font-size:42px;
-    font-weight:500;
-    margin-bottom:10px;
+.match button {
+    width: auto;
+    margin: 0;
+    padding: 8px 10px;
 }
 
-.subtitle{
-    color:var(--muted);
-    line-height:1.55;
-    margin-bottom:28px;
-    font-size:17px;
+.status {
+    margin-top: 12px;
+    font-size: 13px;
 }
 
-.section{
-    border-top:1px solid rgba(255,220,160,.13);
-    padding:20px 0;
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(31,95,59,.28);
+    color: var(--cream);
+    border: 1px solid rgba(244,234,215,.28);
 }
 
-.section h3{
-    color:var(--gold2);
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:.14em;
-    margin-bottom:10px;
+.check-cell input {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: var(--green-rg);
 }
 
-.section p{
-    color:#ded4c3;
-    line-height:1.62;
-    font-size:15.5px;
+.availability-table th {
+    white-space: nowrap;
 }
 
-.badges{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-}
-
-.badge{
-    border:1px solid rgba(255,211,142,.25);
-    background:rgba(255,205,120,.07);
-    color:#f4d59d;
-    border-radius:999px;
-    padding:7px 10px;
-    font-size:12px;
-}
-
-.footer-note{
-    margin-top:28px;
-    color:#8f806a;
-    font-size:12px;
-    line-height:1.5;
-}
-
-@media(max-width:1100px){
-    body{overflow:auto}
-
-    .page{
-        display:block;
-        height:auto;
-        width:100%;
-    }
-
-    .hero{
-        min-height:880px;
-        height:auto;
-        padding:28px 20px;
-        overflow:hidden;
-    }
-
-    h1{
-        font-size:clamp(34px,9vw,48px);
-        max-width:100%;
-    }
-
-    .lead{
-        max-width:100%;
-        font-size:15px;
-        line-height:1.45;
-    }
-
-    .brain{
-        position:relative;
-        left:50%;
-        top:auto;
-        margin-top:70px;
-        transform:translateX(-50%);
-        width:92vw;
-        height:92vw;
-        max-width:680px;
-        max-height:680px;
-    }
-
-    .panel{
-        height:auto;
-        border-left:0;
-        border-top:1px solid var(--border);
-        padding:36px 24px;
-    }
-}
-
-@media(max-width:680px){
-    .hero{
-        min-height:720px;
-        padding:24px 18px;
-    }
-
-    .brain{
-        width:96vw;
-        height:96vw;
-        margin-top:48px;
-        transform:translateX(-50%) scale(.82);
-        transform-origin:center;
-    }
-
-    .node{
-        width:78px;
-        height:78px;
-        font-size:9.5px;
-        padding:8px;
-    }
-
-    .node small{
-        font-size:8px;
-    }
-
-    .core{
-        width:128px;
-        height:128px;
-        padding:18px;
-    }
-
-.core span{
-    font-size:13px;
-    line-height:1.1;
-}
-
-.lab-core span{
-    font-size:11px;
-    line-height:1.15;
-}
-    .panel h2{
-        font-size:34px;
-    }
+.availability-table td:first-child,
+.availability-table th:first-child {
+    min-width: 180px;
 }
 </style>
-
 </head>
 
 <body>
-<canvas id="network"></canvas>
-
-<div class="page">
-    <main class="hero">
-        <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
-
-        <h1>Inteligência artificial como sistema de capacidades emergentes.</h1>
-
-<p class="lead">
-    Selecione cada capacidade para detalhar.<br><br>
-
-    As conexões neurais destacadas representam relações entre capacidades cognitivas artificiais.
-</p>
-
-<div class="brain" id="brain">
-    <svg class="cognitive-svg" id="cognitiveSvg"></svg>
-
-<div class="core lab-core" onclick="window.location.href='veropred_ai_lab.html'">
-    <span>INFERENTIAL<br>AI LAB</span>
-</div>
-</div>
-    </main>
-
-    <aside class="panel" id="panel">
-        <div class="panel-tag"></div>
-        <h2>Atlas Cognitivo da IA</h2>
-
+<div class="app">
+    <header>
+        <h1>Ranking de Jogos de Tênis - Segunda Sagrada</h1>
         <p class="subtitle">
-Uma exploração das arquiteturas cognitivas artificiais utilizadas para ampliar contexto, reduzir incerteza e orientar ação sob complexidade.
+            Ranking, histórico de partidas e disponibilidade dos participantes nas semanas de 2026.
         </p>
+    </header>
 
-        <div class="section">
-<h3>Perspectiva</h3>
-<p>
-    Uma visão de IA centrada em capacidades cognitivas artificiais.
-</p>
-        </div>
+    <div class="grid">
+        <main class="card">
+            <h2>1. Lançar resultado</h2>
 
-        <div class="section">
-<h3>Exploração Cognitiva</h3>
-<p>
-Uma exploração das capacidades cognitivas artificiais utilizadas para representar contexto, reduzir ambiguidade e orientar ação inteligente.</p>
+            <label>Confrontos Pendentes</label>
+            <select id="matchSelect"></select>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                    <label>Games do Jogador A</label>
+                    <input id="scoreA" type="number" min="0" placeholder="0" />
+                </div>
+                <div>
+                    <label>Games do Jogador B</label>
+                    <input id="scoreB" type="number" min="0" placeholder="0" />
+                </div>
+            </div>
+
+            <button onclick="saveMatch()">Salvar resultado</button>
+            <div class="status" id="matchStatus"></div>
+        </main>
+
+
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>2. Ranking atualizado</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Jogador</th>
+                        <th>Jogos</th>
+                        <th>Vitórias</th>
+                        <th>Derrotas</th>
+                        <th>Games Vencidos</th>
+                        <th>Games Sofridos</th>
+                        <th>Saldo</th>
+                        <th>Pontos</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+            </table>
         </div>
-    </aside>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>3. Disponibilidade nas quartas-feiras</h2>
+        <div class="status">
+            Todos começam marcados como disponíveis. Cada participante pode desmarcar a data em que não puder jogar.
+        </div>
+        <div class="table-wrap" style="margin-top:14px;">
+            <table class="availability-table">
+                <thead id="availabilityHead"></thead>
+                <tbody id="availabilityBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+<section class="card" style="margin-top:18px;">
+    <h2>4. Sugestão de jogos por quarta-feira</h2>
+    <div class="status">
+        Sugestões automáticas considerando disponibilidade e priorizando quem tem menos jogos.
+    </div>
+    <div class="history" id="suggestions"></div>
+</section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>5. Histórico de jogos</h2>
+        <div class="history" id="history"></div>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>6. Participantes</h2>
+
+        <label>Nome do jogador</label>
+        <input id="playerName" placeholder="Ex: Pedro" />
+        <button onclick="addPlayer()">Adicionar jogador</button>
+
+        <div class="status" id="playersStatus"></div>
+        <div class="players-list" id="playersList"></div>
+    </section>
+	
+	<section class="card" style="margin-top:18px;">
+    <h2>7. Administração</h2>
+    <div class="status">
+        Use apenas se quiser apagar todos os jogadores, resultados, confrontos e disponibilidades.
+    </div>
+    <button class="danger" onclick="resetAll()">Resetar tudo</button>
+</section>
 </div>
 
-<script>
-const modules = [
-{
-id:"memoria",
-label:"Memória",
-tech:"RAG",
-relacoes:["associacao","atencao","planejamento"],
-simuladores:[
-    {label:"Explorar RAG", url:"ia_xperience/simulador_rag.html"}
-],
-x:50,
-y:14,
-title:"Memória",
-subtitle:"Recuperação contextual e persistência informacional.",
-funcao:"Recuperar informações relevantes para ampliar o contexto decisório.",
-problema:"Modelos possuem janela de contexto limitada e não conseguem carregar todo o conhecimento necessário em cada resposta.",
-tecnicas:["RAG","Bancos vetoriais","Busca semântica","Memória contextual","Embeddings"],
-analogia:"Como consultar livros, normas e documentos antes de responder.",
-exemplo:"Um funcionário pergunta sobre política de reembolso internacional. O sistema busca a regra correta em documentos internos, envia os trechos relevantes ao LLM e gera uma resposta contextualizada."
-},
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-{
-id:"associacao",
-label:"Associação",
-tech:"Embeddings",
-relacoes:["memoria","atencao"],
-simuladores:[
-    {label:"Explorar Embeddings", url:"ia_xperience/simulador_embeddings.html"}
-],
-x:76,
-y:24,
-title:"Associação",
-subtitle:"Transformação de significado em proximidade matemática.",
-funcao:"Aproximar conceitos semelhantes e afastar conceitos diferentes em espaços vetoriais.",
-problema:"Computadores não entendem significado diretamente; precisam converter textos, imagens e eventos em representações numéricas comparáveis.",
-tecnicas:["Embeddings","Aprendizado contrastivo","Espaços latentes","Recomendação","Busca semântica"],
-analogia:"Como aproximar ideias com significados parecidos, mesmo usando palavras diferentes.",
-exemplo:"Uma empresa transforma contratos, e-mails e normas em vetores. Quando alguém busca 'política de férias', o sistema encontra trechos semanticamente próximos mesmo sem palavras idênticas."
-},
+const firebaseConfig = {
+    apiKey: "COLE_SUA_API_KEY_AQUI",
+    authDomain: "ranking-tenis-75f0d.firebaseapp.com",
+    projectId: "ranking-tenis-75f0d",
+    storageBucket: "ranking-tenis-75f0d.firebasestorage.app",
+    messagingSenderId: "COLE_SEU_MESSAGING_SENDER_ID_AQUI",
+    appId: "COLE_SEU_APP_ID_AQUI",
+    measurementId: "COLE_SEU_MEASUREMENT_ID_AQUI"
+};
 
-{
-id:"atencao",
-label:"Atenção",
-tech:"Transformers",
-relacoes:["memoria","sequencia","hibrido"],
-simuladores:[
-    {label:"Explorar Attention", url:"ia_xperience/simulador_attention.html"}
-],
-x:84,
-y:48,
-title:"Atenção",
-subtitle:"Seleção dinâmica de relevância contextual.",
-funcao:"Identificar quais partes da informação devem receber mais peso em cada momento.",
-problema:"Em sequências longas, nem tudo importa igualmente. O sistema precisa conectar elementos distantes e selecionar dependências relevantes.",
-tecnicas:["Transformers","Self-attention","Context window","LLMs","Modelagem sequencial"],
-analogia:"Como focar continuamente nas partes mais relevantes de uma informação para compreender corretamente o contexto.",
-exemplo:"Na frase 'o troféu não coube na mala porque ela era pequena', o modelo precisa entender que 'ela' se refere à mala, não ao troféu."
-},
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const rankingRef = doc(db, "tennisRanking", "main");
 
-{
-id:"previsao",
-label:"Previsão",
-tech:"Supervisionado",
-relacoes:["semi","descoberta","hibrido"],
-simuladores:[
-    {label:"Explorar Supervisionado", url:"ia_xperience/simulador_supervisionado.html"}
-],
-x:73,
-y:72,
-title:"Previsão",
-subtitle:"Aprender padrões a partir de exemplos corrigidos.",
-funcao:"Estimar classes, probabilidades ou valores futuros com base em dados históricos.",
-problema:"Organizações precisam antecipar risco, fraude, inadimplência, demanda, churn e eventos relevantes antes que eles aconteçam.",
-tecnicas:["Aprendizado supervisionado","Classificação","Regressão","Séries temporais","Modelos de score"],
-analogia:"Como identificar padrões em eventos passados para estimar comportamentos e resultados futuros.",
-exemplo:"Um banco usa dados históricos de clientes para estimar a probabilidade de inadimplência de novos proponentes."
-},
+let state = {
+    players: [],
+    schedule: [],
+    matches: [],
+    availability: {}
+};
 
-{
-id:"sequencia",
-label:"Sequência",
-tech:"Autoregressivo",
-relacoes:["atencao","alinhamento","hibrido"],
-simuladores:[
-    {label:"Explorar Autoregressivo", url:"ia_xperience/simulador_autoregressivo.html"}
-],
-x:50,
-y:84,
-title:"Aprendizado Autoregressivo",
-subtitle:"Geração passo a passo baseada no histórico anterior.",
-funcao:"Prever o próximo token, palavra, frame ou evento a partir do contexto acumulado.",
-problema:"Textos e conversas são sequenciais. A resposta precisa nascer progressivamente, mantendo coerência com tudo que veio antes.",
-tecnicas:["Modelos autoregressivos","LLMs","Next-token prediction","Modelagem de linguagem"],
-analogia:"Como escrever uma frase olhando sempre para o que já foi dito antes, escolhendo a próxima parte mais provável.",
-exemplo:"Ao responder uma pergunta, o ChatGPT prevê um token, adiciona ao contexto, prevê o próximo e repete o processo até formar a resposta inteira."
-},
+let firebaseLoaded = false;
 
-{
-id:"descoberta",
-label:"Descoberta",
-tech:"Clustering",
-relacoes:["previsao","semi","hibrido"],
-simuladores:[
-    {label:"Explorar Clustering", url:"ia_xperience/simulador_clustering.html"}
-],
-x:26,
-y:72,
-title:"Descoberta de Estrutura",
-subtitle:"Encontrar padrões ocultos sem respostas corretas.",
-funcao:"Identificar grupos, anomalias e estruturas escondidas nos dados.",
-problema:"Muitas bases não possuem rótulos. Ainda assim, podem conter segmentos, comportamentos e padrões relevantes.",
-tecnicas:["Aprendizado não supervisionado","Clustering","Redução dimensional","Detecção de anomalias","Segmentação"],
-analogia:"Como agrupar elementos apenas pela semelhança entre eles.",
-exemplo:"Uma varejista analisa milhões de clientes e encontra grupos: alto ticket, compradores promocionais, clientes em risco de abandono e perfis recorrentes."
-},
+function getWednesdaysFrom2026() {
+    const dates = [];
+    const start = new Date(2026, 4, 20);
+    const end = new Date(2026, 11, 31);
 
-{
-id:"semi",
-label:"Poucos Rótulos",
-tech:"Semi-supervisionado",
-relacoes:["previsao","auto"],
-simuladores:[
-    {label:"Explorar Semi-supervisionado", url:"ia_xperience/simulador_semi_supervisionado.html"}
-],
-x:16,
-y:48,
-title:"Aprendizado Semi-Supervisionado",
-subtitle:"Aprender com poucos exemplos rotulados e muitos dados sem rótulo.",
-funcao:"Expandir aprendizado quando o custo humano de rotular tudo é alto.",
-problema:"Em muitos domínios, como medicina e jurídico, há poucos exemplos revisados por especialistas e muitos dados brutos disponíveis.",
-tecnicas:["Semi-supervised learning","Pseudo-labeling","Propagação de rótulos","Confiança de previsão"],
-analogia:"Como aprender uma língua com poucas frases traduzidas e muitos textos soltos.",
-exemplo:"Um hospital possui poucos exames com diagnóstico confirmado e milhões sem revisão. A IA aprende com os rotulados e usa previsões confiáveis para explorar o restante."
-},
+    const current = new Date(start);
 
-{
-id:"auto",
-label:"Auto-supervisão",
-tech:"LLMs",
-relacoes:["sequencia","atencao"],
-simuladores:[
-    {label:"Explorar Auto-supervisão", url:"ia_xperience/simulador_self_supervised.html"}
-],
-x:24,
-y:24,
-title:"Aprendizado Auto-Supervisionado",
-subtitle:"O próprio dado cria o gabarito.",
-funcao:"Aprender padrões escondendo partes dos dados e tentando reconstruí-las.",
-problema:"Rotular manualmente bilhões de exemplos seria inviável. A IA precisa extrair supervisão da própria estrutura dos dados.",
-tecnicas:["Self-supervised learning","Masked prediction","Next-token prediction","Pré-treinamento de LLMs"],
-analogia:"Como um quebra-cabeça em que a própria imagem fornece a dica.",
-exemplo:"Um LLM lê bilhões de textos e aprende prevendo palavras ou tokens ausentes, absorvendo sintaxe, relações semânticas e padrões culturais."
-},
-
-{
-id:"imaginacao",
-label:"Imaginação",
-tech:"Diffusion / GANs",
-relacoes:["auto","hibrido"],
-simuladores:[
-    {label:"Explorar Diffusion", url:"ia_xperience/simulador_diffusion.html"},
-    {label:"Explorar GANs", url:"ia_xperience/simulador_gans.html"}
-],
-x:12,
-y:14,
-title:"Imaginação",
-subtitle:"Geração de novas possibilidades a partir de padrões aprendidos.",
-funcao:"Criar imagens, textos, vídeos, sons ou cenários sintéticos coerentes.",
-problema:"Sistemas inteligentes não apenas classificam o mundo; também simulam possibilidades e produzem novas configurações.",
-tecnicas:["Diffusion models","GANs","Geração multimodal","Modelos generativos"],
-analogia:"Como restaurar uma pintura borrada ou imaginar uma cena antes inexistente.",
-exemplo:"Ao pedir 'um samurai cyberpunk na chuva', um modelo de diffusion começa com ruído e remove esse ruído gradualmente até a imagem emergir."
-},
-
-{
-id:"adaptacao",
-label:"Adaptação",
-tech:"RL",
-relacoes:["alinhamento","planejamento"],
-simuladores:[
-    {label:"Explorar RL", url:"ia_xperience/simulador_rl.html"}
-],
-x:88,
-y:14,
-title:"Adaptação",
-subtitle:"Aprender comportamento por recompensa e punição.",
-funcao:"Melhorar ações com base no retorno recebido do ambiente.",
-problema:"Alguns problemas não possuem gabarito fixo; exigem tentativa, erro, consequência e otimização de estratégia.",
-tecnicas:["Reinforcement Learning","Políticas de ação","Recompensas","Ambientes simulados","Otimização sequencial"],
-analogia:"Como alguém aprendendo a tomar decisões melhores após acumular experiência, erros e acertos ao longo do tempo.",
-exemplo:"Um robô em armazém aprende a pegar caixas, evitar colisões e otimizar rotas. Entregou corretamente: +20. Bateu: -10."
-},
-
-{
-id:"alinhamento",
-label:"Alinhamento",
-tech:"RLHF",
-relacoes:["sequencia","adaptacao","planejamento"],
-simuladores:[
-    {label:"Explorar RLHF", url:"ia_xperience/simulador_rlhf.html"}
-],
-x:88,
-y:82,
-title:"Alinhamento",
-subtitle:"Ajustar comportamento a preferências humanas.",
-funcao:"Ensinar o modelo a produzir respostas mais úteis, claras, seguras e aceitáveis.",
-problema:"Um modelo pode gerar respostas estatisticamente prováveis, mas não necessariamente úteis, adequadas ou alinhadas ao julgamento humano.",
-tecnicas:["RLHF","Feedback humano","Modelos de recompensa","Preferência humana","Alinhamento"],
-analogia:"Como aproximar o comportamento do sistema das preferências e expectativas humanas.",
-exemplo:"Ao receber feedback humano contínuo sobre clareza, utilidade e adequação, o modelo ajusta gradualmente seu comportamento para produzir respostas mais alinhadas às expectativas humanas."
-},
-
-{
-id:"especializacao",
-label:"Especialização",
-tech:"Fine-tuning",
-relacoes:["memoria","hibrido"],
-simuladores:[
-    {label:"Explorar Fine-tuning", url:"ia_xperience/simulador_finetuning.html"}
-],
-x:12,
-y:82,
-title:"Especialização",
-subtitle:"Adaptar um modelo geral a um domínio específico.",
-funcao:"Transferir capacidade geral para contextos técnicos, regulatórios ou corporativos.",
-problema:"Modelos gerais sabem muito, mas podem não dominar linguagem, regras e nuances de um domínio específico.",
-tecnicas:["Fine-tuning","Domain adaptation","Instruction tuning","Modelos especializados"],
-analogia:"Como um médico generalista fazendo residência.",
-exemplo:"Uma seguradora adapta um LLM com apólices, sinistros, regulação e linguagem técnica para melhorar respostas no domínio de seguros."
-},
-
-{
-id:"planejamento",
-label:"Planejamento",
-tech:"Agentes",
-relacoes:["memoria","alinhamento","hibrido"],
-simuladores:[
-    {label:"Explorar Agentes", url:"ia_xperience/simulador_agentes.html"}
-],
-x:50,
-y:4,
-title:"Planejamento",
-subtitle:"Organizar ação, ferramentas e execução iterativa.",
-funcao:"Transformar intenção em sequência de ações coordenadas.",
-problema:"Responder texto é diferente de executar tarefas. Sistemas úteis precisam planejar, chamar ferramentas, revisar saídas e iterar.",
-tecnicas:["Agentes de IA","Tool calling","Workflows","Orquestração","Multiagentes"],
-analogia:"Como um centro de comando que divide objetivos complexos em múltiplas etapas executáveis, coordena especialistas e ajusta estratégias continuamente.",
-exemplo:"Um agente busca documentos, outro resume, outro analisa risco e outro gera um relatório executivo automaticamente."
-},
-
-{
-id:"hibrido",
-label:"Sistema Híbrido",
-tech:"Orquestração",
-relacoes:["memoria","associacao","atencao","sequencia","planejamento","alinhamento"],
-simuladores:[
-    {label:"Explorar Sistemas Híbridos", url:"ia_xperience/simulador_sistemas_hibridos.html"}
-],
-x:50,
-y:94,
-title:"Sistemas Híbridos",
-subtitle:"A IA moderna como ecossistema combinado.",
-funcao:"Integrar múltiplas capacidades cognitivas artificiais em um único sistema operacional.",
-problema:"Nenhuma técnica isolada resolve tudo. Sistemas modernos combinam memória, atenção, geração, alinhamento, busca, agentes e especialização.",
-tecnicas:["LLMs","RAG","Embeddings","RLHF","Agentes","Fine-tuning","Memória contextual"],
-analogia:"Como um organismo funcional composto por múltiplos sistemas interdependentes.",
-exemplo:"Um chatbot corporativo usa embeddings para busca, RAG para recuperar documentos, LLM autoregressivo para responder, agentes para executar tarefas e fine-tuning para linguagem jurídica."
-}
-];
-
-const brain = document.getElementById("brain");
-const panel = document.getElementById("panel");
-
-modules.forEach(m=>{
-    const node=document.createElement("div");
-    node.className="node";
-    node.dataset.id=m.id;
-node.style.left=`calc(${m.x}% - 50px)`;
-node.style.top=`calc(${m.y}% - 50px)`;
-    node.innerHTML=`<div>${m.label}<small>${m.tech}</small></div>`;
-    node.onclick=()=>selectModule(m.id);
-    brain.appendChild(node);
-});
-function selectModule(id){
-    const m=modules.find(x=>x.id===id);
-
-    document.querySelectorAll(".node").forEach(n=>{
-        n.classList.remove("active","related","dimmed");
-
-        if(n.dataset.id===id){
-            n.classList.add("active");
-        }else if(m.relacoes && m.relacoes.includes(n.dataset.id)){
-            n.classList.add("related");
-        }else{
-            n.classList.add("dimmed");
-        }
-    });
-
-    drawCognitiveLines(m);
-
-    panel.innerHTML=`
-        <div class="panel-tag">Região Cognitiva</div>
-        <h2>${m.title}</h2>
-        <p class="subtitle">${m.subtitle}</p>
-
-        <div class="section">
-            <h3>Função cognitiva</h3>
-            <p>${m.funcao}</p>
-        </div>
-
-        <div class="section">
-            <h3>Limitação computacional</h3>
-            <p>${m.problema}</p>
-        </div>
-
-        <div class="section">
-            <h3>Analogia</h3>
-            <p>${m.analogia}</p>
-        </div>
-
-        <div class="section">
-            <h3>Exemplo</h3>
-            <p>${m.exemplo}</p>
-        </div>
-
-${m.relacoes ? `
-
-` : ""}
-
-        ${m.simuladores ? `
-        <div class="section">
-            <h3>Simulação Interativa</h3>
-
-            <div class="sim-links">
-                ${m.simuladores.map(s=>`
-                    <a class="sim-link" href="${s.url}">
-                        ${s.label} →
-                    </a>
-                `).join("")}
-            </div>
-        </div>
-        ` : ""}
-
-        <div class="section">
-            <h3>Arquiteturas Relacionadas</h3>
-
-            <div class="badges">
-                ${m.tecnicas.map(t=>`<span class="badge">${t}</span>`).join("")}
-            </div>
-        </div>
-    `;
-}
-
-function drawCognitiveLines(m){
-    const svg=document.getElementById("cognitiveSvg");
-    svg.innerHTML="";
-
-    if(!m.relacoes) return;
-
-    const source=document.querySelector(`.node[data-id="${m.id}"]`);
-    const brainRect=brain.getBoundingClientRect();
-    const sourceRect=source.getBoundingClientRect();
-
-    const x1=sourceRect.left + sourceRect.width/2 - brainRect.left;
-    const y1=sourceRect.top + sourceRect.height/2 - brainRect.top;
-
-    m.relacoes.forEach(relId=>{
-        const target=document.querySelector(`.node[data-id="${relId}"]`);
-        if(!target) return;
-
-        const targetRect=target.getBoundingClientRect();
-
-        const x2=targetRect.left + targetRect.width/2 - brainRect.left;
-        const y2=targetRect.top + targetRect.height/2 - brainRect.top;
-
-        const midX=(x1+x2)/2;
-        const midY=(y1+y2)/2 - 38;
-
-        const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-        path.setAttribute("class","cognitive-line");
-        path.setAttribute("d",`M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`);
-
-        svg.appendChild(path);
-    });
-}
-/* Canvas neural background */
-const canvas=document.getElementById("network");
-const ctx=canvas.getContext("2d");
-let W,H,particles=[];
-
-function resize(){
-    W=canvas.width=window.innerWidth;
-    H=canvas.height=window.innerHeight;
-}
-window.addEventListener("resize",resize);
-resize();
-
-window.addEventListener("resize",()=>{
-    const active=document.querySelector(".node.active");
-    if(active){
-        const m=modules.find(x=>x.id===active.dataset.id);
-        drawCognitiveLines(m);
+    while (current.getDay() !== 3) {
+        current.setDate(current.getDate() + 1);
     }
-});
 
-for(let i=0;i<130;i++){
-    particles.push({
-        x:Math.random()*W,
-        y:Math.random()*H,
-        vx:(Math.random()-.5)*.25,
-        vy:(Math.random()-.5)*.25,
-        r:Math.random()*1.7+.6
-    });
+    while (current <= end) {
+        dates.push(current.toISOString().split("T")[0]);
+        current.setDate(current.getDate() + 7);
+    }
+
+    return dates;
 }
 
-function animate(){
-    ctx.clearRect(0,0,W,H);
+const wednesdays2026 = getWednesdaysFrom2026();
+function getTodayISO() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today.toISOString().split("T")[0];
+}
 
-    particles.forEach(p=>{
-        p.x+=p.vx;
-        p.y+=p.vy;
-        if(p.x<0||p.x>W)p.vx*=-1;
-        if(p.y<0||p.y>H)p.vy*=-1;
-    });
+function getVisibleWednesdays() {
+    const todayISO = getTodayISO();
+    return wednesdays2026.filter(date => date >= todayISO);
+}
 
-    for(let i=0;i<particles.length;i++){
-        for(let j=i+1;j<particles.length;j++){
-            const a=particles[i], b=particles[j];
-            const dx=a.x-b.x, dy=a.y-b.y;
-            const d=Math.sqrt(dx*dx+dy*dy);
-            if(d<130){
-                ctx.strokeStyle=`rgba(216,162,82,${(1-d/130)*.18})`;
-                ctx.lineWidth=.7;
-                ctx.beginPath();
-                ctx.moveTo(a.x,a.y);
-                ctx.lineTo(b.x,b.y);
-                ctx.stroke();
+function formatDateBR(dateString) {
+    const [year, month, day] = dateString.split("-");
+    return `${day}/${month}`;
+}
+
+function normalizeState() {
+    if (!state.players) state.players = [];
+    if (!state.schedule) state.schedule = [];
+    if (!state.matches) state.matches = [];
+    if (!state.availability) state.availability = {};
+
+    state.players.forEach(player => {
+        if (!state.availability[player]) {
+            state.availability[player] = {};
+        }
+
+        wednesdays2026.forEach(date => {
+            if (state.availability[player][date] === undefined) {
+                state.availability[player][date] = true;
             }
-        }
-    }
-
-    particles.forEach(p=>{
-        ctx.fillStyle="rgba(242,195,116,.52)";
-        ctx.beginPath();
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fill();
+        });
     });
 
-    requestAnimationFrame(animate);
+    Object.keys(state.availability).forEach(player => {
+        if (!state.players.includes(player)) {
+            delete state.availability[player];
+        }
+    });
+	
+	if (state.players.length === 8 && (!state.schedule || state.schedule.length === 0)) {
+    state.schedule = [];
+
+    for (let i = 0; i < state.players.length; i++) {
+        for (let j = i + 1; j < state.players.length; j++) {
+            state.schedule.push({
+                id: `${state.players[i]}__vs__${state.players[j]}`,
+                playerA: state.players[i],
+                playerB: state.players[j]
+            });
+        }
+    }
+}
 }
 
-animate();
+function suggestMatchesByDate() {
+    const playedIds = new Set(state.matches.map(m => m.id));
+    let pendingMatches = state.schedule.filter(m => !playedIds.has(m.id));
+
+    const gamesCount = {};
+
+    state.players.forEach(player => {
+        gamesCount[player] = state.matches.filter(m =>
+            m.playerA === player || m.playerB === player
+        ).length;
+    });
+
+    return getVisibleWednesdays().map(date => {
+        const availablePlayers = state.players.filter(player =>
+            state.availability?.[player]?.[date] !== false
+        );
+
+        const possibleMatches = pendingMatches
+            .filter(m =>
+                availablePlayers.includes(m.playerA) &&
+                availablePlayers.includes(m.playerB)
+            )
+            .sort((a, b) => {
+                const totalA = gamesCount[a.playerA] + gamesCount[a.playerB];
+                const totalB = gamesCount[b.playerA] + gamesCount[b.playerB];
+
+                return totalA - totalB;
+            });
+
+        const selectedMatch = possibleMatches[0] || null;
+
+        if (selectedMatch) {
+            pendingMatches = pendingMatches.filter(m => m.id !== selectedMatch.id);
+
+            gamesCount[selectedMatch.playerA]++;
+            gamesCount[selectedMatch.playerB]++;
+        }
+
+        return {
+            date,
+            match: selectedMatch
+        };
+    });
+}
+function renderSuggestions() {
+    const container = document.getElementById("suggestions");
+    const suggestions = suggestMatchesByDate()
+    .filter(item => item.match);
+
+    container.innerHTML = suggestions.map(item => {
+
+
+        return `
+            <div class="match">
+                <div>
+                    <strong>${formatDateBR(item.date)} · ${item.match.playerA} x ${item.match.playerB}</strong><br>
+                    <small>Sugestão automática: ambos disponíveis e com menor volume de jogos.</small>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+async function saveState() {
+    normalizeState();
+    await setDoc(rankingRef, state);
+}
+
+onSnapshot(rankingRef, async (snapshot) => {
+    if (snapshot.exists()) {
+        state = snapshot.data();
+        normalizeState();
+
+        if (
+            state.players.length === 8 &&
+            state.schedule.length === 28 &&
+            (!snapshot.data().schedule || snapshot.data().schedule.length === 0)
+        ) {
+            await saveState();
+        }
+
+    } else {
+        normalizeState();
+        await saveState();
+    }
+
+    firebaseLoaded = true;
+    render();
+});
+
+window.addPlayer = async function () {
+    const input = document.getElementById("playerName");
+    const name = input.value.trim();
+
+    if (!name) return alert("Informe o nome do jogador.");
+    if (state.players.length >= 8) return alert("O limite é de 8 participantes.");
+    if (state.players.includes(name)) return alert("Este jogador já foi cadastrado.");
+
+    state.players.push(name);
+    state.availability[name] = {};
+
+    wednesdays2026.forEach(date => {
+        state.availability[name][date] = true;
+    });
+
+    input.value = "";
+    await saveState();
+};
+
+
+
+window.saveMatch = async function () {
+    const matchId = document.getElementById("matchSelect").value;
+    const scoreA = Number(document.getElementById("scoreA").value);
+    const scoreB = Number(document.getElementById("scoreB").value);
+
+    if (!matchId) return alert("Selecione um confronto.");
+    if (scoreA === scoreB) return alert("Tênis não permite empate no resultado final.");
+    if (scoreA < 0 || scoreB < 0) return alert("Os games não podem ser negativos.");
+
+    const selected = state.schedule.find(m => m.id === matchId);
+    if (!selected) return alert("Confronto inválido.");
+
+    const alreadyPlayed = state.matches.some(m => m.id === matchId);
+    if (alreadyPlayed) return alert("Este confronto já foi lançado.");
+
+    state.matches.push({
+        id: selected.id,
+        playerA: selected.playerA,
+        playerB: selected.playerB,
+        scoreA,
+        scoreB,
+        winner: scoreA > scoreB ? selected.playerA : selected.playerB,
+        loser: scoreA > scoreB ? selected.playerB : selected.playerA,
+        createdAt: new Date().toISOString()
+    });
+
+    document.getElementById("scoreA").value = "";
+    document.getElementById("scoreB").value = "";
+
+    await saveState();
+};
+
+window.deleteMatch = async function (id) {
+    if (!confirm("Excluir este resultado?")) return;
+    state.matches = state.matches.filter(m => m.id !== id);
+    await saveState();
+};
+
+window.toggleAvailability = async function (player, date, checked) {
+    if (!state.availability[player]) {
+        state.availability[player] = {};
+    }
+
+    state.availability[player][date] = checked;
+    await saveState();
+};
+
+function calculateRanking() {
+    const table = {};
+
+    state.players.forEach(player => {
+        table[player] = {
+            player,
+            jogos: 0,
+            vitorias: 0,
+            derrotas: 0,
+            gamesVencidos: 0,
+            gamesSofridos: 0,
+            saldo: 0,
+            pontos: 0
+        };
+    });
+
+    state.matches.forEach(match => {
+        const A = table[match.playerA];
+        const B = table[match.playerB];
+
+        if (!A || !B) return;
+
+        A.jogos++;
+        B.jogos++;
+
+        A.gamesVencidos += match.scoreA;
+        A.gamesSofridos += match.scoreB;
+
+        B.gamesVencidos += match.scoreB;
+        B.gamesSofridos += match.scoreA;
+
+        if (match.scoreA > match.scoreB) {
+            A.vitorias++;
+            B.derrotas++;
+            A.pontos += 10;
+            B.pontos += 6;
+        } else {
+            B.vitorias++;
+            A.derrotas++;
+            B.pontos += 10;
+            A.pontos += 6;
+        }
+
+        A.pontos += match.scoreA;
+        B.pontos += match.scoreB;
+    });
+
+    Object.values(table).forEach(p => {
+        p.saldo = p.gamesVencidos - p.gamesSofridos;
+    });
+
+    return sortRanking(Object.values(table));
+}
+
+function sortRanking(players) {
+    return players.sort((a, b) => {
+        if (b.pontos !== a.pontos) return b.pontos - a.pontos;
+
+        const direct = directConfrontation(a.player, b.player);
+        if (direct) return direct;
+
+        if (b.saldo !== a.saldo) return b.saldo - a.saldo;
+        if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
+
+        return a.player.localeCompare(b.player);
+    });
+}
+
+function directConfrontation(playerA, playerB) {
+    const match = state.matches.find(m =>
+        (m.playerA === playerA && m.playerB === playerB) ||
+        (m.playerA === playerB && m.playerB === playerA)
+    );
+
+    if (!match) return 0;
+
+    if (match.winner === playerA) return -1;
+    if (match.winner === playerB) return 1;
+
+    return 0;
+}
+
+function renderPlayers() {
+    const list = document.getElementById("playersList");
+    const status = document.getElementById("playersStatus");
+
+    status.innerHTML = `${state.players.length}/8 jogadores cadastrados`;
+
+    if (!state.players.length) {
+        list.innerHTML = `<div class="status">Nenhum participante cadastrado ainda.</div>`;
+        return;
+    }
+
+    list.innerHTML = state.players
+        .map(p => `<div class="player-pill">${p}</div>`)
+        .join("");
+}
+
+function renderMatchSelect() {
+    const select = document.getElementById("matchSelect");
+
+    const playedIds = new Set(state.matches.map(m => m.id));
+    const pending = state.schedule.filter(m => !playedIds.has(m.id));
+
+    if (!state.schedule.length) {
+        select.innerHTML = `<option value="">Gere os confrontos primeiro</option>`;
+        return;
+    }
+
+    if (!pending.length) {
+        select.innerHTML = `<option value="">Todos os jogos foram lançados</option>`;
+        return;
+    }
+
+    select.innerHTML = pending.map(m =>
+        `<option value="${m.id}">${m.playerA} x ${m.playerB}</option>`
+    ).join("");
+}
+
+function renderRanking() {
+    const body = document.getElementById("rankingBody");
+    const ranking = calculateRanking();
+
+    if (!ranking.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="9">Nenhum jogador cadastrado ainda.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = ranking.map((p, i) => `
+        <tr>
+            <td class="rank">${i + 1}</td>
+            <td><strong>${p.player}</strong></td>
+            <td>${p.jogos}</td>
+            <td>${p.vitorias}</td>
+            <td>${p.derrotas}</td>
+            <td>${p.gamesVencidos}</td>
+            <td>${p.gamesSofridos}</td>
+            <td>${p.saldo}</td>
+            <td><strong>${p.pontos}</strong></td>
+        </tr>
+    `).join("");
+}
+
+function renderAvailability() {
+    const visibleWednesdays = getVisibleWednesdays();
+    const head = document.getElementById("availabilityHead");
+    const body = document.getElementById("availabilityBody");
+
+    head.innerHTML = `
+        <tr>
+            <th>Participante</th>
+            ${visibleWednesdays.map(date => `<th>${formatDateBR(date)}</th>`).join("")}
+        </tr>
+    `;
+
+    if (!state.players.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="${visibleWednesdays.length + 1}">
+                    Cadastre participantes para montar a tabela de disponibilidade.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = state.players.map(player => `
+        <tr>
+            <td><strong>${player}</strong></td>
+            ${visibleWednesdays.map(date => {
+                const checked = state.availability?.[player]?.[date] !== false;
+                return `
+                    <td class="check-cell">
+                        <input 
+                            type="checkbox"
+                            ${checked ? "checked" : ""}
+                            onchange="toggleAvailability('${player}', '${date}', this.checked)"
+                        />
+                    </td>
+                `;
+            }).join("")}
+        </tr>
+    `).join("");
+}
+
+function renderHistory() {
+    const history = document.getElementById("history");
+
+    if (!state.matches.length) {
+        history.innerHTML = `<div class="status">Nenhum jogo lançado ainda.</div>`;
+        return;
+    }
+
+    history.innerHTML = state.matches.map(m => `
+        <div class="match">
+            <div>
+                <strong>${m.playerA} ${m.scoreA} x ${m.scoreB} ${m.playerB}</strong><br>
+                <small>Vencedor: ${m.winner}</small>
+            </div>
+            <button class="danger" onclick="deleteMatch('${m.id}')">Excluir</button>
+        </div>
+    `).join("");
+}
+
+function renderStatus() {
+    const totalGames = state.players.length === 8 ? 28 : 0;
+    const played = state.matches.length;
+    const pending = totalGames - played;
+
+    document.getElementById("matchStatus").innerHTML =
+        state.players.length === 8
+        ? `Jogos lançados: ${played}/28 · Pendentes: ${pending}`
+        : `Cadastre 8 jogadores para iniciar o torneio.`;
+}
+
+window.resetAll = async function () {
+
+    const senha = prompt("Digite a senha de administrador:");
+
+    if (senha !== "adminsagrada") {
+        alert("Senha incorreta.");
+        return;
+    }
+
+    if (!confirm("Tem certeza que deseja apagar todos os dados?")) return;
+
+    state = {
+        players: [],
+        schedule: [],
+        matches: [],
+        availability: {}
+    };
+
+    await saveState();
+
+    alert("Banco resetado com sucesso.");
+};
+
+function render() {
+    if (!firebaseLoaded) return;
+
+    normalizeState();
+    renderMatchSelect();
+    renderRanking();
+    renderAvailability();
+    renderSuggestions();
+    renderHistory();
+    renderPlayers();
+    renderStatus();
+}
 </script>
+
 </body>
 </html>
