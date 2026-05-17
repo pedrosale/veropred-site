@@ -1,193 +1,322 @@
-ChatGPT
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ranking de Tênis</title>
 
-
-
-
-Texto colado(406).txt
-Documento
-neste sistema, 
-
-tem como a lista de participantes ir para o final?
-
-outra coisa...
-
-quero que seja criada uma lista de participantes em forma de coluna e nas linhas todas as quartas feitas de 2026 a partir de Junho de 2026 (respectivas datas)
-
-no miolo da tabela um combobx, acho que é assim que se chama, com check em tudo...
-
-o usuario no máximo retira esse chec om um clique..
-
-essa info toda tb subir pra bd, é possível /
-
-
-Texto colado(407).txt
-Documento
-como fica code completo ?
-
-onde?
-
-21e1a300-25b9-4f16-b93a-1da73fc3ad4d.png
-
-Não necessariamente.
-
-O que define isso NÃO é o HTML novo em si.
-O que define é:
-
-const rankingRef = doc(db, "tennisRanking", "main");
-e principalmente:
-
-setDoc(rankingRef, state);
-Se o novo HTML usar:
-
-Collection: tennisRanking
-Document: main
-ele continuará escrevendo no MESMO documento.
-
-Então existem 3 cenários:
-
-1. Novo HTML usando o mesmo state expandido
-Exemplo:
-
-let state = {
-   players: [],
-   schedule: [],
-   matches: [],
-   availability: {}
+<style>
+:root {
+    --bg: #0d0f12;
+    --panel: #151922;
+    --panel-2: #1d2330;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --gold: #d6a85f;
+    --green: #22c55e;
+    --red: #ef4444;
+    --line: rgba(255,255,255,.09);
 }
-Resultado:
 
-✅ NÃO perde dados antigos
-✅ Apenas adiciona o campo novo
-✅ Firebase faz merge estrutural na prática via overwrite completo do objeto atualizado
+* { box-sizing: border-box; }
 
-2. Novo HTML usando state MENOR
-Exemplo:
-
-let state = {
-   players: []
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background:
+        radial-gradient(circle at top, rgba(214,168,95,.16), transparent 32%),
+        var(--bg);
+    color: var(--text);
 }
-E depois:
 
-setDoc(rankingRef, state);
-Resultado:
-
-❌ APAGA matches
-❌ APAGA availability
-❌ APAGA schedule
-
-Porque setDoc() sobrescreve o documento inteiro.
-
-3. Novo HTML apontando para outro documento
-Exemplo:
-
-doc(db, "tennisRanking", "novoCampeonato")
-Resultado:
-
-✅ mantém os antigos
-✅ cria outro campeonato separado
-
-Estrutura:
-
-tennisRanking
-   ├── main
-   └── novoCampeonato
-No seu caso atual, o MAIS seguro antes de trocar o HTML é:
-
-Exportar os dados atuais
-No Firestore:
-
-main
-   ⋮
-Depois:
-
-Export JSON
-ou copiar manualmente.
-
-Outra proteção MUITO boa:
-
-Trocar isto:
-
-setDoc(rankingRef, state);
-por isto:
-
-setDoc(rankingRef, state, { merge: true });
-Aí o Firebase passa a preservar campos antigos.
-
-Exemplo:
-
-await setDoc(rankingRef, {
-   availability: {}
-}, { merge: true });
-Resultado:
-
-✅ adiciona availability
-✅ sem apagar matches
-✅ sem apagar players
-
-Então no seu caso:
-
-ANTES de subir o HTML novo, eu recomendo fortemente alterar:
-
-await setDoc(rankingRef, state);
-para:
-
-await setDoc(rankingRef, state, { merge: true });
-nos métodos de save.
-
-
-
-Texto colado(408).txt
-Documento
-o novo é este
-
-Pensou por alguns segundos
-Esse novo HTML não deve zerar os dados antigos, porque ele lê o documento existente antes de salvar:
-
-if (snapshot.exists()) {
-    state = snapshot.data();
-    normalizeState();
+.app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 18px 60px;
 }
-Então ele preserva players, matches e schedule, e apenas cria availability em cima dos jogadores existentes 
 
-.
+header { margin-bottom: 28px; }
 
-Mas eu faria uma correção de segurança antes de subir:
-
-Troque isto:
-
-await setDoc(rankingRef, state);
-por isto:
-
-await setDoc(rankingRef, state, { merge: true });
-Fica assim:
-
-async function saveState() {
-    normalizeState();
-    await setDoc(rankingRef, state, { merge: true });
+h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 48px);
+    letter-spacing: -1px;
 }
-Atenção: o botão Resetar tudo vai apagar tudo, porque ele redefine:
 
-state = {
-    players: [],
-    schedule: [],
-    matches: [],
-    availability: {}
-};
-Fora isso, ao abrir o novo HTML, a tendência é:
+.subtitle {
+    color: var(--muted);
+    margin-top: 8px;
+    max-width: 760px;
+}
 
-mantém players
-mantém matches
-mantém schedule
-adiciona availability
-Só não esqueça de recolocar seu firebaseConfig real no lugar dos placeholders.
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
 
+@media (min-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
 
-onde fazer isso ?
-Só não esqueça de recolocar seu firebaseConfig real no lugar dos placeholders.
+.card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
 
-No próprio HTML novo, dentro do <script type="module">.
+.card h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+}
 
-Procure este trecho:
+label {
+    display: block;
+    margin: 12px 0 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+input, select, button {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    padding: 12px;
+    background: #0f131b;
+    color: var(--text);
+    font-size: 14px;
+}
+
+button {
+    cursor: pointer;
+    background: linear-gradient(135deg, #c99648, #f0c879);
+    color: #111;
+    font-weight: 700;
+    border: none;
+    margin-top: 14px;
+}
+
+button.secondary {
+    background: #252b38;
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+button.danger {
+    background: rgba(239,68,68,.16);
+    color: #fecaca;
+    border: 1px solid rgba(239,68,68,.35);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    color: var(--gold);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+td:first-child, th:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    background: var(--panel);
+    z-index: 2;
+}
+
+.rank {
+    color: var(--gold);
+    font-weight: 800;
+}
+
+.history,
+.players-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.match,
+.player-pill {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+}
+
+.match {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.match small,
+.player-pill,
+.status {
+    color: var(--muted);
+}
+
+.match button {
+    width: auto;
+    margin: 0;
+    padding: 8px 10px;
+}
+
+.status {
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(214,168,95,.12);
+    color: var(--gold);
+    border: 1px solid rgba(214,168,95,.25);
+}
+
+.check-cell input {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: var(--gold);
+}
+
+.availability-table th {
+    white-space: nowrap;
+}
+
+.availability-table td:first-child,
+.availability-table th:first-child {
+    min-width: 180px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+    <header>
+        <span class="badge">Ranking interno · Todos contra todos</span>
+        <h1>Ranking de Jogos de Tênis</h1>
+        <p class="subtitle">
+            Ranking, histórico de partidas e disponibilidade dos participantes para as quartas-feiras de 2026.
+        </p>
+    </header>
+
+    <div class="grid">
+        <main class="card">
+            <h2>1. Lançar resultado</h2>
+
+            <label>Confronto</label>
+            <select id="matchSelect"></select>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                    <label>Games do Jogador A</label>
+                    <input id="scoreA" type="number" min="0" placeholder="0" />
+                </div>
+                <div>
+                    <label>Games do Jogador B</label>
+                    <input id="scoreB" type="number" min="0" placeholder="0" />
+                </div>
+            </div>
+
+            <button onclick="saveMatch()">Salvar resultado</button>
+            <div class="status" id="matchStatus"></div>
+        </main>
+
+        <section class="card">
+            <h2>2. Ações do torneio</h2>
+            <button class="secondary" onclick="generateSchedule()">Gerar confrontos</button>
+            <button class="danger" onclick="resetAll()">Resetar tudo</button>
+            <div class="status">
+                Os dados são salvos no Firebase e sincronizados entre usuários.
+            </div>
+        </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>3. Ranking atualizado</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Jogador</th>
+                        <th>Jogos</th>
+                        <th>Vitórias</th>
+                        <th>Derrotas</th>
+                        <th>Games Vencidos</th>
+                        <th>Games Sofridos</th>
+                        <th>Saldo</th>
+                        <th>Pontos</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>4. Disponibilidade nas quartas-feiras</h2>
+        <div class="status">
+            Todos começam marcados como disponíveis. Cada participante pode desmarcar a data em que não puder jogar.
+        </div>
+        <div class="table-wrap" style="margin-top:14px;">
+            <table class="availability-table">
+                <thead id="availabilityHead"></thead>
+                <tbody id="availabilityBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>5. Histórico de jogos</h2>
+        <div class="history" id="history"></div>
+    </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>6. Participantes</h2>
+
+        <label>Nome do jogador</label>
+        <input id="playerName" placeholder="Ex: Pedro" />
+        <button onclick="addPlayer()">Adicionar jogador</button>
+
+        <div class="status" id="playersStatus"></div>
+        <div class="players-list" id="playersList"></div>
+    </section>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import {
+    getFirestore,
+    doc,
+    setDoc,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "COLE_SUA_API_KEY_AQUI",
@@ -198,153 +327,419 @@ const firebaseConfig = {
     appId: "COLE_SEU_APP_ID_AQUI",
     measurementId: "COLE_SEU_MEASUREMENT_ID_AQUI"
 };
-E substitua pelos valores reais.
 
-Você consegue os valores aqui:
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const rankingRef = doc(db, "tennisRanking", "main");
 
-Firebase Console
-Configurações do projeto
-   → Geral
-      → Seus apps
-         → ranking-tenis-web
-Depois desça até:
-
-SDK setup and configuration
-E copie o bloco parecido com:
-
-const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "...",
-  projectId: "...",
-  storageBucket: "...",
-  messagingSenderId: "...",
-  appId: "...",
-  measurementId: "..."
+let state = {
+    players: [],
+    schedule: [],
+    matches: [],
+    availability: {}
 };
-Cole no HTML substituindo os placeholders.
 
-O resultado final no HTML deve ficar algo assim:
+let firebaseLoaded = false;
 
-const firebaseConfig = {
-    apiKey: "AIza....",
-    authDomain: "ranking-tenis-75f0d.firebaseapp.com",
-    projectId: "ranking-tenis-75f0d",
-    storageBucket: "ranking-tenis-75f0d.firebasestorage.app",
-    messagingSenderId: "915783780117",
-    appId: "1:915783780117:web:xxxxx",
-    measurementId: "G-XXXX"
-};
-Depois disso:
+function getWednesdaysFromJune2026() {
+    const dates = [];
+    const start = new Date(2026, 5, 1);
+    const end = new Date(2026, 11, 31);
 
-salvar HTML
-→ subir pro GitHub
-→ abrir GitHub Pages
-E o site volta a conectar normalmente no mesmo Firestore.
+    const current = new Date(start);
 
+    while (current.getDay() !== 3) {
+        current.setDate(current.getDate() + 1);
+    }
 
-nao acheiu este await setDoc(rankingRef, state);
+    while (current <= end) {
+        dates.push(current.toISOString().split("T")[0]);
+        current.setDate(current.getDate() + 7);
+    }
 
-No HTML novo ele está aqui:
+    return dates;
+}
+
+const wednesdays2026 = getWednesdaysFromJune2026();
+
+function formatDateBR(dateString) {
+    const [year, month, day] = dateString.split("-");
+    return `${day}/${month}`;
+}
+
+function normalizeState() {
+    if (!state.players) state.players = [];
+    if (!state.schedule) state.schedule = [];
+    if (!state.matches) state.matches = [];
+    if (!state.availability) state.availability = {};
+
+    state.players.forEach(player => {
+        if (!state.availability[player]) {
+            state.availability[player] = {};
+        }
+
+        wednesdays2026.forEach(date => {
+            if (state.availability[player][date] === undefined) {
+                state.availability[player][date] = true;
+            }
+        });
+    });
+
+    Object.keys(state.availability).forEach(player => {
+        if (!state.players.includes(player)) {
+            delete state.availability[player];
+        }
+    });
+}
 
 async function saveState() {
     normalizeState();
     await setDoc(rankingRef, state);
 }
-Você precisa alterar para:
 
-async function saveState() {
-    normalizeState();
-    await setDoc(rankingRef, state, { merge: true });
+onSnapshot(rankingRef, async (snapshot) => {
+    if (snapshot.exists()) {
+        state = snapshot.data();
+        normalizeState();
+    } else {
+        normalizeState();
+        await saveState();
+    }
+
+    firebaseLoaded = true;
+    render();
+});
+
+window.addPlayer = async function () {
+    const input = document.getElementById("playerName");
+    const name = input.value.trim();
+
+    if (!name) return alert("Informe o nome do jogador.");
+    if (state.players.length >= 8) return alert("O limite é de 8 participantes.");
+    if (state.players.includes(name)) return alert("Este jogador já foi cadastrado.");
+
+    state.players.push(name);
+    state.availability[name] = {};
+
+    wednesdays2026.forEach(date => {
+        state.availability[name][date] = true;
+    });
+
+    input.value = "";
+    await saveState();
+};
+
+window.generateSchedule = async function () {
+    if (state.players.length !== 8) {
+        return alert("Cadastre exatamente 8 jogadores antes de gerar os confrontos.");
+    }
+
+    const schedule = [];
+
+    for (let i = 0; i < state.players.length; i++) {
+        for (let j = i + 1; j < state.players.length; j++) {
+            schedule.push({
+                id: `${state.players[i]}__vs__${state.players[j]}`,
+                playerA: state.players[i],
+                playerB: state.players[j]
+            });
+        }
+    }
+
+    state.schedule = schedule;
+    await saveState();
+};
+
+window.saveMatch = async function () {
+    const matchId = document.getElementById("matchSelect").value;
+    const scoreA = Number(document.getElementById("scoreA").value);
+    const scoreB = Number(document.getElementById("scoreB").value);
+
+    if (!matchId) return alert("Selecione um confronto.");
+    if (scoreA === scoreB) return alert("Tênis não permite empate no resultado final.");
+    if (scoreA < 0 || scoreB < 0) return alert("Os games não podem ser negativos.");
+
+    const selected = state.schedule.find(m => m.id === matchId);
+    if (!selected) return alert("Confronto inválido.");
+
+    const alreadyPlayed = state.matches.some(m => m.id === matchId);
+    if (alreadyPlayed) return alert("Este confronto já foi lançado.");
+
+    state.matches.push({
+        id: selected.id,
+        playerA: selected.playerA,
+        playerB: selected.playerB,
+        scoreA,
+        scoreB,
+        winner: scoreA > scoreB ? selected.playerA : selected.playerB,
+        loser: scoreA > scoreB ? selected.playerB : selected.playerA,
+        createdAt: new Date().toISOString()
+    });
+
+    document.getElementById("scoreA").value = "";
+    document.getElementById("scoreB").value = "";
+
+    await saveState();
+};
+
+window.deleteMatch = async function (id) {
+    if (!confirm("Excluir este resultado?")) return;
+    state.matches = state.matches.filter(m => m.id !== id);
+    await saveState();
+};
+
+window.toggleAvailability = async function (player, date, checked) {
+    if (!state.availability[player]) {
+        state.availability[player] = {};
+    }
+
+    state.availability[player][date] = checked;
+    await saveState();
+};
+
+function calculateRanking() {
+    const table = {};
+
+    state.players.forEach(player => {
+        table[player] = {
+            player,
+            jogos: 0,
+            vitorias: 0,
+            derrotas: 0,
+            gamesVencidos: 0,
+            gamesSofridos: 0,
+            saldo: 0,
+            pontos: 0
+        };
+    });
+
+    state.matches.forEach(match => {
+        const A = table[match.playerA];
+        const B = table[match.playerB];
+
+        if (!A || !B) return;
+
+        A.jogos++;
+        B.jogos++;
+
+        A.gamesVencidos += match.scoreA;
+        A.gamesSofridos += match.scoreB;
+
+        B.gamesVencidos += match.scoreB;
+        B.gamesSofridos += match.scoreA;
+
+        if (match.scoreA > match.scoreB) {
+            A.vitorias++;
+            B.derrotas++;
+            A.pontos += 10;
+            B.pontos += 6;
+        } else {
+            B.vitorias++;
+            A.derrotas++;
+            B.pontos += 10;
+            A.pontos += 6;
+        }
+
+        A.pontos += match.scoreA;
+        B.pontos += match.scoreB;
+    });
+
+    Object.values(table).forEach(p => {
+        p.saldo = p.gamesVencidos - p.gamesSofridos;
+    });
+
+    return sortRanking(Object.values(table));
 }
-Ou seja, só acrescentar:
 
-{ merge: true }
-no final do setDoc.
+function sortRanking(players) {
+    return players.sort((a, b) => {
+        if (b.pontos !== a.pontos) return b.pontos - a.pontos;
 
-Isso evita que um novo save sobrescreva campos antigos do documento no Firestore.
+        const direct = directConfrontation(a.player, b.player);
+        if (direct) return direct;
 
+        if (b.saldo !== a.saldo) return b.saldo - a.saldo;
+        if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
 
-<div class="grid">
-    <main class="card">
-        <h2>1. Lançar resultado</h2>
+        return a.player.localeCompare(b.player);
+    });
+}
 
-        <label>Confronto</label>
-        <select id="matchSelect"></select>
+function directConfrontation(playerA, playerB) {
+    const match = state.matches.find(m =>
+        (m.playerA === playerA && m.playerB === playerB) ||
+        (m.playerA === playerB && m.playerB === playerA)
+    );
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    if (!match) return 0;
+
+    if (match.winner === playerA) return -1;
+    if (match.winner === playerB) return 1;
+
+    return 0;
+}
+
+function renderPlayers() {
+    const list = document.getElementById("playersList");
+    const status = document.getElementById("playersStatus");
+
+    status.innerHTML = `${state.players.length}/8 jogadores cadastrados`;
+
+    if (!state.players.length) {
+        list.innerHTML = `<div class="status">Nenhum participante cadastrado ainda.</div>`;
+        return;
+    }
+
+    list.innerHTML = state.players
+        .map(p => `<div class="player-pill">${p}</div>`)
+        .join("");
+}
+
+function renderMatchSelect() {
+    const select = document.getElementById("matchSelect");
+
+    const playedIds = new Set(state.matches.map(m => m.id));
+    const pending = state.schedule.filter(m => !playedIds.has(m.id));
+
+    if (!state.schedule.length) {
+        select.innerHTML = `<option value="">Gere os confrontos primeiro</option>`;
+        return;
+    }
+
+    if (!pending.length) {
+        select.innerHTML = `<option value="">Todos os jogos foram lançados</option>`;
+        return;
+    }
+
+    select.innerHTML = pending.map(m =>
+        `<option value="${m.id}">${m.playerA} x ${m.playerB}</option>`
+    ).join("");
+}
+
+function renderRanking() {
+    const body = document.getElementById("rankingBody");
+    const ranking = calculateRanking();
+
+    if (!ranking.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="9">Nenhum jogador cadastrado ainda.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = ranking.map((p, i) => `
+        <tr>
+            <td class="rank">${i + 1}</td>
+            <td><strong>${p.player}</strong></td>
+            <td>${p.jogos}</td>
+            <td>${p.vitorias}</td>
+            <td>${p.derrotas}</td>
+            <td>${p.gamesVencidos}</td>
+            <td>${p.gamesSofridos}</td>
+            <td>${p.saldo}</td>
+            <td><strong>${p.pontos}</strong></td>
+        </tr>
+    `).join("");
+}
+
+function renderAvailability() {
+    const head = document.getElementById("availabilityHead");
+    const body = document.getElementById("availabilityBody");
+
+    head.innerHTML = `
+        <tr>
+            <th>Participante</th>
+            ${wednesdays2026.map(date => `<th>${formatDateBR(date)}</th>`).join("")}
+        </tr>
+    `;
+
+    if (!state.players.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="${wednesdays2026.length + 1}">
+                    Cadastre participantes para montar a tabela de disponibilidade.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = state.players.map(player => `
+        <tr>
+            <td><strong>${player}</strong></td>
+            ${wednesdays2026.map(date => {
+                const checked = state.availability?.[player]?.[date] !== false;
+                return `
+                    <td class="check-cell">
+                        <input 
+                            type="checkbox"
+                            ${checked ? "checked" : ""}
+                            onchange="toggleAvailability('${player}', '${date}', this.checked)"
+                        />
+                    </td>
+                `;
+            }).join("")}
+        </tr>
+    `).join("");
+}
+
+function renderHistory() {
+    const history = document.getElementById("history");
+
+    if (!state.matches.length) {
+        history.innerHTML = `<div class="status">Nenhum jogo lançado ainda.</div>`;
+        return;
+    }
+
+    history.innerHTML = state.matches.map(m => `
+        <div class="match">
             <div>
-                <label>Games do Jogador A</label>
-                <input id="scoreA" type="number" min="0" placeholder="0" />
+                <strong>${m.playerA} ${m.scoreA} x ${m.scoreB} ${m.playerB}</strong><br>
+                <small>Vencedor: ${m.winner}</small>
             </div>
-            <div>
-                <label>Games do Jogador B</label>
-                <input id="scoreB" type="number" min="0" placeholder="0" />
-            </div>
+            <button class="danger" onclick="deleteMatch('${m.id}')">Excluir</button>
         </div>
+    `).join("");
+}
 
-        <button onclick="saveMatch()">Salvar resultado</button>
-        <div class="status" id="matchStatus"></div>
-    </main>
+function renderStatus() {
+    const totalGames = state.players.length === 8 ? 28 : 0;
+    const played = state.matches.length;
+    const pending = totalGames - played;
 
-    <section class="card">
-        <h2>2. Ações do torneio</h2>
-        <button class="secondary" onclick="generateSchedule()">Gerar confrontos</button>
-        <button class="danger" onclick="resetAll()">Resetar tudo</button>
-        <div class="status">
-            Os dados são salvos no Firebase e sincronizados entre usuários.
-        </div>
-    </section>
-</div>
+    document.getElementById("matchStatus").innerHTML =
+        state.players.length === 8
+        ? `Jogos lançados: ${played}/28 · Pendentes: ${pending}`
+        : `Cadastre 8 jogadores para iniciar o torneio.`;
+}
 
-<section class="card" style="margin-top:18px;">
-    <h2>3. Ranking atualizado</h2>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Jogador</th>
-                    <th>Jogos</th>
-                    <th>Vitórias</th>
-                    <th>Derrotas</th>
-                    <th>Games Vencidos</th>
-                    <th>Games Sofridos</th>
-                    <th>Saldo</th>
-                    <th>Pontos</th>
-                </tr>
-            </thead>
-            <tbody id="rankingBody"></tbody>
-        </table>
-    </div>
-</section>
+window.resetAll = async function () {
+    if (!confirm("Tem certeza que deseja apagar todos os dados?")) return;
 
-<section class="card" style="margin-top:18px;">
-    <h2>4. Disponibilidade nas quartas-feiras</h2>
-    <div class="status">
-        Todos começam marcados como disponíveis. Cada participante pode desmarcar a data em que não puder jogar.
-    </div>
-    <div class="table-wrap" style="margin-top:14px;">
-        <table class="availability-table">
-            <thead id="availabilityHead"></thead>
-            <tbody id="availabilityBody"></tbody>
-        </table>
-    </div>
-</section>
+    state = {
+        players: [],
+        schedule: [],
+        matches: [],
+        availability: {}
+    };
 
-<section class="card" style="margin-top:18px;">
-    <h2>5. Histórico de jogos</h2>
-    <div class="history" id="history"></div>
-</section>
+    await saveState();
+};
 
-<section class="card" style="margin-top:18px;">
-    <h2>6. Participantes</h2>
+function render() {
+    if (!firebaseLoaded) return;
 
-    <label>Nome do jogador</label>
-    <input id="playerName" placeholder="Ex: Pedro" />
-    <button onclick="addPlayer()">Adicionar jogador</button>
+    normalizeState();
+    renderMatchSelect();
+    renderRanking();
+    renderAvailability();
+    renderHistory();
+    renderPlayers();
+    renderStatus();
+}
+</script>
 
-    <div class="status" id="playersStatus"></div>
-    <div class="players-list" id="playersList"></div>
-</section>
-
-Fechar
+</body>
+</html>
