@@ -1100,7 +1100,7 @@ function animate() {
         if (p.y < 0 || p.y > H) p.vy *= -1;
 
         // Renderização de Conexões de Proximidade (Malha Neural Coerente)
-        for (let j = i = idx + 1; j < particles.length; j++) {
+        for (let j = idx + 1; j < particles.length; j++){
             const b = particles[j];
             const dX = p.x - b.x;
             const dY = p.y - b.y;
