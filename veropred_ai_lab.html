@@ -520,11 +520,13 @@ button{
 
     <section class="hero">
         <div>
-            <div style="font-size:10px; color:var(--green); font-weight:700; text-transform:uppercase; letter-spacing:0.1em;">Low-Level Profiling</div>
-            <h1>Inspeção Interna de Tensores</h1>
-            <p class="desc-text">
-                Monitore em tempo de execução o isolamento causal das cabeças de atenção, a expansão dimensional das MLPs, a variação da distribuição de probabilidades nos logits e o reaproveitamento das camadas residuais do decodificador.
-            </p>
+            <div style="font-size:10px; color:var(--green); font-weight:700; text-transform:uppercase; letter-spacing:0.1em;">Transformer Runtime Observatory</div>
+<h1>Transformer Runtime Observatory</h1>
+<p class="desc-text">
+    Monitore em tempo de execução o isolamento causal das cabeças de atenção, a expansão dimensional das MLPs, a variação da distribuição de probabilidades nos logits e o reaproveitamento das camadas residuais do decodificador.
+    <br><br>
+    Este laboratório aprofunda os módulos Inferência LLM e Atenção do Atlas Cognitivo, demonstrando como arquiteturas Transformer decoder-only transformam contexto em geração autoregressiva token a token.
+</p>
         </div>
 
         <div class="lab-panel">
@@ -957,7 +959,7 @@ function runInferenceObservatory() {
         const termUnembed = document.getElementById("terminal-dc-unembed");
         const codeUnembed = document.getElementById("code-dc-unembed");
         decodeStepsLayout[0].run(termUnembed, codeUnembed, totalActiveSequenceTokens);
-        termUnembed.innerHTML += `<div class='terminal-line out'>Projeção linear executadana última linha residual (Token #${decodeIterationIdx+1}).</div>`;
+        termUnembed.innerHTML += `<div class='terminal-line out'>Projeção linear executada na última linha residual (Token #${decodeIterationIdx+1}).</div>`;
         document.getElementById("progress-dc-unembed").style.width = "100%";
 
         const termSample = document.getElementById("terminal-dc-sampling");
