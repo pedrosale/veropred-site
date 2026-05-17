@@ -421,19 +421,19 @@ h1{
     <main class="hero">
         <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
 
-        <h1>Inteligência artificial como sistema de capacidades emergentes.</h1>
+        <h1>Arquiteturas cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.</h1>
 
 <p class="lead">
     Selecione cada capacidade para detalhar.<br><br>
 
-    As conexões neurais destacadas representam relações entre capacidades cognitivas artificiais.
+As conexões destacadas representam relações entre capacidades cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.
 </p>
 
 <div class="brain" id="brain">
     <svg class="cognitive-svg" id="cognitiveSvg"></svg>
 
     <div class="core">
-        <span>DECISÃO<br>SOB INCERTEZA</span>
+		<span>Arquiteturas<br>Cognitivas de IA</span>
     </div>
 </div>
     </main>
@@ -443,7 +443,7 @@ h1{
         <h2>Atlas Cognitivo da IA</h2>
 
         <p class="subtitle">
-Uma exploração das arquiteturas cognitivas artificiais utilizadas para ampliar contexto, reduzir incerteza e orientar ação sob complexidade.
+Uma exploração das capacidades cognitivas artificiais e dos mecanismos computacionais que transformam contexto, memória, atenção e inferência em sistemas modernos de IA.
         </p>
 
         <div class="section">
@@ -507,7 +507,8 @@ label:"Atenção",
 tech:"Transformers",
 relacoes:["memoria","sequencia","hibrido"],
 simuladores:[
-    {label:"Explorar Attention", url:"ia_xperience/simulador_attention.html"}
+    {label:"Explorar Attention Conceitual", url:"ia_xperience/simulador_attention.html"},
+    {label:"Explorar Transformer Runtime Observatory", url:"veropred_ai_lab.html"}
 ],
 x:84,
 y:48,
@@ -541,21 +542,45 @@ exemplo:"Um banco usa dados históricos de clientes para estimar a probabilidade
 
 {
 id:"sequencia",
-label:"Sequência",
-tech:"Autoregressivo",
-relacoes:["atencao","alinhamento","hibrido"],
+label:"Inferência LLM",
+tech:"Decoder-only",
+relacoes:["atencao","auto","memoria","alinhamento","hibrido"],
+
 simuladores:[
-    {label:"Explorar Autoregressivo", url:"ia_xperience/simulador_autoregressivo.html"}
+    {
+        label:"Explorar Autoregressão Conceitual",
+        url:"ia_xperience/simulador_autoregressivo.html"
+    },
+    {
+        label:"Explorar Transformer Runtime Observatory",
+        url:"veropred_ai_lab.html"
+    }
 ],
+
 x:50,
 y:84,
-title:"Aprendizado Autoregressivo",
-subtitle:"Geração passo a passo baseada no histórico anterior.",
-funcao:"Prever o próximo token, palavra, frame ou evento a partir do contexto acumulado.",
-problema:"Textos e conversas são sequenciais. A resposta precisa nascer progressivamente, mantendo coerência com tudo que veio antes.",
-tecnicas:["Modelos autoregressivos","LLMs","Next-token prediction","Modelagem de linguagem"],
-analogia:"Como escrever uma frase olhando sempre para o que já foi dito antes, escolhendo a próxima parte mais provável.",
-exemplo:"Ao responder uma pergunta, o ChatGPT prevê um token, adiciona ao contexto, prevê o próximo e repete o processo até formar a resposta inteira."
+
+title:"Inferência Autoregressiva em LLMs",
+
+subtitle:"Execução causal token-a-token em arquiteturas Transformer decoder-only.",
+
+funcao:"Transformar contexto acumulado em geração autoregressiva incremental através de atenção causal, residual streams e sampling probabilístico.",
+
+problema:"Modelos precisam gerar sequências coerentes mantendo dependência causal entre tokens, reaproveitando contexto anterior sem recomputar toda a inferência.",
+
+tecnicas:[
+"Transformer decoder-only",
+"Causal attention",
+"KV Cache",
+"Residual stream",
+"Next-token prediction",
+"Sampling probabilístico",
+"LLMs"
+],
+
+analogia:"Como reconstruir continuamente uma sequência observando apenas o passado disponível, recalculando probabilidades a cada novo fragmento gerado.",
+
+exemplo:"Durante a inferência, o modelo tokeniza o prompt, projeta embeddings, aplica atenção causal entre múltiplas heads, atualiza o KV cache e amostra iterativamente novos tokens até encontrar um token de término, conforme observado no Transformer Runtime Observatory."
 },
 
 {
