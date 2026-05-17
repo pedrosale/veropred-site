@@ -426,7 +426,7 @@ button{
 
 .metric-row{
     display:flex;
-    justify-content:between;
+    justify-content:space-between;
     border-bottom:1px solid rgba(255,255,255,.04);
     padding:6px 0;
     font-size:11px;
@@ -523,7 +523,7 @@ button{
             <div style="font-size:10px; color:var(--green); font-weight:700; text-transform:uppercase; letter-spacing:0.1em;">Low-Level Profiling</div>
             <h1>Inspeção Interna de Tensores</h1>
             <p class="desc-text">
-                Monitore em tempo de execução o isolamento causal das cabeças de atenção, a expansão dimensional das MLPs, as mutações de entropia nos logits e o reaproveitamento das camadas residuais do decodificador.
+                Monitore em tempo de execução o isolamento causal das cabeças de atenção, a expansão dimensional das MLPs, a variação da distribuição de probabilidades nos logits e o reaproveitamento das camadas residuais do decodificador.
             </p>
         </div>
 
@@ -719,7 +719,7 @@ const prefillStepsLayout = [
     {
         id: "pf-kvcache",
         tag: "STAGE 05 // MEMORY BUFF",
-        title: "Static KV Cache Static Build",
+        title: "Static KV Cache Build",
         tensor: "Shape: [32 × 32 × Seq × 128]",
         run: (prompt, term, code, cb) => {
             code.textContent = "K_cache[L, H, :, :] = K_proj\nV_cache[L, H, :, :] = V_proj";
@@ -835,7 +835,6 @@ function injectDynamicHeads(termElement) {
         for(let i=0; i<25; i++) {
             const cell = document.createElement("div");
             cell.className = "m-cell";
-            // Aplica esparsidade matemática realista para as cabeças de atenção
             if(Math.random() > h.rate) {
                 cell.style.background = `rgba(100,255,191, ${(Math.random() * 0.9 + 0.1).toFixed(2)})`;
             } else {
@@ -869,7 +868,6 @@ function runInferenceObservatory() {
     document.getElementById("btn-run").disabled = true;
     const promptRaw = document.getElementById("question").value.trim();
 
-    // Captura hiperparâmetros de amostragem
     const configSampling = {
         t: document.getElementById("cfg-temp").value,
         k: document.getElementById("cfg-topk").value,
@@ -878,7 +876,6 @@ function runInferenceObservatory() {
 
     const textTrajectory = RUNTIME_TRAJECTORIES[configSampling.t] || RUNTIME_TRAJECTORIES["0.72"];
     
-    // Contagem baseada na fragmentação realista de BPE definida
     let mappedInputCount = 0;
     promptRaw.split(" ").forEach(w => {
         const lookup = FIXED_BPE_DICTIONARY[w];
@@ -954,33 +951,26 @@ function runInferenceObservatory() {
 
         document.getElementById("lbl-tok-out").textContent = decodeIterationIdx + 1;
 
-        // Atualização de Formas de Tensores de Baixo Nível dinamicamente na interface
         document.getElementById("tensor-dc-unembed").textContent = `Shape: [1 × ${totalActiveSequenceTokens} × 4096]`;
         document.getElementById("tensor-dc-kvupdate").textContent = `Shape: [32 × 32 × ${totalActiveSequenceTokens} × 128]`;
 
-        // Execução do Step 01: Unembedding
         const termUnembed = document.getElementById("terminal-dc-unembed");
         const codeUnembed = document.getElementById("code-dc-unembed");
         decodeStepsLayout[0].run(termUnembed, codeUnembed, totalActiveSequenceTokens);
-        termUnembed.innerHTML += `<div class='terminal-line out'>✔ Projeção linear executada na última linha residual (Token #${decodeIterationIdx+1}).</div>`;
+        termUnembed.innerHTML += `<div class='terminal-line out'>¼ Projeção linear executada na última linha residual (Token #${decodeIterationIdx+1}).</div>`;
         document.getElementById("progress-dc-unembed").style.width = "100%";
 
-        // Execução do Step 02: Amostragem Estocástica Realista
         const termSample = document.getElementById("terminal-dc-sampling");
         const codeSample = document.getElementById("code-dc-sampling");
         decodeStepsLayout[1].run(termSample, codeSample, currentTargetToken, configSampling);
         document.getElementById("progress-dc-sampling").style.width = "100%";
 
-        // Execução do Step 03: Incremento KV Cache
         const termKV = document.getElementById("terminal-dc-kvupdate");
         const codeKV = document.getElementById("code-dc-kvupdate");
         decodeStepsLayout[2].run(termKV, codeKV, totalActiveSequenceTokens);
         document.getElementById("progress-dc-kvupdate").style.width = "100%";
 
-        // Simula mutação dinâmica visual das matrizes de atenção
         updateDynamicHeadsRuntime();
-
-        // Envia o fragmento de token BPE à interface de saída
         renderBPETokenNode(currentTargetToken);
 
         termUnembed.scrollTop = termUnembed.scrollHeight;
@@ -989,7 +979,6 @@ function runInferenceObservatory() {
 
         decodeIterationIdx++;
         
-        // Cadência dinâmica realista de decode (latência incremental controlada)
         setTimeout(executeSingleDecodeStep, 110);
     }
 
@@ -997,8 +986,6 @@ function runInferenceObservatory() {
         const box = document.getElementById("finalOutputBox");
         const span = document.createElement("span");
         span.className = "bpe-token-node";
-        
-        // Converte representação visual de espaços em blocos do tokenizador
         let visualText = tok.t.replace(" ", " ");
         span.innerHTML = `${visualText}<small>${tok.id}</small>`;
         box.appendChild(span);
@@ -1016,7 +1003,7 @@ function runInferenceObservatory() {
         sampleTerm.scrollTop = sampleTerm.scrollHeight;
     }
 
-    execPrefillStep(0);
+    execPrefillIndex(0);
 }
 
 buildLayoutContainers();
