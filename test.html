@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Veropred AI Lab | Pipeline Inferencial</title>
+<title>Veropred AI Lab | Inferência LLM Observável</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -697,19 +697,19 @@ button:hover{
     <a href="index.html" class="btn-back">← Voltar ao site</a>
 
     <div class="topbar">
-        <div class="brand">VEROPRED • AI LAB • PIPELINE INFERENCIAL</div>
+        <div class="brand">VEROPRED • AI LAB • INFERÊNCIA LLM OBSERVÁVEL</div>
     </div>
 
     <section class="hero">
         <div>
-            <div class="kicker">Inferência observável</div>
-            <h1>Pipeline inferencial observável.</h1>
+            <div class="kicker">Inferência simulada</div>
+            <h1>Estados observáveis de uma inferência LLM.</h1>
         </div>
 
         <div class="lab-panel">
-            <h2>Entrada textual</h2>
+            <h2>Prompt de entrada</h2>
             <p>
-                Tokenização • Representação vetorial • Busca semântica • Atenção contextual • Inferência probabilística
+                Prompt • Tokens • Embeddings • Contexto • Atenção • Camadas • Logits • Geração
             </p>
 
             <div class="question-box">
@@ -726,8 +726,8 @@ button:hover{
     <section class="pipeline-section">
         <div class="pipeline-head">
             <div>
-                <div class="kicker">Pipeline inferencial</div>
-                <h2>Estados observáveis da transformação.</h2>
+                <div class="kicker">Inferência LLM</div>
+                <h2>Estados observáveis de uma inferência simulada.</h2>
             </div>
         </div>
 
@@ -735,7 +735,7 @@ button:hover{
             <div class="pipeline" id="pipeline"></div>
 
             <aside class="trace-panel">
-                <h3>Rastreamento inferencial</h3>
+                <h3>Trace da inferência</h3>
                 <div class="trace-log" id="traceLog">
                     <div class="log-item">
                         Aguardando entrada textual.
@@ -746,33 +746,31 @@ button:hover{
     </section>
 
     <section class="result" id="result">
-        <h2>Inferência consolidada</h2>
+        <h2>Resposta consolidada</h2>
 
         <div class="result-grid">
             <div class="result-card">
                 <small>Estrutura inferida</small>
-                <div class="metric"><span>Área dominante</span><b>Risco de crédito</b></div>
-                <div class="metric"><span>Decisão em jogo</span><b>aprovação × inadimplência</b></div>
-                <div class="metric"><span>Contexto dominante</span><b>score / cutoff / RAROC</b></div>
-                <div class="metric"><span>Tipo de resposta</span><b>resposta executiva</b></div>
+                <div class="metric"><span>Intenção dominante</span><b>consultoria em risco</b></div>
+                <div class="metric"><span>Conceitos ativados</span><b>crédito / inadimplência</b></div>
+                <div class="metric"><span>Forma esperada</span><b>resposta executiva</b></div>
+                <div class="metric"><span>Saída gerada</span><b>orientação consultiva</b></div>
             </div>
 
             <div class="result-card">
-                <small>Similaridades</small>
-                <div class="metric"><span>score.html</span><b>0.87</b></div>
-                <div class="metric"><span>raroc.html</span><b>0.82</b></div>
-                <div class="metric"><span>simulador.html</span><b>0.78</b></div>
-                <div class="metric"><span>ia_nucleo.html</span><b>0.64</b></div>
+                <small>Estados internos simulados</small>
+                <div class="metric"><span>Tokens de entrada</span><b>ativos</b></div>
+                <div class="metric"><span>Atenção contextual</span><b>redistribuída</b></div>
+                <div class="metric"><span>Logits</span><b>calculados</b></div>
+                <div class="metric"><span>Decodificação</span><b>concluída</b></div>
             </div>
 
             <div class="result-card symbolic-output">
-                <small>Estrutura de decisão recuperada</small>
+                <small>Resposta gerada</small>
                 <ul>
-                    <li>Segmentação dinâmica de risco</li>
-                    <li>Ajuste adaptativo de cutoff</li>
-                    <li>Simulação de perda esperada</li>
-                    <li>Leitura de retorno ajustado ao capital</li>
-                    <li>Governança de exceções</li>
+                    <li>A Veropred poderia estruturar uma política de crédito orientada por risco, combinando score, cutoff e perda esperada.</li>
+                    <li>O objetivo não seria apenas reduzir inadimplência, mas encontrar o ponto de equilíbrio entre aprovação, margem e capital em risco.</li>
+                    <li>A decisão final dependeria de simulações por segmento, análise de sensibilidade e governança de exceções.</li>
                 </ul>
             </div>
         </div>
@@ -784,106 +782,106 @@ button:hover{
 const steps = [
     {
         id:"entrada",
-        tag:"01 • TEXTO",
-        title:"Entrada textual",
-        text:"Sequência textual ainda não vetorizada.",
-        code:"“reduzir inadimplência sem perder aprovação”",
-        log:"Sequência textual indexada.",
+        tag:"01 • PROMPT",
+        title:"Entrada do usuário",
+        text:"Prompt recebido e combinado ao contexto da conversa.",
+        code:"mensagem + histórico + instruções do sistema",
+        log:"Prompt recebido e preparado para tokenização.",
         terminal:[
-            "lendo entrada textual...",
-            "normalizando caracteres...",
-            "sequência capturada"
+            "recebendo mensagem do usuário...",
+            "anexando histórico e instruções...",
+            "sequência pronta para tokenização"
         ]
     },
     {
         id:"tokens",
         tag:"02 • TOKENS",
         title:"Tokenização",
-        text:"Fragmentação textual em tokens indexados.",
-        code:"[reduzir] [inadimplência] [aprovação] → [1842, 9921, 441]",
-        log:"Tokens identificados: [reduzir] [inadimplência] [aprovação] → IDs [1842, 9921, 441].",
+        text:"Conversão do texto em unidades numéricas processáveis pelo modelo.",
+        code:"texto → tokens → IDs",
+        log:"Sequência convertida em tokens.",
         terminal:[
-            "quebrando sequência em unidades...",
-            "mapeando termos para índices...",
-            "tokens principais isolados"
+            "segmentando texto em tokens...",
+            "convertendo tokens em IDs...",
+            "sequência numérica criada"
         ]
     },
     {
-        id:"vetorizacao",
-        tag:"03 • VETORES",
-        title:"Vetorização",
-        text:"Projeção vetorial em espaço semântico.",
-        code:"[0.42, -0.18, 0.77, 0.09, ...]",
-        log:"Representação vetorial gerada: [0.42, -0.18, 0.77, 0.09, ...].",
+        id:"embeddings",
+        tag:"03 • EMBEDDINGS",
+        title:"Representação vetorial interna",
+        text:"Tokens convertidos em vetores dentro do espaço do modelo.",
+        code:"IDs → vetores densos",
+        log:"Representações vetoriais internas geradas.",
         terminal:[
-            "projetando tokens em espaço latente...",
-            "calculando embedding semântico...",
-            "vetor consolidado"
-        ]
-    },
-    {
-        id:"busca",
-        tag:"04 • BUSCA",
-        title:"Busca semântica",
-        text:"Busca contextual por proximidade vetorial.",
-        code:"cos(θ) = 0.87 • score.html ≈ pergunta",
-        log:"Proximidade vetorial calculada: score.html = 0.87; raroc.html = 0.82.",
-        terminal:[
-            "consultando base semântica...",
-            "comparando similaridade cosseno...",
-            "documentos próximos encontrados"
+            "consultando matriz de embeddings...",
+            "convertendo IDs em vetores...",
+            "representação inicial formada"
         ]
     },
     {
         id:"contexto",
-        tag:"05 • CONTEXTO",
-        title:"Contexto recuperado",
-        text:"Expansão contextual via recuperação semântica.",
-        code:"pergunta + score.html + raroc.html + simulador.html",
-        log:"Contexto recuperado: pergunta + score.html + raroc.html + simulador.html.",
+        tag:"04 • CONTEXTO",
+        title:"Janela de contexto",
+        text:"Organização da sequência que será processada pelo Transformer.",
+        code:"prompt + histórico + instruções",
+        log:"Contexto consolidado na janela ativa.",
         terminal:[
-            "recuperando trechos relacionados...",
-            "filtrando redundância contextual...",
-            "contexto expandido montado"
+            "organizando sequência de entrada...",
+            "preservando ordem posicional...",
+            "janela de contexto montada"
         ]
     },
     {
         id:"atencao",
-        tag:"06 • ATENÇÃO",
-        title:"Atenção contextual",
-        text:"Redistribuição probabilística de relevância contextual.",
-        code:"cutoff 0.31 • aprovação 0.26 • inadimplência 0.24 • capital 0.19",
-        log:"Redistribuição contextual: cutoff 0.31; aprovação 0.26; inadimplência 0.24; capital 0.19.",
+        tag:"05 • ATENÇÃO",
+        title:"Atenção entre tokens",
+        text:"O modelo calcula relações de relevância entre partes da sequência.",
+        code:"query • key • value",
+        log:"Pesos de atenção calculados.",
         terminal:[
-            "ponderando termos críticos...",
-            "redistribuindo pesos de atenção...",
-            "prioridade contextual definida"
+            "calculando queries, keys e values...",
+            "medindo relações entre tokens...",
+            "pesos de atenção distribuídos"
+        ]
+    },
+    {
+        id:"camadas",
+        tag:"06 • CAMADAS",
+        title:"Transformação profunda",
+        text:"As camadas do modelo refinam progressivamente a representação.",
+        code:"atenção + MLP + normalização",
+        log:"Estados internos refinados pelas camadas do modelo.",
+        terminal:[
+            "propagando por blocos Transformer...",
+            "refinando representações internas...",
+            "estado latente atualizado"
         ]
     },
     {
         id:"probabilidade",
-        tag:"07 • PROBABILIDADE",
-        title:"Distribuição probabilística",
-        text:"Estimativa condicionada das próximas unidades de saída.",
-        code:"P('política')=0.34 • P('cutoff')=0.27 • P('risco')=0.21",
-        log:"Probabilidades estimadas: P('política')=0.34; P('cutoff')=0.27; P('risco')=0.21.",
+        tag:"07 • LOGITS",
+        title:"Distribuição de probabilidade",
+        text:"O modelo estima a probabilidade dos próximos tokens possíveis.",
+        code:"estado final → logits → probabilidades",
+        log:"Distribuição dos próximos tokens calculada.",
         terminal:[
-            "estimando próximas unidades...",
-            "avaliando coerência da sequência...",
-            "distribuição de saída estabilizada"
+            "projetando estado final no vocabulário...",
+            "calculando logits...",
+            "probabilidades dos próximos tokens estimadas"
         ]
     },
     {
-        id:"reconstrucao",
-        tag:"08 • TEXTO",
-        title:"Reconstrução textual",
-        text:"Reconstrução final em linguagem natural.",
-        code:"resposta executiva consolidada",
-        log:"Reconstrução textual concluída: resposta executiva consolidada.",
+        id:"geracao",
+        tag:"08 • RESPOSTA",
+        title:"Geração textual",
+        text:"Tokens são escolhidos sequencialmente e convertidos em texto.",
+        code:"tokens gerados → texto final",
+        log:"Resposta textual reconstruída.",
         terminal:[
-            "recompondo linguagem natural...",
-            "aplicando tom executivo...",
-            "resposta final consolidada"
+            "selecionando próximo token...",
+            "acumulando sequência gerada...",
+            "resposta convertida em texto"
         ]
     }
 ];
@@ -991,7 +989,7 @@ function runStepVisuals(stepData){
 
         const ok = document.createElement("div");
         ok.className = "terminal-line";
-        ok.innerHTML = "processamento interno concluído";
+        ok.innerHTML = "estado simulado concluído";
         terminal.appendChild(ok);
     }, stepData.terminal.length * 260 + 180);
 
