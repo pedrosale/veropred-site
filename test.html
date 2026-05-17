@@ -89,6 +89,11 @@ h1{
 }
 
 .core{
+    transition:
+        transform .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+
     position:absolute;
     left:50%;
     top:50%;
@@ -96,8 +101,6 @@ h1{
     width:190px;
     height:190px;
     border-radius:50%;
-    background:
-        radial-gradient(circle, rgba(255,214,139,.45), rgba(200,148,79,.14) 42%, transparent 72%);
     border:1px solid rgba(255,211,142,.34);
     box-shadow:0 0 80px rgba(220,159,78,.34), inset 0 0 40px rgba(255,211,142,.18);
     display:flex;
@@ -157,18 +160,36 @@ h1{
 
 .lab-core{
     cursor:pointer;
+
     background:
-        radial-gradient(circle, rgba(100,255,191,.42), rgba(127,216,255,.16) 38%, rgba(200,148,79,.10) 62%, transparent 76%);
-    border:1px solid rgba(100,255,191,.46);
+        radial-gradient(circle at center,
+            rgba(100,255,191,.58) 0%,
+            rgba(127,216,255,.22) 26%,
+            rgba(8,18,20,.82) 58%,
+            rgba(0,0,0,.96) 100%);
+
+    border:1px solid rgba(100,255,191,.42);
+
     box-shadow:
-        0 0 72px rgba(100,255,191,.34),
-        0 0 34px rgba(127,216,255,.18),
-        inset 0 0 42px rgba(100,255,191,.16);
+        0 0 90px rgba(100,255,191,.32),
+        0 0 44px rgba(127,216,255,.14),
+        inset 0 0 54px rgba(100,255,191,.12);
+
+    backdrop-filter:blur(14px);
 }
 
 .lab-core span{
+    font-family:"IBM Plex Mono","Consolas",monospace;
+    font-size:17px;
+    font-weight:500;
+    letter-spacing:.08em;
+    line-height:1.15;
+
     color:#dffff3;
-    text-shadow:0 0 18px rgba(100,255,191,.55);
+
+    text-shadow:
+        0 0 18px rgba(100,255,191,.55),
+        0 0 34px rgba(127,216,255,.22);
 }
 
 .lab-core:hover{
