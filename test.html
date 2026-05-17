@@ -1,1009 +1,1016 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Veropred AI Lab | Observatório de Estados Latentes & Inferência LLM</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas Cognitivo da IA</title>
+
+<!-- Tipografia Editorial Premium -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Georgia:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&display=swap');
-
-*{margin:0;padding:0;box-sizing:border-box}
-
-:root{
-    --bg:#030506;
-    --panel:#080c0e;
-    --panel-border:#121a1d;
-    --line:rgba(100,255,191,0.12);
-    --line-active:rgba(100,255,191,0.45);
-    --text:#d1dfdc;
-    --muted:#627775;
-    --green:#00ff9d;
-    --green-dim:#008f58;
-    --cyan:#00e5ff;
-    --amber:#ffb300;
-    --terminal-bg:#040607;
+:root {
+    --bg: #030303;
+    --gold: #c8944f;
+    --gold2: #f1c27a;
+    --gold-glow: rgba(241, 194, 122, 0.15);
+    --text: #f4efe7;
+    --muted: #9e917d;
+    --border: rgba(229, 178, 100, 0.12);
+    --panel-bg: rgba(7, 6, 5, 0.75);
+    --font-serif: 'Georgia', serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --transition-smooth: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-body{
-    min-height:100vh;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
     background-color: var(--bg);
-    background-image: 
-        radial-gradient(circle at 10% 15%, rgba(0,255,157,0.04), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(0,229,255,0.03), transparent 35%),
-        linear-gradient(180deg, #020304 0%, #06090b 100%);
-    color:var(--text);
-    font-family:"IBM Plex Mono", monospace;
-    overflow-x:hidden;
-    padding-bottom: 60px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    perspective: 1000px;
 }
 
-/* CRT Scanline effect overlay */
-body::before {
-    content: " ";
-    display: block;
+/* Fundo Estelar/Neural Dinâmico */
+canvas {
     position: fixed;
-    top: 0; left: 0; bottom: 0; right: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-    z-index: 9999;
-    opacity: 0.25;
+    inset: 0;
+    z-index: 0;
     pointer-events: none;
-    background-size: 100% 4px, 6px 100%;
+    transition: opacity 1s ease;
 }
 
-.page{
-    width: calc(100% - 40px);
-    max-width: 1720px;
-    margin: 0 auto;
-    padding-top: 24px;
-}
-
-header{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px dashed var(--panel-border);
-    padding-bottom: 14px;
-    margin-bottom: 30px;
-}
-
-.brand{
-    font-size: 11px;
-    letter-spacing: 0.3em;
-    color: var(--green);
-    text-shadow: 0 0 10px rgba(0,255,157,0.3);
-    font-weight: 700;
-}
-
-.system-status {
-    display: flex;
-    gap: 20px;
-    font-size: 10px;
-    color: var(--muted);
-}
-
-.system-status span b {
-    color: var(--text);
-}
-
-.grid-main {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 24px;
-    align-items: start;
-}
-
-@media(max-width:1200px){
-    .grid-main { grid-template-columns: 1fr; }
-}
-
-/* Painel de Controle Esquerdo */
-.control-sidebar {
-    display: grid;
-    gap: 24px;
-}
-
-.panel-card {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 20px;
+/* Layout Principal */
+.page {
     position: relative;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-}
-
-.panel-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 2px;
-    background: linear-gradient(90deg, var(--panel-border), var(--line), var(--panel-border));
-}
-
-.panel-title {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: #fff;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.panel-title::before {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    background: var(--green);
-    box-shadow: 0 0 8px var(--green);
-}
-
-.panel-desc {
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.5;
-    margin-bottom: 16px;
-}
-
-textarea.prompt-input {
-    width: 100%;
-    height: 110px;
-    background: var(--terminal-bg);
-    border: 1px solid #1a2529;
-    border-radius: 6px;
-    color: #fff;
-    font-family: inherit;
-    font-size: 12px;
-    padding: 12px;
-    outline: none;
-    resize: none;
-    transition: border-color 0.3s;
-}
-
-textarea.prompt-input:focus {
-    border-color: var(--green-dim);
-}
-
-.hyper-params {
+    z-index: 2;
+    width: 100vw;
+    height: 100vh;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 14px;
-    border-top: 1px solid #121a1d;
-    padding-top: 14px;
+    grid-template-columns: minmax(720px, 1fr) minmax(540px, 640px);
 }
 
-.param-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.param-group label {
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: uppercase;
-}
-
-.param-group select, .param-group input {
-    background: var(--terminal-bg);
-    border: 1px solid #1a2529;
-    color: var(--text);
-    padding: 6px;
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 11px;
-    outline: none;
-}
-
-.action-btns {
-    margin-top: 18px;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 10px;
-}
-
-.btn {
-    border: none;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.05em;
-}
-
-.btn.primary {
-    background: var(--green);
-    color: #030506;
-    box-shadow: 0 0 15px rgba(0,255,157,0.2);
-}
-
-.btn.primary:hover {
-    background: #00e5a3;
-    transform: translateY(-1px);
-}
-
-.btn.secondary {
-    background: transparent;
-    border: 1px solid var(--panel-border);
-    color: var(--muted);
-}
-
-.btn.secondary:hover {
-    border-color: #334a52;
-    color: var(--text);
-}
-
-/* Painel de Métricas Vivas */
-.live-metrics-box {
-    display: grid;
-    gap: 8px;
-}
-
-.metric-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--terminal-bg);
-    padding: 8px 12px;
-    border-radius: 4px;
-    border-left: 2px solid var(--panel-border);
-    font-size: 11px;
-}
-
-.metric-row span { color: var(--muted); }
-.metric-row b { color: var(--cyan); font-weight: 500; }
-
-/* Grid de Arquitetura do Transformer */
-.architecture-container {
-    display: grid;
-    gap: 24px;
-}
-
-.pipeline-flow {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
-}
-
-.step-card {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 16px;
-    opacity: 0.35;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+/* Espaço de Exploração do Mapa */
+.hero {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 290px;
+    padding: 40px 60px;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
 }
 
-.step-card.active {
-    opacity: 1;
-    border-color: var(--green);
-    box-shadow: 0 0 25px rgba(0,255,157,0.06);
-    transform: translateY(-2px);
-}
-
-.step-card.done {
-    opacity: 0.85;
-    border-color: rgba(0,229,255,0.3);
-}
-
-.step-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 9px;
-    color: var(--muted);
-    margin-bottom: 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.03);
-    padding-bottom: 4px;
-}
-
-.step-meta .tag { color: var(--green); font-weight: 700; }
-
-.step-card h3 {
-    font-size: 13px;
+.brand {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold2);
     font-weight: 500;
+    opacity: 0.7;
+    animation: fadeIn 1.5s ease forward;
+}
+
+h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 3vw, 44px);
+    line-height: 1.15;
+    max-width: 600px;
+    font-weight: 400;
+    margin-top: 20px;
     color: #fff;
-    margin-bottom: 4px;
-    text-transform: uppercase;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
 }
 
-.step-card p {
-    font-size: 11px;
+.lead {
+    max-width: 500px;
+    margin-top: 16px;
     color: var(--muted);
-    line-height: 1.4;
-    margin-bottom: 10px;
-    height: 32px;
-    overflow: hidden;
+    font-size: 14.5px;
+    line-height: 1.6;
+    font-weight: 300;
 }
 
-.tensor-monitor {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.03);
-    border-radius: 4px;
-    padding: 6px;
-    font-size: 10px;
-    color: #a0b0af;
-    margin-bottom: 10px;
-}
-.tensor-monitor code { display: block; word-break: break-all; white-space: pre-wrap; color: var(--cyan); }
-
-.mini-log {
-    background: var(--terminal-bg);
-    border-radius: 4px;
-    padding: 8px;
-    font-size: 10px;
-    height: 90px;
-    overflow-y: auto;
-    color: #8da19f;
-    border-top: 1px solid rgba(0,0,0,0.5);
-    margin-top: auto;
+/* Território Espacial Interativo (Brain) */
+.brain {
+    position: absolute;
+    left: 52%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    width: 650px;
+    height: 650px;
+    border-radius: 50%;
+    will-change: transform;
+    transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.mini-log div { margin-bottom: 3px; line-height: 1.3;}
-.mini-log .sys { color: var(--muted); }
-.mini-log .out { color: var(--text); }
-.mini-log .highlight { color: var(--amber); }
-
-/* Componentes Visuais Customizados dos Blocos */
-.attention-matrix-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 1px;
-    background: rgba(255,255,255,0.02);
-    padding: 2px;
-    margin-top: 4px;
-}
-.matrix-cell {
-    aspect-ratio: 1;
-    background: rgba(0,255,157,0.02);
-    border-radius: 1px;
-    transition: background 0.3s;
-}
-
-.cache-bar-wrapper {
-    height: 6px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 4px;
-}
-.cache-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--cyan);
-    transition: width 0.3s ease;
-}
-
-.probability-bar-chart {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    margin-top: 4px;
-}
-.prob-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 9px;
-}
-.prob-name { width: 45px; overflow: hidden; text-overflow: ellipsis; }
-.prob-track { flex-grow: 1; height: 4px; background: rgba(255,255,255,0.03); }
-.prob-fill { height: 100%; background: var(--amber); width: 0%; transition: width 0.3s;}
-
-/* Painel do Observatório Latente Consolidado */
-.observatory-panel {
-    background: #06090b;
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 24px;
-    margin-top: 12px;
-}
-
-.observatory-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-}
-
-@media(max-width:900px){
-    .observatory-layout { grid-template-columns: 1fr; }
-}
-
-.vector-map-box {
-    background: var(--terminal-bg);
-    border: 1px solid rgba(255,255,255,0.02);
-    border-radius: 8px;
-    height: 220px;
-    position: relative;
-    overflow: hidden;
+/* Âncora Central Atmosférica */
+.core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 139, 0.12) 0%, rgba(200, 148, 79, 0.03) 50%, transparent 70%);
+    border: 1px solid rgba(255, 211, 142, 0.2);
+    box-shadow: 0 0 100px rgba(220, 159, 78, 0.08), inset 0 0 40px rgba(255, 211, 142, 0.05);
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    padding: 30px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    animation: coreBreathing 6s ease-in-out infinite;
+    z-index: 3;
 }
 
-.vector-grid-bg {
+.core span {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    color: #fff3d9;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    font-weight: 400;
+    text-shadow: 0 0 15px rgba(241, 194, 122, 0.3);
+}
+
+@keyframes coreBreathing {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 100px rgba(220, 159, 78, 0.08), inset 0 0 40px rgba(255, 211, 142, 0.05); }
+    50% { transform: translate(-50%, -50%) scale(1.03); box-shadow: 0 0 130px rgba(220, 159, 78, 0.15), inset 0 0 50px rgba(255, 211, 142, 0.08); border-color: rgba(255, 211, 142, 0.35); }
+}
+
+/* Nós Organizados por Hierarquia Espacial */
+.node {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at 30% 30%, rgba(35, 28, 20, 0.75) 0%, rgba(10, 8, 6, 0.9) 80%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    color: #e3dcd0;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: var(--transition-smooth);
+    z-index: 4;
+}
+
+/* Camadas de Peso Cognitivo */
+.node-fundacional {
+    width: 114px;
+    height: 114px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-color: rgba(241, 194, 122, 0.25);
+    box-shadow: 0 0 25px rgba(206, 143, 63, 0.08);
+}
+
+.node-intermediario {
+    width: 100px;
+    height: 100px;
+    font-size: 11.5px;
+    font-weight: 500;
+    border-color: rgba(241, 194, 122, 0.15);
+}
+
+.node-emergente {
+    width: 90px;
+    height: 90px;
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.node small {
+    display: block;
+    margin-top: 4px;
+    color: var(--gold);
+    font-size: 8.5px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+}
+
+/* Estados de Reorganização de Atenção */
+.node:hover, .node.active {
+    transform: scale(1.12) translateZ(20px);
+    box-shadow: 0 0 45px rgba(241, 194, 122, 0.4), inset 0 0 15px rgba(241, 194, 122, 0.15);
+    border-color: rgba(255, 218, 145, 0.8);
+    color: #fff;
+    z-index: 10;
+}
+
+.node.related {
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(241, 194, 122, 0.2);
+    border-color: rgba(241, 194, 122, 0.5);
+    color: #fff3d9;
+}
+
+.node.dimmed {
+    opacity: 0.12;
+    filter: blur(1px) saturate(0.3);
+}
+
+/* Conexões Neurais em Linhas de Fluxo */
+.cognitive-svg {
     position: absolute;
     inset: 0;
-    background-image: 
-        linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px);
-    background-size: 20px 20px;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
 }
 
-.latent-node {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    background: var(--muted);
-    border-radius: 50%;
-    transition: all 0.6s cubic-bezier(0.075, 0.82, 0.165, 1);
-}
-.latent-node.active-node {
-    width: 8px;
-    height: 8px;
-    background: var(--green);
-    box-shadow: 0 0 12px var(--green);
+.cognitive-line {
+    stroke: rgba(241, 194, 122, 0.2);
+    stroke-width: 1;
+    fill: none;
+    transition: var(--transition-smooth);
 }
 
-.response-stream-box {
+.cognitive-line.active-path {
+    stroke: rgba(241, 194, 122, 0.7);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    filter: drop-shadow(0 0 6px rgba(241, 194, 122, 0.6));
+    animation: flowLine 3s linear infinite;
+}
+
+@keyframes flowLine {
+    from { stroke-dashoffset: 60; }
+    to { stroke-dashoffset: 0; }
+}
+
+/* Painel Direito: Camada Contextual Editorial */
+.panel {
+    height: 100vh;
+    background: linear-gradient(135deg, rgba(12, 10, 9, 0.85) 0%, rgba(4, 4, 4, 0.96) 100%);
+    border-left: 1px solid var(--border);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    padding: 60px 50px;
+    overflow-y: auto;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
+    gap: 0;
+    scrollbar-width: none;
 }
 
-.stream-output-terminal {
-    flex-grow: 1;
-    background: var(--terminal-bg);
-    border: 1px solid rgba(100,255,191,0.15);
-    border-radius: 8px;
-    padding: 16px;
-    font-size: 13px;
+.panel::-webkit-scrollbar {
+    display: none;
+}
+
+.panel-tag {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: var(--transition-smooth);
+}
+
+.panel h2 {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 16px;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: var(--transition-smooth);
+}
+
+.subtitle {
+    color: var(--muted);
     line-height: 1.6;
-    color: var(--green);
-    min-height: 180px;
-    max-height: 220px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    margin-bottom: 40px;
+    font-size: 15px;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: var(--transition-smooth);
 }
 
-.cursor {
-    display: inline-block;
-    width: 7px;
-    height: 14px;
-    background: var(--green);
-    margin-left: 3px;
-    animation: blink 0.8s infinite;
-    vertical-align: middle;
+/* Seções Editoriais com Absorção Progressiva */
+.section {
+    padding: 24px 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
 }
-@keyframes blink { 0%,49% {opacity:1} 50%,100% {opacity:0} }
 
-.progress-bar-global {
-    height: 2px;
-    background: rgba(255,255,255,0.05);
+/* Substituindo bordas rígidas por transições de luz sutis */
+.section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
     width: 100%;
-    margin-top: 16px;
-    border-radius: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,220,160,0.08) 0%, rgba(255,220,160,0.02) 100%);
+}
+
+.section:last-of-type::after {
+    display: none;
+}
+
+.section h3 {
+    color: var(--gold2);
+    font-size: 10.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 10px;
+}
+
+.section p {
+    color: #cfc6b8;
+    line-height: 1.65;
+    font-size: 14.5px;
+    font-weight: 300;
+}
+
+/* Badges de Arquitetura */
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.badge {
+    background: linear-gradient(135deg, rgba(255,205,120,0.04) 0%, rgba(255,205,120,0.01) 100%);
+    border: 1px solid rgba(255, 211, 142, 0.12);
+    color: #e0d5c1;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: var(--transition-smooth);
+}
+
+.badge:hover {
+    border-color: rgba(255, 211, 142, 0.35);
+    background: rgba(255, 205, 120, 0.06);
+}
+
+/* Portais de Aprofundamento (Simuladores) */
+.sim-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.sim-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    background: linear-gradient(90deg, rgba(200, 148, 79, 0.05) 0%, transparent 100%);
+    border: 1px solid rgba(255, 211, 142, 0.15);
+    border-radius: 6px;
+    padding: 16px 20px;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    position: relative;
     overflow: hidden;
 }
-.progress-bar-global-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--cyan), var(--green));
-    transition: width 0.4s ease;
+
+.sim-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255, 211, 142, 0.08) 0%, transparent 100%);
+    opacity: 0;
+    transition: var(--transition-smooth);
+}
+
+.sim-link:hover {
+    border-color: rgba(255, 218, 145, 0.6);
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.sim-link:hover::before {
+    opacity: 1;
+}
+
+/* Status Premium Especial: Runtime Observatory Portal */
+.sim-link.runtime-portal {
+    background: linear-gradient(90deg, rgba(241, 194, 122, 0.12) 0%, rgba(200, 148, 79, 0.03) 100%);
+    border: 1px solid rgba(241, 194, 122, 0.4);
+    box-shadow: 0 0 15px rgba(241, 194, 122, 0.05);
+}
+
+.sim-link.runtime-portal:hover {
+    border-color: #fff;
+    box-shadow: 0 0 25px rgba(241, 194, 122, 0.2);
+}
+
+.sim-link span {
+    position: relative;
+    z-index: 2;
+}
+
+.sim-arrow {
+    font-size: 14px;
+    transition: var(--transition-smooth);
+    color: var(--gold2);
+}
+
+.sim-link:hover .sim-arrow {
+    transform: translateX(5px);
+    color: #fff;
+}
+
+/* Estado de Animação Ativa (Revelação em Camadas) */
+.panel.data-active .panel-tag,
+.panel.data-active h2,
+.panel.data-active .subtitle,
+.panel.data-active .section {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Delays para Escalonamento da Descoberta Progressiva */
+.panel.data-active h2 { transition-delay: 0.1s; }
+.panel.data-active .subtitle { transition-delay: 0.2s; }
+.panel.data-active .section:nth-of-type(1) { transition-delay: 0.3s; }
+.panel.data-active .section:nth-of-type(2) { transition-delay: 0.4s; }
+.panel.data-active .section:nth-of-type(3) { transition-delay: 0.5s; }
+.panel.data-active .section:nth-of-type(4) { transition-delay: 0.6s; }
+.panel.data-active .section:nth-of-type(5) { transition-delay: 0.7s; }
+.panel.data-active .section:nth-of-type(6) { transition-delay: 0.8s; }
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 0.7; }
+}
+
+/* Responsividade Adaptativa Fina */
+@media(max-width:1280px) {
+    .page { grid-template-columns: 1fr 480px; }
+    .brain { transform: translate(-50%, -50%) scale(0.85); left: 50%; }
+}
+
+@media(max-width:1100px) {
+    body { overflow-y: auto; overflow-x: hidden; }
+    .page { display: block; height: auto; width: 100%; }
+    .hero { min-height: 750px; height: auto; padding: 40px 24px; }
+    .brain { position: relative; left: 50%; top: auto; margin: 60px 0 20px; transform: translateX(-50%) scale(1); max-width: 100%; }
+    .panel { height: auto; border-left: 0; border-top: 1px solid var(--border); padding: 50px 30px; }
+}
+
+@media(max-width:680px) {
+    .hero { min-height: 620px; padding: 30px 20px; }
+    .brain { width: 100%; height: 500px; transform: translateX(-50%) scale(0.75); margin-top: 20px; }
+    .node-fundacional { width: 96px; height: 96px; font-size: 11px; }
+    .node-intermediario { width: 86px; height: 86px; font-size: 10px; }
+    .node-emergente { width: 76px; height: 76px; font-size: 9px; }
+    .core { width: 150px; height: 150px; padding: 15px; }
+    .core span { font-size: 13px; }
+    .panel h2 { font-size: 30px; }
 }
 </style>
 </head>
+
 <body>
+<canvas id="network"></canvas>
 
 <div class="page">
-    <header>
-        <div class="brand">VEROPRED AI // MOTOR DE INFERÊNCIA OBSERVÁVEL V3</div>
-        <div class="system-status">
-            <span>CORE: <b>GEMINI.FLASH.3.FREE</b></span>
-            <span>ENGINE: <b>AUTOREGRESSIVE CASCADE</b></span>
-            <span>ACOMPANHAMENTO: <b>ESTADOS LATENTES</b></span>
-        </div>
-    </header>
+    <main class="hero">
+        <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
+        <h1>Arquiteturas cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.</h1>
+        <p class="lead">
+            Selecione cada capacidade para detalhar.<br><br>
+            As conexões destacadas representam relações entre capacidades cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.
+        </p>
 
-    <div class="grid-main">
-        <!-- BARRA LATERAL DE CONTROLE -->
-        <div class="control-sidebar">
-            <div class="panel-card">
-                <div class="panel-title">Ingestão de Prompt</div>
-                <div class="panel-desc">
-                    Monitore a transformação matemática estocástica enquanto as instruções cruzam as 32 camadas ocultas do decodificador.
-                </div>
-                
-                <textarea id="promptInput" class="prompt-input">Como a Veropred ajuda uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
-                
-                <div class="hyper-params">
-                    <div class="param-group">
-                        <label>Temperatura</label>
-                        <select id="paramTemp">
-                            <option value="0.2">0.2 (Determinístico)</option>
-                            <option value="0.7" selected>0.7 (Equilibrado)</option>
-                            <option value="1.0">1.0 (Criativo)</option>
-                        </select>
-                    </div>
-                    <div class="param-group">
-                        <label>Estratégia</label>
-                        <select id="paramStrategy">
-                            <option value="top-p">Nucleus (Top-p)</option>
-                            <option value="top-k">Top-k Search</option>
-                            <option value="greedy">Greedy Decoding</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="action-btns">
-                    <button class="btn primary" onclick="startInferencePipeline()">Iniciar Inspeção</button>
-                    <button class="btn secondary" onclick="abortAndResetPipeline()">Reset</button>
-                </div>
-            </div>
-
-            <div class="panel-card">
-                <div class="panel-title">Métricas de Telemetria</div>
-                <div class="live-metrics-box">
-                    <div class="metric-row"><span>Estado Inferencial</span><b id="m-state">STANDBY</b></div>
-                    <div class="metric-row"><span>Dimensão Oculta ($d_{model}$)</span><b>4096</b></div>
-                    <div class="metric-row"><span>Tokens de Entrada</span><b id="m-in-tokens">0</b></div>
-                    <div class="metric-row"><span>Tokens Gerados</span><b id="m-out-tokens">0</b></div>
-                    <div class="metric-row"><span>KV Cache Alocado</span><b id="m-kv-cache">0.00 MB</b></div>
-                    <div class="metric-row"><span>Time Per Token (Avg)</span><b id="m-tpt">0.00 ms</b></div>
-                </div>
+        <!-- Território do Grafo Espacial -->
+        <div class="brain" id="brain">
+            <svg class="cognitive-svg" id="cognitiveSvg"></svg>
+            <div class="core">
+                <span>Arquiteturas<br>Cognitivas de IA</span>
             </div>
         </div>
+    </main>
 
-        <!-- FLUXO PRINCIPAL DA ARQUITETURA -->
-        <div class="architecture-container">
-            <div class="pipeline-flow" id="pipelineFlowWrapper">
-                <!-- Injetado dinamicamente via JS -->
-            </div>
-
-            <!-- OBSERVATÓRIO DE ESTADOS LATENTES -->
-            <div class="observatory-panel">
-                <div class="panel-title">Observatório de Estados Latentes & Síntese de Resposta</div>
-                <div class="observatory-layout">
-                    
-                    <div>
-                        <div style="font-size: 11px; margin-bottom: 6px; color: var(--muted);">
-                            Projeção Bidimensional do Espaço Vetorial Hídrico ($z_n$)
-                        </div>
-                        <div class="vector-map-box" id="vectorSpaceMap">
-                            <div class="vector-grid-bg"></div>
-                            <!-- Nós gerados randomicamente -->
-                        </div>
-                    </div>
-
-                    <div class="response-stream-box">
-                        <div style="font-size: 11px; margin-bottom: 6px; color: var(--muted); display:flex; justify-content:space-between;">
-                            <span>Reconstrução por Detokenização</span>
-                            <span id="generationCounter" style="color:var(--cyan)">0 tokens</span>
-                        </div>
-                        <div class="stream-output-terminal" id="terminalStreamOutput">Aguardando gatilho de execução...</div>
-                        <div class="progress-bar-global">
-                            <div class="progress-bar-global-fill" id="globalProgressBar"></div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
+    <!-- Camada Contextual Editorial -->
+    <aside class="panel" id="panel">
+        <div class="panel-tag">Ecossistema</div>
+        <h2>Atlas Cognitivo da IA</h2>
+        <p class="subtitle">
+            Uma exploração das capacidades cognitivas artificiais e dos mecanismos computacionais que transformam contexto, memória, atenção e inferência em sistemas modernos de IA.
+        </p>
+        <div class="section">
+            <h3>Perspectiva</h3>
+            <p>Uma visão de IA centrada em capacidades cognitivas artificiais.</p>
         </div>
-    </div>
+        <div class="section">
+            <h3>Exploração Cognitiva</h3>
+            <p>Uma exploração das capacidades cognitivas artificiais utilizadas para representar contexto, reduzir ambiguidade e orientar ação inteligente.</p>
+        </div>
+    </aside>
 </div>
 
 <script>
-// Configuração dos 13 Blocos Arquiteturais
-const ARCHITECTURE_STEPS = [
-    {
-        id: "prompt_ingestion",
-        tag: "01 // INGEST",
-        title: "Prompt Ingestion",
-        desc: "Captura do input e concatenação das tags especiais de controle de contexto.",
-        tensor: "Shape: [1, seq_len]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `[BOS] <SYS> Veropred_Engine </SYS> \n[INST] ${prompt} [/INST]`;
-            log.innerHTML = `<div><span class='sys'>[SYS]:</span> Normalizando encodings textuais...</div>
-                             <div><span class='sys'>[SYS]:</span> Delimitadores estruturais injetados com sucesso.</div>`;
-            setTimeout(done, 600);
-        }
-    },
-    {
-        id: "tokenization",
-        tag: "02 // BPE",
-        title: "Tokenização Realista",
-        desc: "Fragmentação de strings em subwords através de Byte-Pair Encoding.",
-        tensor: "Int32Tensor: [1, num_tokens]",
-        run: (prompt, log, code, custom, done) => {
-            const rawWords = prompt.split(/\s+/);
-            const tokenIds = rawWords.map(() => Math.floor(Math.random() * 32000) + 100);
-            code.textContent = `IDs: [${tokenIds.slice(0, 6).join(", ")}, ...]`;
-            
-            log.innerHTML = "";
-            rawWords.forEach((w, idx) => {
-                if(idx < 4) log.innerHTML += `<div>'${w.replace(/[?.,]/g,'')}' ➔ ID ${tokenIds[idx] || 422}</div>`;
-            });
-            log.innerHTML += `<div class='highlight'>Total calculado: ${rawWords.length} tokens.</div>`;
-            document.getElementById("m-in-tokens").textContent = rawWords.length;
-            setTimeout(done, 700);
-        }
-    },
-    {
-        id: "embeddings",
-        tag: "03 // EMBED",
-        title: "Dense Embeddings",
-        desc: "Mapeamento dos IDs discretos em tensores densos de alta dimensionalidade.",
-        tensor: "FloatTensor: [seq_len, 4096]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `W_emb ∈ ℝ^(32000 × 4096)\nOutput tensor indexado`;
-            log.innerHTML = `<div><span class='sys'>[LOOKUP]:</span> Extraindo coordenadas semânticas discretas...</div>
-                             <div><span class='out'>Vector[0]:</span> [${(Math.random()*0.5).toFixed(4)}, ${(Math.random()*-0.5).toFixed(4)}, ...]</div>`;
-            setTimeout(done, 600);
-        }
-    },
-    {
-        id: "positional",
-        tag: "04 // ROPE",
-        title: "Positional Encoding",
-        desc: "Injeção de frequências rotativas (RoPE) para preservação da ordem sintática.",
-        tensor: "Shape: [seq_len, 4096]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `R_θ^d v = diag(R_θ,1, ..., R_θ,d/2) v`;
-            log.innerHTML = `<div><span class='sys'>[ROPE]:</span> Aplicando matriz de rotação em pares de dimensões.</div>
-                             <div><span class='out'>Status:</span> Coordenadas temporais de sequência unificadas.</div>`;
-            setTimeout(done, 500);
-        }
-    },
-    {
-        id: "attention",
-        tag: "05 // MHA",
-        title: "Attention Engine",
-        desc: "Projeções lineares paralelas $Q$, $K$, $V$ com cálculo de afinidade cruzada.",
-        tensor: "Matriz: [Heads, Seq, Seq]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `Attn = softmax(QKᵀ / √d_k)V`;
-            log.innerHTML = `<div><span class='sys'>[ATTN]:</span> Computando cross-correlation de tokens...</div>`;
-            
-            custom.innerHTML = `<div class='attention-matrix-grid'></div>`;
-            const grid = custom.querySelector('.attention-matrix-grid');
-            for(let i=0; i<32; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'matrix-cell';
-                grid.appendChild(cell);
-            }
-            
-            let intervalCount = 0;
-            const attnInterval = setInterval(() => {
-                grid.querySelectorAll('.matrix-cell').forEach(c => {
-                    c.style.background = `rgba(0, 255, 157, ${Math.random().toFixed(2)})`;
-                });
-                intervalCount++;
-                if(intervalCount > 4) {
-                    clearInterval(attnInterval);
-                    done();
-                }
-            }, 100);
-        }
-    },
-    {
-        id: "transformer_stack",
-        tag: "06 // STACK",
-        title: "Transformer Layers",
-        desc: "Processamento sequencial profundo em blocos residuais interconectados.",
-        tensor: "Blocos: 32 Decoders",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `x = LayerNorm(x + SubLayer(x))`;
-            let layerIdx = 0;
-            const stackInterval = setInterval(() => {
-                layerIdx += 4;
-                log.innerHTML = `<div><span class='sys'>[PROPAGATION]:</span> Processando Camada ${layerIdx}/32</div>
-                                 <div><span class='out'>Non-linear:</span> SwiGLU Gate Activating...</div>`;
-                if(layerIdx >= 32) {
-                    clearInterval(stackInterval);
-                    done();
-                }
-            }, 100);
-        },
-    },
-    {
-        id: "kv_cache",
-        tag: "07 // CACHE",
-        title: "KV Cache Mechanics",
-        desc: "Armazenamento dinâmico de chaves e valores para mitigar recomputações de histórico.",
-        tensor: "Memória Dinâmica",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `K_cache, V_cache += K_new, V_new`;
-            custom.innerHTML = `<div class='cache-bar-wrapper'><div class='cache-bar-fill'></div></div>`;
-            const fill = custom.querySelector('.cache-bar-fill');
-            
-            let progress = 0;
-            const cacheInterval = setInterval(() => {
-                progress += 25;
-                fill.style.width = `${progress}%`;
-                const calculatedCache = (Math.random() * 4 + 1.2).toFixed(2);
-                document.getElementById("m-kv-cache").textContent = `${calculatedCache} MB`;
-                log.innerHTML = `<div><span class='sys'>[CACHE]:</span> Indexando tensores estáticos passados...</div>
-                                 <div class='highlight'>Cache Alocado: ${calculatedCache} MB</div>`;
-                if(progress >= 100) {
-                    clearInterval(cacheInterval);
-                    done();
-                }
-            }, 100);
-        }
-    },
-    {
-        id: "latent_observatory",
-        tag: "08 // LATENT",
-        title: "Latent State Observatory",
-        desc: "Isolamento do vetor latente final da sequência na saída da última camada.",
-        tensor: "Vector: [1, 4096]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `z_layer32 = HiddenState[-1, :]`;
-            log.innerHTML = `<div><span class='sys'>[OBSERVATORY]:</span> Capturando vetor de compressão semântica hídrica.</div>`;
-            
-            // Ativa nó visual no mapa bidimensional
-            const nodes = document.querySelectorAll('.latent-node');
-            nodes.forEach(n => n.classList.remove('active-node'));
-            const randomNode = nodes[Math.floor(Math.random() * nodes.length)];
-            if(randomNode) {
-                randomNode.classList.add('active-node');
-                log.innerHTML += `<div class='highlight'>Clustering: Ativação em Z_Coord[${randomNode.style.left}, ${randomNode.style.top}]</div>`;
-            }
-            setTimeout(done, 600);
-        }
-    },
-    {
-        id: "logits_softmax",
-        tag: "09 // LOGITS",
-        title: "Logits & Softmax",
-        desc: "Projeção linear reversa da dimensão oculta para o tamanho total do vocabulário.",
-        tensor: "Distribution: [32000]",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `P = Softmax(Linear(z_layer32))`;
-            log.innerHTML = `<div><span class='sys'>[DE-EMBEDDING]:</span> Unnormalizing logits...</div>`;
-            
-            custom.innerHTML = `<div class='probability-bar-chart'>
-                <div class='prob-row'><span class='prob-name'>A</span><div class='prob-track'><div class='prob-fill' style='width: 78%'></div></div><span>78%</span></div>
-                <div class='prob-row'><span class='prob-name'>Veropred</span><div class='prob-track'><div class='prob-fill' style='width: 14%'></div></div><span>14%</span></div>
-                <div class='prob-row'><span class='prob-name'>Fintech</span><div class='prob-track'><div class='prob-fill' style='width: 5%'></div></div><span>5%</span></div>
-            </div>`;
-            setTimeout(done, 600);
-        }
-    },
-    {
-        id: "sampling_engine",
-        tag: "10 // SAMPLE",
-        title: "Sampling Engine",
-        desc: "Truncamento e redistribuição probabilística via Temperatura, Top-K e Top-P.",
-        tensor: "Filtro Estatístico",
-        run: (prompt, log, code, custom, done) => {
-            const temp = document.getElementById("paramTemp").value;
-            const strat = document.getElementById("paramStrategy").value.toUpperCase();
-            code.textContent = `Estratégia: ${strat} | Temp: ${temp}`;
-            log.innerHTML = `<div><span class='sys'>[SAMPLING]:</span> Aplicando penalidade de repetição...</div>
-                             <div class='highlight'>Token selecionado deterministicamente por amostragem.</div>`;
-            setTimeout(done, 500);
-        }
-    },
-    {
-        id: "autoregressive",
-        tag: "11 // LOOP",
-        title: "Autoregressive Loop",
-        desc: "Realimentação cíclica: o token de saída é acoplado recursivamente ao input.",
-        tensor: "Loop Ativo",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `Input_(t+1) = Concat(Input_t, Token_t)`;
-            log.innerHTML = `<div><span class='sys'>[LOOP]:</span> Estado atualizado no KV Cache de contexto.</div>
-                             <div><span class='out'>Ação:</span> Liberando barramento para streaming de caracteres...</div>`;
-            setTimeout(done, 400);
-        }
-    },
-    {
-        id: "detokenization",
-        tag: "12 // DETOKEN",
-        title: "Detokenização",
-        desc: "Conversão reversa de IDs de vocabulário para strings legíveis.",
-        tensor: "ID ➔ Char Unicode",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `String = Vocab.lookup(sampled_id)`;
-            log.innerHTML = `<div><span class='sys'>[DECODE]:</span> Removendo delimitadores de subword BPE...</div>`;
-            setTimeout(done, 400);
-        }
-    },
-    {
-        id: "response_synthesis",
-        tag: "13 // OUTPUT",
-        title: "Response Synthesis",
-        desc: "Projeção e montagem gradativa do output consolidado na janela de visualização.",
-        tensor: "Stream Final",
-        run: (prompt, log, code, custom, done) => {
-            code.textContent = `Renderizando via Stream Interface`;
-            log.innerHTML = `<div class='highlight'>Canal de saída unificado. Pipeline completo.</div>`;
-            setTimeout(done, 300);
-        }
-    }
+// Estrutura de dados original enriquecida internamente com mapeamento de hierarquia sutil
+const modules = [
+{
+    id:"memoria",
+    label:"Memória",
+    tech:"RAG",
+    tier: "fundacional",
+    relacoes:["associacao","atencao","planejamento"],
+    simuladores:[{label:"Explorar RAG", url:"ia_xperience/simulador_rag.html"}],
+    x:50, y:14,
+    title:"Memória",
+    subtitle:"Recuperação contextual e persistência informacional.",
+    funcao:"Recuperar informações relevantes para ampliar o contexto decisório.",
+    problema:"Modelos possuem janela de contexto limitada e não conseguem carregar todo o conhecimento necessário em cada resposta.",
+    tecnicas:["RAG","Bancos vetoriais","Busca semântica","Memória contextual","Embeddings"],
+    analogia:"Como consultar livros, normas e documentos antes de responder.",
+    exemplo:"Um funcionário pergunta sobre política de reembolso internacional. O sistema busca a regra correta em documentos internos, envia os trechos relevantes ao LLM e gera uma resposta contextualizada."
+},
+{
+    id:"associacao",
+    label:"Associação",
+    tech:"Embeddings",
+    tier: "intermediario",
+    relacoes:["memoria","atencao"],
+    simuladores:[{label:"Explorar Embeddings", url:"ia_xperience/simulador_embeddings.html"}],
+    x:76, y:24,
+    title:"Associação",
+    subtitle:"Transformação de significado em proximidade matemática.",
+    funcao:"Aproximar conceitos semelhantes e afastar conceitos diferentes em espaços vetoriais.",
+    problema:"Computadores não entendem significado diretamente; precisam converter textos, imagens e eventos em representações numéricas comparáveis.",
+    tecnicas:["Embeddings","Aprendizado contrastivo","Espaços latentes","Recomendação","Busca semântica"],
+    analogia:"Como aproximar ideias com significados parecidos, mesmo usando palavras diferentes.",
+    exemplo:"Uma empresa transforma contratos, e-mails e normas em vetores. Quando alguém busca 'política de férias', o sistema encontra trechos semanticamente próximos mesmo sem palavras idênticas."
+},
+{
+    id:"atencao",
+    label:"Atenção",
+    tech:"Transformers",
+    tier: "fundacional",
+    relacoes:["memoria","sequencia","hibrido"],
+    simuladores:[
+        {label:"Explorar Attention Conceitual", url:"ia_xperience/simulador_attention.html"},
+        {label:"Explorar Transformer Runtime Observatory", url:"veropred_ai_lab.html"}
+    ],
+    x:84, y:48,
+    title:"Atenção",
+    subtitle:"Seleção dinâmica de relevância contextual.",
+    funcao:"Identificar quais partes da informação devem receber mais peso em cada momento.",
+    problema:"Em sequências longas, nem tudo importa igualmente. O sistema precisa conectar elementos distantes e selecionar dependências relevantes.",
+    tecnicas:["Transformers","Self-attention","Context window","LLMs","Modelagem sequencial"],
+    analogia:"Como focar continuamente nas partes mais relevantes de uma informação para compreender corretamente o contexto.",
+    exemplo:"Na frase 'o troféu não coube na mala porque ela era pequena', o modelo precisa entender que 'ela' se refere à mala, não ao troféu."
+},
+{
+    id:"previsao",
+    label:"Previsão",
+    tech:"Supervisionado",
+    tier: "intermediario",
+    relacoes:["semi","descoberta","hibrido"],
+    simuladores:[{label:"Explorar Supervisionado", url:"ia_xperience/simulador_supervisionado.html"}],
+    x:73, y:72,
+    title:"Previsão",
+    subtitle:"Aprender padrões a partir de exemplos corrigidos.",
+    funcao:"Estimar classes, probabilidades ou valores futuros com base em dados históricos.",
+    problema:"Organizações precisam antecipar risco, fraude, inadimplência, demanda, churn e eventos relevantes antes que eles aconteçam.",
+    tecnicas:["Aprendizado supervisionado","Classificação","Regressão","Séries temporais","Modelos de score"],
+    analogia:"Como identificar padrões em eventos passados para estimar behaviors e resultados futuros.",
+    exemplo:"Um banco usa dados históricos de clientes para estimar a probabilidade de inadimplência de novos proponentes."
+},
+{
+    id:"sequencia",
+    label:"Inferência LLM",
+    tech:"Decoder-only",
+    tier: "fundacional",
+    relacoes:["atencao","auto","memoria","alinhamento","hibrido"],
+    simuladores:[
+        {label:"Explorar Autoregressão Conceitual", url:"ia_xperience/simulador_autoregressivo.html"},
+        {label:"Explorar Transformer Runtime Observatory", url:"veropred_ai_lab.html"}
+    ],
+    x:50, y:84,
+    title:"Inferência Autoregressiva em LLMs",
+    subtitle:"Execução causal token-a-token em arquiteturas Transformer decoder-only.",
+    funcao:"Transformar contexto acumulado em geração autoregressiva incremental através de atenção causal, residual streams e sampling probabilístico.",
+    problema:"Modelos precisam gerar sequências coerentes mantendo dependência causal entre tokens, reaproveitando contexto anterior sem recomputar toda a inferência.",
+    tecnicas:["Transformer decoder-only","Causal attention","KV Cache","Residual stream","Next-token prediction","Sampling probabilístico","LLMs"],
+    analogia:"Como reconstruir continuamente uma sequência observando apenas o passado disponível, recalculando probabilidades a cada novo fragmento gerado.",
+    exemplo:"Durante a inferência, o modelo tokeniza o prompt, projeta embeddings, aplica atenção causal entre múltiplas heads, atualiza o KV cache e amostra iterativamente novos tokens até encontrar um token de término, conforme observado no Transformer Runtime Observatory."
+},
+{
+    id:"descoberta",
+    label:"Descoberta",
+    tech:"Clustering",
+    tier: "emergente",
+    relacoes:["previsao","semi","hibrido"],
+    simuladores:[{label:"Explorar Clustering", url:"ia_xperience/simulador_clustering.html"}],
+    x:26, y:72,
+    title:"Descoberta de Estrutura",
+    subtitle:"Encontrar padrões ocultos sem respostas corretas.",
+    funcao:"Identificar grupos, anomalias e estruturas escondidas nos dados.",
+    problema:"Muitas bases não possuem rótulos. Ainda assim, podem conter segmentos, comportamentos e padrões relevantes.",
+    tecnicas:["Aprendizado não supervisionado","Clustering","Redução dimensional","Detecção de anomalias","Segmentação"],
+    analogia:"Como agrupar elementos apenas pela semelhança entre eles.",
+    exemplo:"Uma varejista analisa milhões de clientes e encontra grupos: alto ticket, compradores promocionais, clientes em risco de abandono e perfis recorrentes."
+},
+{
+    id:"semi",
+    label:"Poucos Rótulos",
+    tech:"Semi-supervisionado",
+    tier: "emergente",
+    relacoes:["previsao","auto"],
+    simuladores:[{label:"Explorar Semi-supervisionado", url:"ia_xperience/simulador_semi_supervisionado.html"}],
+    x:16, y:48,
+    title:"Aprendizado Semi-Supervisionado",
+    subtitle:"Aprender com poucos exemplos rotulados e muitos dados sem rótulo.",
+    funcao:"Expandir aprendizado quando o custo humano de rotular tudo é alto.",
+    problema:"Em muitos domínios, como medicina e jurídico, há poucos exemplos revisados por especialistas e muitos dados brutos disponíveis.",
+    tecnicas:["Semi-supervised learning","Pseudo-labeling","Propagação de rótulos","Confiança de previsão"],
+    analogia:"Como aprender uma língua com poucas frases traduzidas e muitos textos soltos.",
+    exemplo:"Um hospital possui poucos exames com diagnóstico confirmado e milhões sem revisão. A IA aprende com os rotulados e usa previsões confiáveis para explorar o restante."
+},
+{
+    id:"auto",
+    label:"Auto-supervisão",
+    tech:"LLMs",
+    tier: "fundacional",
+    relacoes:["sequencia","atencao"],
+    simuladores:[{label:"Explorar Auto-supervisão", url:"ia_xperience/simulador_self_supervised.html"}],
+    x:24, y:24,
+    title:"Aprendizado Auto-Supervisionado",
+    subtitle:"O próprio dado cria o gabarito.",
+    funcao:"Aprender padrões escondendo partes dos dados e tentando reconstruí-las.",
+    problema:"Rotular manualmente bilhões de exemplos seria inviável. A IA precisa extrair supervisão da própria estrutura dos dados.",
+    tecnicas:["Self-supervised learning","Masked prediction","Next-token prediction","Pré-treinamento de LLMs"],
+    analogia:"Como um quebra-cabeça em que a própria imagem fornece a dica.",
+    exemplo:"Um LLM lê bilhões de textos e aprende prevendo palavras ou tokens ausentes, absorvendo sintaxe, relações semânticas e padrões culturais."
+},
+{
+    id:"imaginacao",
+    label:"Imaginação",
+    tech:"Diffusion / GANs",
+    tier: "emergente",
+    relacoes:["auto","hibrido"],
+    simuladores:[
+        {label:"Explorar Diffusion", url:"ia_xperience/simulador_diffusion.html"},
+        {label:"Explorar GANs", url:"ia_xperience/simulador_gans.html"}
+    ],
+    x:12, y:14,
+    title:"Imaginação",
+    subtitle:"Geração de novas possibilidades a partir de padrões aprendidos.",
+    funcao:"Criar imagens, textos, vídeos, sons ou cenários sintéticos coerentes.",
+    problema:"Sistemas inteligentes não apenas classificam o mundo; também simulam possibilidades e produzem novas configurações.",
+    tecnicas:["Diffusion models","GANs","Geração multimodal","Modelos generativos"],
+    analogia:"Como restaurar uma pintura borrada ou imaginar uma cena antes inexistente.",
+    exemplo:"Ao pedir 'um samurai cyberpunk na chuva', um modelo de diffusion começa com ruído e remove esse ruído gradualmente até a imagem emergir."
+},
+{
+    id:"adaptacao",
+    label:"Adaptação",
+    tech:"RL",
+    tier: "intermediario",
+    relacoes:["alinhamento","planejamento"],
+    simuladores:[{label:"Explorar RL", url:"ia_xperience/simulador_rl.html"}],
+    x:88, y:14,
+    title:"Adaptação",
+    subtitle:"Aprender comportamento por recompensa e punição.",
+    funcao:"Melhorar ações com base no retorno recebido do ambiente.",
+    problema:"Alguns problemas não possuem gabarito fixo; exigem tentativa, erro, consequência e otimização de estratégia.",
+    tecnicas:["Reinforcement Learning","Políticas de ação","Recompensas","Ambientes simulados","Otimização sequencial"],
+    analogia:"Como alguém aprendendo a tomar decisões melhores após acumular experiência, erros e acertos ao longo do tempo.",
+    exemplo:"Um robô em armazém aprende a pegar caixas, evitar colisões e otimizar rotas. Entregou corretamente: +20. Bateu: -10."
+},
+{
+    id:"alinhamento",
+    label:"Alinhamento",
+    tech:"RLHF",
+    tier: "intermediario",
+    relacoes:["sequencia","adaptacao","planejamento"],
+    simuladores:[{label:"Explorar RLHF", url:"ia_xperience/simulador_rlhf.html"}],
+    x:88, y:82,
+    title:"Alinhamento",
+    subtitle:"Ajustar comportamento a preferências humanas.",
+    funcao:"Ensinar o modelo a produzir respostas mais úteis, claras, seguras e aceitáveis.",
+    problema:"Um modelo pode gerar respostas estatisticamente prováveis, mas não necessariamente úteis, adequadas ou alinhadas ao julgamento humano.",
+    tecnicas:["RLHF","Feedback humano","Modelos de recompensa","Preferência humana","Alinhamento"],
+    analogia:"Como aproximar o comportamento do sistema das preferências e expectativas humanas.",
+    exemplo:"Ao receber feedback humano contínuo sobre clareza, utilidade e adequação, o modelo ajusta gradualmente seu comportamento para produzir respostas mais alinhadas às expectativas humanas."
+},
+{
+    id:"especializacao",
+    label:"Especialização",
+    tech:"Fine-tuning",
+    tier: "intermediario",
+    relacoes:["memoria","hibrido"],
+    simuladores:[{label:"Explorar Fine-tuning", url:"ia_xperience/simulador_finetuning.html"}],
+    x:12, y:82,
+    title:"Especialização",
+    subtitle:"Adaptar um modelo geral a um domínio específico.",
+    funcao:"Transferir capacidade geral para contextos técnicos, regulatórios ou corporativos.",
+    problema:"Modelos gerais sabem muito, mas podem não dominar linguagem, regras e nuances de um domínio específico.",
+    tecnicas:["Fine-tuning","Domain adaptation","Instruction tuning","Modelos especializados"],
+    analogia:"Como um médico generalista fazendo residência.",
+    exemplo:"Uma seguradora adapta um LLM com apólices, sinistros, regulação e linguagem técnica para melhorar respostas no domínio de seguros."
+},
+{
+    id:"planejamento",
+    label:"Planejamento",
+    tech:"Agentes",
+    tier: "intermediario",
+    relacoes:["memoria","alinhamento","hibrido"],
+    simuladores:[{label:"Explorar Agentes", url:"ia_xperience/simulador_agentes.html"}],
+    x:50, y:4,
+    title:"Planejamento",
+    subtitle:"Organizar ação, ferramentas e execução iterativa.",
+    funcao:"Transformar intenção em sequência de ações coordenadas.",
+    problema:"Responder texto é diferente de executar tarefas. Sistemas úteis precisam planejar, chamar ferramentas, revisar saídas e iterar.",
+    tecnicas:["Agentes de IA","Tool calling","Workflows","Orquestração","Multiagentes"],
+    analogia:"Como um centro de comando que divide objetivos complexos em múltiplas etapas executáveis, coordena especialistas e ajusta estratégias continuamente.",
+    exemplo:"Um agente busca documentos, outro resume, outro analisa risco e outro gera um relatório executivo automaticamente."
+},
+{
+    id:"hibrido",
+    label:"Sistema Híbrido",
+    tech:"Orquestração",
+    tier: "emergente",
+    relacoes:["memoria","associacao","atencao","sequencia","planejamento","alinhamento"],
+    simuladores:[{label:"Explorar Sistemas Híbridos", url:"ia_xperience/simulador_sistemas_hibridos.html"}],
+    x:50, y:94,
+    title:"Sistemas Híbridos",
+    subtitle:"A IA moderna como ecossistema combinado.",
+    funcao:"Integrar múltiplas capacidades cognitivas artificiais em um único sistema operacional.",
+    problema:"Nenhuma técnica isolada resolve tudo. Sistemas modernos combinam memória, atenção, geração, alinhamento, busca, agentes e especialização.",
+    tecnicas:["LLMs","RAG","Embeddings","RLHF","Agentes","Fine-tuning","Memória contextual"],
+    analogia:"Como um organismo funcional composto por múltiplos sistemas interdependentes.",
+    exemplo:"Um chatbot corporativo usa embeddings para busca, RAG para recuperar documentos, LLM autoregressivo para responder, agentes para executar tarefas e fine-tuning para linguagem jurídica."
+}
 ];
 
-// Massa de dados simulada para a resposta da fintech
-const MOCK_RESPONSE_TEXT = 
-    "A Veropred revoluciona a engrenagem de crédito de fintechs através de três pilares estruturais:\n\n" +
-    "1. Engenharia de Cutoff Dinâmico: Substitui as barreiras rígidas de corte por modelos de scoragem marginal preditiva contínua, mantendo a inadimplência sob controle absoluto sem travar o fluxo da esteira de aprovação.\n\n" +
-    "2. Orquestração baseada em SwiGLU: Identifica e isola padrões sutis de comportamento de novos entrantes, cruzando dados alternativos e dispensando a dependência de birôs tradicionais.\n\n" +
-    "3. Simulações em Tempo Real: Executa testes contínuos de estresse macroeconômico diretamente na carteira de crédito ativa, otimizando dinamicamente a rentabilidade do portfólio.";
+const brain = document.getElementById("brain");
+const panel = document.getElementById("panel");
 
-let pipelineRunning = false;
-let inferenceTimerRef = null;
+// Geração dos nós com atribuição automática de classes de peso visual (Hierarquia)
+modules.forEach(m => {
+    const node = document.createElement("div");
+    node.className = `node node-${m.tier}`;
+    node.dataset.id = m.id;
+    node.style.left = `calc(${m.x}% - 50px)`;
+    node.style.top = `calc(${m.y}% - 50px)`;
+    node.innerHTML = `<div>${m.label}<small>${m.tech}</small></div>`;
+    node.onclick = () => selectModule(m.id);
+    brain.appendChild(node);
+});
 
-// Geração inicial do HTML da Arquitetura
-function buildArchitecturePipelineDOM() {
-    const wrapper = document.getElementById("pipelineFlowWrapper");
-    wrapper.innerHTML = ARCHITECTURE_STEPS.map(step => `
-        <div class="step-card" id="step-card-${step.id}">
-            <div class="step-meta">
-                <span class="tag">${step.tag}</span>
-                <span id="status-${step.id}">STANDBY</span>
-            </div>
-            <h3>${step.title}</h3>
-            <p>${step.desc}</p>
-            <div class="tensor-monitor"><code id="tensor-${step.id}">${step.tensor}</code></div>
-            <div id="custom-container-${step.id}"></div>
-            <div class="mini-log" id="log-${step.id}">
-                <div class='sys'>Aguardando sinal...</div>
+// Inicialização e Renderização das Linhas Iniciais Estáticas e Sutis
+function drawAllBaseLines() {
+    const svg = document.getElementById("cognitiveSvg");
+    svg.innerHTML = "";
+    const brainRect = brain.getBoundingClientRect();
+
+    modules.forEach(m => {
+        const source = document.querySelector(`.node[data-id="${m.id}"]`);
+        if (!source) return;
+        const sourceRect = source.getBoundingClientRect();
+        const x1 = sourceRect.left + sourceRect.width/2 - brainRect.left;
+        const y1 = sourceRect.top + sourceRect.height/2 - brainRect.top;
+
+        m.relacoes.forEach(relId => {
+            const target = document.querySelector(`.node[data-id="${relId}"]`);
+            if (!target) return;
+            const targetRect = target.getBoundingClientRect();
+            const x2 = targetRect.left + targetRect.width/2 - brainRect.left;
+            const y2 = targetRect.top + targetRect.height/2 - brainRect.top;
+
+            // Evitar duplicidade visual criando um identificador único de via
+            if(m.id < relId) {
+                const midX = (x1 + x2) / 2;
+                const midY = (y1 + y2) / 2 - 20;
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("class", "cognitive-line");
+                path.setAttribute("data-path-from", m.id);
+                path.setAttribute("data-path-to", relId);
+                path.setAttribute("d", `M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`);
+                svg.appendChild(path);
+            }
+        });
+    });
+}
+
+// Seleção de Módulo com Animação Cinemática e Descoberta Progressiva
+function selectModule(id) {
+    const m = modules.find(x => x.id === id);
+    
+    // Reset e aplicação dos estados de foco e atenuação
+    document.querySelectorAll(".node").forEach(n => {
+        n.classList.remove("active", "related", "dimmed");
+        if (n.dataset.id === id) {
+            n.classList.add("active");
+        } else if (m.relacoes && m.relacoes.includes(n.dataset.id)) {
+            n.classList.add("related");
+        } else {
+            n.classList.add("dimmed");
+        }
+    });
+
+    // Reorganização luminosa das conexões ativas do cluster
+    document.querySelectorAll(".cognitive-line").forEach(line => {
+        const from = line.getAttribute("data-path-from");
+        const to = line.getAttribute("data-path-to");
+        if (from === id || to === id) {
+            line.setAttribute("class", "cognitive-line active-path");
+        } else {
+            line.setAttribute("class", "cognitive-line");
+        }
+    });
+
+    // Descoberta Progressiva de Conteúdo Técnico na Camada Contextual
+    panel.classList.remove("data-active");
+    
+    // Forçar reflow para reiniciar fluxo de transição suave
+    void panel.offsetWidth; 
+
+    panel.innerHTML = `
+        <div class="panel-tag">Região Cognitiva • Tier ${m.tier.toUpperCase()}</div>
+        <h2>${m.title}</h2>
+        <p class="subtitle">${m.subtitle}</p>
+
+        <div class="section">
+            <h3>Função cognitiva</h3>
+            <p>${m.funcao}</p>
+        </div>
+
+        <div class="section">
+            <h3>Limitação computacional</h3>
+            <p>${m.problema}</p>
+        </div>
+
+        <div class="section">
+            <h3>Analogia</h3>
+            <p>${m.analogia}</p>
+        </div>
+
+        <div class="section">
+            <h3>Exemplo</h3>
+            <p>${m.exemplo}</p>
+        </div>
+
+        ${m.simuladores ? `
+        <div class="section">
+            <h3>Simulação Interativa</h3>
+            <div class="sim-links">
+                ${m.simuladores.map(s => {
+                    // Dar status visual premium exclusivo ao Runtime Observatory
+                    const isRuntime = s.label.includes("Runtime Observatory") || s.url.includes("veropred_ai_lab");
+                    const classLabel = isRuntime ? "sim-link runtime-portal" : "sim-link";
+                    return `
+                        <a class="${classLabel}" href="${s.url}">
+                            <span>${s.label}</span>
+                            <span class="sim-arrow">→</span>
+                        </a>
+                    `;
+                }).join("")}
             </div>
         </div>
-    `).join("");
+        ` : ""}
+
+        <div class="section">
+            <h3>Arquiteturas Relacionadas</h3>
+            <div class="badges">
+                ${m.tecnicas.map(t => `<span class="badge">${t}</span>`).join("")}
+            </div>
+        </div>
+    `;
+
+    panel.classList.add("data-active");
 }
 
-// Inicialização do Espaço Vetorial Tridimensional Fictício
-function initVectorSpaceGraphic() {
-    const mapBox = document.getElementById("vectorSpaceMap");
-    // Limpa nós anteriores mantendo o background
-    const existingNodes = mapBox.querySelectorAll('.latent-node');
-    existingNodes.forEach(n => n.remove());
+/* Efeito Parallax de Território Espacial baseado no Mouse */
+const heroSection = document.querySelector('.hero');
+let mouseX = 0, mouseY = 0;
+let brainX = 0, brainY = 0;
 
-    for(let i=0; i<45; i++) {
-        const node = document.createElement('div');
-        node.className = 'latent-node';
-        node.style.left = `${Math.floor(Math.random() * 92) + 4}%`;
-        node.style.top = `${Math.floor(Math.random() * 88) + 6}%`;
-        mapBox.appendChild(node);
-    }
+heroSection.addEventListener('mousemove', (e) => {
+    const rect = heroSection.getBoundingClientRect();
+    // Normalizar coordenadas entre -1 e 1
+    mouseX = ((e.clientX - rect.left) / rect.width) - 0.5;
+    mouseY = ((e.clientY - rect.top) / rect.height) - 0.5;
+});
+
+heroSection.addEventListener('mouseleave', () => {
+    mouseX = 0;
+    mouseY = 0;
+});
+
+// Loop de interpolação suave (Lerp) para movimento fluido de luxo
+function updateParallax() {
+    brainX += (mouseX * 40 - brainX) * 0.08;
+    brainY += (mouseY * 40 - brainY) * 0.08;
+    
+    // Aplica o deslocamento mantendo o alinhamento central original
+    brain.style.transform = `translate(calc(-50% + ${brainX}px), calc(-50% + ${brainY}px))`;
+    requestAnimationFrame(updateParallax);
+}
+updateParallax();
+
+/* Canvas Neural Background Avançado */
+const canvas = document.getElementById("network");
+const ctx = canvas.getContext("2d");
+let W, H, particles = [];
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    drawAllBaseLines();
+    const active = document.querySelector(".node.active");
+    if(active) selectModule(active.dataset.id);
+}
+window.addEventListener("resize", resize);
+
+// Inicialização do ecossistema de partículas sutis
+for (let i = 0; i < 90; i++) {
+    particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - .5) * .12,
+        vy: (Math.random() - .5) * .12,
+        r: Math.random() * 1.4 + 0.4
+    });
 }
 
-function abortAndResetPipeline() {
-    pipelineRunning = false;
-    if(inferenceTimerRef) clearTimeout(inferenceTimerRef);
+function animate() {
+    ctx.clearRect(0, 0, W, H);
     
-    document.getElementById("m-state").textContent = "STANDBY";
-    document.getElementById("m-out-tokens").textContent = "0";
-    document.getElementById("m-kv-cache").textContent = "0.00 MB";
-    document.getElementById("m-tpt").textContent = "0.00 ms";
-    document.getElementById("generationCounter").textContent = "0 tokens";
-    document.getElementById("globalProgressBar").style.width = "0%";
-    
-    document.getElementById("terminalStreamOutput").textContent = "Aguardando gatilho de execução...";
-    document.getElementById("terminalStreamOutput").style.color = "var(--muted)";
-    
-    buildArchitecturePipelineDOM();
-    initVectorSpaceGraphic();
-}
+    // Desenhar gradiente atmosférico estático de fundo no canvas
+    const gradient = ctx.createRadialGradient(W * 0.38, H * 0.54, 0, W * 0.38, H * 0.54, W * 0.5);
+    gradient.addColorStop(0, 'rgba(15, 12, 10, 0.4)');
+    gradient.addColorStop(1, 'rgba(3, 3, 3, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
 
-function startInferencePipeline() {
-    if(pipelineRunning) abortAndResetPipeline();
-    
-    pipelineRunning = true;
-    document.getElementById("m-state").textContent = "PROCESSING INPUT";
-    document.getElementById("terminalStreamOutput").textContent = "";
-    document.getElementById("terminalStreamOutput").style.color = "var(--green)";
-    
-    const promptValue = document.getElementById("promptInput").value.trim();
+    // Movimentação e renderização dos nodos neurais flutuantes de fundo
+    for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
 
-    function triggerStep(index) {
-        if (!pipelineRunning) return;
-
-        // Se passamos por todos os blocos estruturais do pipeline, inicia o streaming autoregressivo
-        if(index >= ARCHITECTURE_STEPS.length) {
-            document.getElementById("m-state").textContent = "AUTOREGRESSIVE STREAMING";
-            executeTextStreamingOutput();
-            return;
-        }
-
-        const step = ARCHITECTURE_STEPS[index];
-        const card = document.getElementById(`step-card-${step.id}`);
-        const logBox = document.getElementById(`log-${step.id}`);
-        const codeBox = document.getElementById(`tensor-${step.id}`);
-        const customBox = document.getElementById(`custom-container-${step.id}`);
-        const statusBox = document.getElementById(`status-${step.id}`);
-
-        // Atualização de Estados Visuais
-        document.querySelectorAll(".step-card").forEach(el => el.classList.remove("active"));
-        card.classList.add("active");
-        card.classList.remove("done");
-        statusBox.textContent = "COMPUTING";
-        statusBox.style.color = "var(--green)";
-
-        // Atualização da barra global de progresso conceitual
-        const percent = ((index + 1) / ARCHITECTURE_STEPS.length) * 100;
-        document.getElementById("globalProgressBar").style.width = `${percent}%`;
-
-        step.run(promptValue, logBox, codeBox, customBox, () => {
-            statusBox.textContent = "DONE";
-            statusBox.style.color = "var(--cyan)";
-            card.classList.remove("active");
-            card.classList.add("done");
-            
-            triggerStep(index + 1);
-        });
-    }
-
-    triggerStep(0);
-}
-
-function executeTextStreamingOutput() {
-    const targetTerminal = document.getElementById("terminalStreamOutput");
-    const tokenCounterLabel = document.getElementById("generationCounter");
-    const outTokensMetric = document.getElementById("m-out-tokens");
-    const tptMetric = document.getElementById("m-tpt");
-    
-    let charIndex = 0;
-    let tokenCount = 0;
-    
-    targetTerminal.innerHTML = "";
-    const cursorSpan = document.createElement("span");
-    cursorSpan.className = "cursor";
-    targetTerminal.appendChild(cursorSpan);
-
-    function streamChar() {
-        if(!pipelineRunning) return;
-
-        if (charIndex < MOCK_RESPONSE_TEXT.length) {
-            const nextChar = MOCK_RESPONSE_TEXT.charAt(charIndex);
-            targetTerminal.insertBefore(document.createTextNode(nextChar), cursorSpan);
-            
-            // Simulação métrica de tracking de tokens gerados
-            if(nextChar === " " || charIndex % 4 === 0) {
-                tokenCount++;
-                tokenCounterLabel.textContent = `${tokenCount} tokens`;
-                outTokensMetric.textContent = tokenCount;
-                tptMetric.textContent = `${(Math.random() * 4 + 11.2).toFixed(1)} ms`;
+        for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = p.x - b.x, dy = p.y - b.y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 160) {
+                ctx.strokeStyle = `rgba(200, 148, 79, ${(1 - d / 160) * 0.07})`;
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
             }
-
-            charIndex++;
-            targetTerminal.scrollTop = targetTerminal.scrollHeight;
-            
-            // Intervalo de tempo variável para simular flutuação real do motor de inferência
-            const dynamicDelay = nextChar === "\n" ? 180 : (Math.random() * 15 + 8);
-            inferenceTimerRef = setTimeout(streamChar, dynamicDelay);
-        } else {
-            // Fim da inferência autoregressiva completa
-            cursorSpan.remove();
-            document.getElementById("m-state").textContent = "COMPLETED";
-            document.getElementById("globalProgressBar").style.width = "100%";
         }
-    }
 
-    streamChar();
+        ctx.fillStyle = "rgba(241, 194, 122, 0.18)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    requestAnimationFrame(animate);
 }
 
-// Inicialização automática ao carregar a janela
-window.onload = () => {
-    buildArchitecturePipelineDOM();
-    initVectorSpaceGraphic();
-    // Dispara a contagem de tokens do prompt default inicial
-    document.getElementById("m-in-tokens").textContent = document.getElementById("promptInput").value.split(/\s+/).length;
-};
+// Inicialização completa do sistema
+resize();
+animate();
 </script>
-
 </body>
 </html>
