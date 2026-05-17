@@ -118,10 +118,9 @@ h1{
 }
 
 @keyframes pulse{
-    0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}
-    50%{transform:translate(-50%,-50%) scale(1.045);opacity:1}
+    0%,100%{opacity:.9}
+    50%{opacity:1}
 }
-
 .node{
     position:absolute;
     width:100px;
@@ -154,6 +153,31 @@ h1{
 .node.dimmed{
     opacity:.18;
     filter:saturate(.6);
+}
+
+.lab-core{
+    cursor:pointer;
+    background:
+        radial-gradient(circle, rgba(100,255,191,.42), rgba(127,216,255,.16) 38%, rgba(200,148,79,.10) 62%, transparent 76%);
+    border:1px solid rgba(100,255,191,.46);
+    box-shadow:
+        0 0 72px rgba(100,255,191,.34),
+        0 0 34px rgba(127,216,255,.18),
+        inset 0 0 42px rgba(100,255,191,.16);
+}
+
+.lab-core span{
+    color:#dffff3;
+    text-shadow:0 0 18px rgba(100,255,191,.55);
+}
+
+.lab-core:hover{
+    transform:translate(-50%,-50%) scale(1.08);
+    border-color:rgba(157,255,216,.78);
+    box-shadow:
+        0 0 92px rgba(100,255,191,.52),
+        0 0 48px rgba(127,216,255,.28),
+        inset 0 0 54px rgba(100,255,191,.22);
 }
 
 .cognitive-svg{
@@ -432,9 +456,9 @@ h1{
 <div class="brain" id="brain">
     <svg class="cognitive-svg" id="cognitiveSvg"></svg>
 
-    <div class="core">
-        <span>AI<br>Inferential</span>
-    </div>
+<div class="core lab-core" onclick="window.location.href='veropred_ai_lab.html'">
+    <span>INFERENTIAL<br>AI LAB</span>
+</div>
 </div>
     </main>
 
