@@ -528,7 +528,7 @@ h1 {
 <div class="page">
     <main class="hero">
         <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
-        <h1>Arquiteturas cognitivas artificiais e os mechanisms computacionais que sustentam sistemas modernos de IA.</h1>
+        <h1>Arquiteturas cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.</h1>
         <p class="lead">
             Selecione cada capacidade para detalhar.<br><br>
             As conexões destacadas representam relações entre capacidades cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.
@@ -627,7 +627,7 @@ const modules = [
     funcao:"Estimar classes, probabilidades ou valores futuros com base em dados históricos.",
     problema:"Organizações precisam antecipar risco, fraude, inadimplência, demanda, churn e eventos relevantes antes que eles aconteçam.",
     tecnicas:["Aprendizado supervisionado","Classificação","Regressão","Séries temporais","Modelos de score"],
-    analogia:"Como identificar padrões em eventos passados para estimar behaviors e resultados futuros.",
+    analogia:"Como identificar padrões em eventos passados para estimar comportamentos e resultados futuros.",
     exemplo:"Um banco usa dados históricos de clientes para estimar a probabilidade de inadimplência de novos proponentes."
 },
 {
@@ -820,7 +820,7 @@ modules.forEach(m => {
 // Respiro ao clicar no Core ou fora dos Nós
 document.getElementById("systemCore").onclick = (e) => {
     e.stopPropagation();
-    resetAthention();
+    resetAttention();
 };
 
 function drawAllBaseLines() {
@@ -945,7 +945,7 @@ function selectModule(id) {
 }
 
 // Retorno ao Estado Contemplativo Inicial (Silêncio de Atividade)
-function resetAthention() {
+function resetAttention() {
     activeModuleId = null;
     document.querySelectorAll(".node").forEach(n => n.classList.remove("active", "related", "dimmed"));
     document.querySelectorAll(".cognitive-line").forEach(line => line.setAttribute("class", "cognitive-line"));
@@ -1131,7 +1131,7 @@ function animate() {
 // Inicializações do Sistema
 resize();
 animate();
-resetAthention();
+resetAttention();
 </script>
 </body>
 </html>
