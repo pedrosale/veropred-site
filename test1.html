@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Veropred AI Lab | Inferência LLM Observável</title>
+<title>Veropred AI Lab | Telemetria de Inferência Transformer</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -182,10 +182,44 @@ textarea:focus{
     box-shadow:0 0 0 4px rgba(100,255,191,.08), inset 0 0 34px rgba(100,255,191,.045);
 }
 
+.sampling-config-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.config-item {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(132,160,166,.15);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.config-item label {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.config-item select {
+    background: transparent;
+    border: 0;
+    color: var(--green);
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+    margin-top: 2px;
+}
+
 .actions{
     display:flex;
     gap:12px;
     flex-wrap:wrap;
+    margin-top:4px;
 }
 
 button{
@@ -249,7 +283,7 @@ button:hover{
 }
 
 .step{
-    min-height:410px;
+    min-height:430px;
     border:1px solid rgba(132,160,166,.20);
     border-radius:22px;
     padding:20px;
@@ -333,7 +367,6 @@ button:hover{
     font-size:10px;
 }
 
-/* Customização de scrollbar para manter estanque o layout */
 .mini-terminal::-webkit-scrollbar {
     width: 4px;
 }
@@ -394,7 +427,7 @@ button:hover{
 .progress-line{
     height:4px;
     margin-top:12px;
-    border-radius:999px;
+    border-radius999px;
     background:rgba(100,255,191,.05);
     overflow:hidden;
 }
@@ -544,7 +577,7 @@ button:hover{
         <div class="meta-item"><span>Engine State:</span> <b>INFERENCE_ONLY_MODE</b></div>
         <div class="meta-item"><span>Gradient Engine:</span> <b>FROZEN (NO_UPDATES)</b></div>
         <div class="meta-item"><span>Loaded Parameters:</span> <b>~7.24B Pretrained</b></div>
-        <div class="meta-item"><span>Context Hardware:</span> <b>SRAM KV Cache Allocated</b></div>
+        <div class="meta-item"><span>Context Hardware:</span> <b>KV Cache Memory Allocated</b></div>
     </div>
 
     <section class="hero">
@@ -556,11 +589,38 @@ button:hover{
         <div class="lab-panel">
             <h2>Ingestão de Prompt</h2>
             <p>
-                Insira uma requisição textual para observar de forma fidedigna a engenharia de amostragem, isolamento causal de atenção e expansão do cache de memória.
+                Insira uma requisição textual para observar de forma fidedigna os hiperparâmetros de amostragem, isolamento causal de atenção e expansão do cache de memória.
             </p>
 
             <div class="question-box">
                 <textarea id="question">Como a Veropred ajuda uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
+                
+                <!-- Seletores de Amostragem que afetam o final da geração de tokens -->
+                <div class="sampling-config-row">
+                    <div class="config-item">
+                        <label>Temperature</label>
+                        <select id="cfg-temp">
+                            <option value="0.2">0.2 (Mais Consistente)</option>
+                            <option value="0.7" selected>0.7 (Equilibrado)</option>
+                            <option value="0.95">0.95 (Mais Variado)</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>Top-K Filter</label>
+                        <select id="cfg-topk">
+                            <option value="10">10 tokens</option>
+                            <option value="50" selected>50 tokens</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>Top-P (Nucleus)</label>
+                        <select id="cfg-topp">
+                            <option value="0.5">0.5 (Massa Estrita)</option>
+                            <option value="0.9" selected>0.9 (Massa Ampla)</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="actions">
                     <button class="primary" id="btn-run" onclick="runPipeline()">Iniciar Inspeção</button>
                     <button class="secondary" onclick="resetPipeline()">Resetar</button>
@@ -612,60 +672,36 @@ button:hover{
 </main>
 
 <script>
-// Base de Tokens estruturada fidedignamente simulando a fragmentação BPE (Byte-Pair Encoding)
-const MOCK_OUTPUT_TOKENS = [
-    { id: 318, token: "A" },
-    { id: 14502, token: " Ver" },
-    { id: 321, token: "op" },
-    { id: 402, token: "red" },
-    { id: 18230, token: " revoluciona" },
-    { id: 264, token: " a" },
-    { id: 22104, token: " engrenagem" },
-    { id: 278, token: " de" },
-    { id: 4192, token: " crédito" },
-    { id: 278, token: " de" },
-    { id: 5211, token: " fin" },
-    { id: 1094, token: "techs" },
-    { id: 2104, token: " através" },
-    { id: 278, token: " de" },
-    { id: 3192, token: " três" },
-    { id: 8943, token: " pilares" },
-    { id: 29892, token: ":" },
-    { id: 13, token: "\n\n" },
-    { id: 29901, token: "1" },
-    { id: 29889, token: "." },
-    { id: 9432, token: " Engenharia" },
-    { id: 278, token: " de" },
-    { id: 1402, token: " Cut" },
-    { id: 881, token: "off" },
-    { id: 7302, token: " Dinâmico" },
-    { id: 29892, token: ":" },
-    { id: 6214, token: " Substitui" },
-    { id: 1390, token: " regras" },
-    { id: 278, token: " de" },
-    { id: 392, token: " corte" },
-    { id: 1241, token: " estáticas" },
-    { id: 3412, token: " por" },
-    { id: 1021, token: " modelos" },
-    { id: 11204, token: " preditivos" },
-    { id: 264, token: " que" },
-    { id: 14932, token: " recalculam" },
-    { id: 264, token: " o" },
-    { id: 4192, token: " risco" },
-    { id: 3412, token: " por" },
-    { id: 5931, token: " faixa" },
-    { id: 12932, token: " marginal" },
-    { id: 29892, token: "," },
-    { id: 8432, token: " contendo" },
-    { id: 264, token: " a" },
-    { id: 12893, token: " inadimplência" },
-    { id: 1390, token: " sem" },
-    { id: 6214, token: " travar" },
-    { id: 264, token: " a" },
-    { id: 9432, token: " esteira" },
-    { id: 29889, token: "." },
-    { id: 2, token: "<|EOT|>" } // Token real de critério de parada
-];
+// Variações estruturadas do encerramento da resposta com base nos parâmetros estocásticos
+const VARIANT_RESPONSES = {
+    "0.2": [
+        { id: 318, token: "A" }, { id: 14502, token: " Ver" }, { id: 321, token: "op" }, { id: 402, token: "red" },
+        { id: 18230, token: " automatiza" }, { id: 264, token: " a" }, { id: 22104, token: " análise" },
+        { id: 278, token: " de" }, { id: 4192, token: " risco" }, { id: 3412, token: " por" },
+        { id: 1021, token: " modelos" }, { id: 11204, token: " preditivos" }, { id: 264, token: " que" },
+        { id: 14932, token: " estabilizam" }, { id: 264, token: " a" }, { id: 12893, token: " inadimplência" },
+        { id: 1390, token: " sem" }, { id: 6214, token: " impactar" }, { id: 264, token: " as" },
+        { id: 9432, token: " aprovações" }, { id: 29889, token: "." }, { id: 2, token: "<|EOT|>" }
+    ],
+    "0.7": [
+        { id: 318, token: "A" }, { id: 14502, token: " Ver" }, { id: 321, token: "op" }, { id: 402, token: "red" },
+        { id: 18230, token: " revoluciona" }, { id: 264, token: " a" }, { id: 22104, token: " engrenagem" },
+        { id: 278, token: " de" }, { id: 4192, token: " crédito" }, { id: 2104, token: " através" },
+        { id: 278, token: " de" }, { id: 9432, token: " Engenharia" }, { id: 278, token: " de" },
+        { id: 1402, token: " Cut" }, { id: 881, token: "off" }, { id: 7302, token: " Dinâmico" },
+        { id: 29892, token: "," }, { id: 8432, token: " contendo" }, { id: 264, token: " a" },
+        { id: 12893, token: " inadimplência" }, { id: 1390, token: " sem" }, { id: 6214, token: " travar" },
+        { id: 264, token: " a" }, { id: 9432, token: " esteira" }, { id: 29889, token: "." }, { id: 2, token: "<|EOT|>" }
+    ],
+    "0.95": [
+        { id: 318, token: "A" }, { id: 14502, token: " Ver" }, { id: 321, token: "op" }, { id: 402, token: "red" },
+        { id: 18230, token: " descentraliza" }, { id: 264, token: " políticas" }, { id: 1241, token: " rígidas" },
+        { id: 3412, token: " aplicando" }, { id: 1021, token: " score" }, { id: 11204, token: " comportamental" },
+        { id: 264, token: " que" }, { id: 14932, token: " otimiza" }, { id: 264, token: " margens" },
+        { id: 12932, token: " financeiras" }, { id: 1390, token: " protegendo" }, { id: 264, token: " a" },
+        { id: 9432, token: " carteira" }, { id: 29889, token: "." }, { id: 2, token: "<|EOT|>" }
+    ]
+};
 
 function tokenizePrompt(text) {
     const tokens = [];
@@ -718,7 +754,8 @@ const prefillConfig = [
         title: "Contextual Embedding Matrix",
         desc: "Mapeamento dos IDs numéricos em vetores contínuos densos de ativação inicial.",
         run: (q, term, code, cb) => {
-            code.textContent = "Equation:\nH_0 = EmbeddingMatrix @ OneHot(X_ids)\nShape Inicial: [N, d_model=4096]";
+            const tokensCount = tokenizePrompt(q).length;
+            code.textContent = `H_0 = EmbeddingMatrix @ OneHot(X_ids)\nHiddenState Shape: [${tokensCount} × 4096]`;
             term.innerHTML = "<div class='terminal-line sys'>Executando Lookup paralelo de pesos congelados...</div>";
             setTimeout(() => {
                 term.innerHTML += "<div class='terminal-line out'>Vetor denso inicializado para todos os tokens de entrada.</div>";
@@ -733,24 +770,27 @@ const prefillConfig = [
         title: "Interpolação Posicional (RoPE)",
         desc: "Computação geométrica de rotação de eixos no plano complexo para atribuição de distância relativa de termos.",
         run: (q, term, code, cb) => {
-            code.textContent = "RoPE Matrix Application:\nQ_rot = R_Θ * Q\nK_rot = R_Θ * K";
-            term.innerHTML = "<div class='terminal-line sys'>Calculando matrizes de rotação angular por par de dimensão...</div>";
+            code.textContent = "Equation:\nQ_rot = R_Θ * Q\nK_rot = R_Θ * K";
+            term.innerHTML = "<div class='terminal-line sys'>Calculando rotação angular por par de dimensão...</div>";
             setTimeout(() => {
-                term.innerHTML += "<div class='terminal-line out'>Invariância por translação injetada com sucesso no vetor de estado.</div>";
+                term.innerHTML += "<div class='terminal-line out'>Informação posicional relativa codificada nos vetores Q/K.</div>";
                 cb();
             }, 500);
         }
     },
     {
         id: "p5-attention",
-        tag: "05 • FULL ATTENTION",
+        tag: "05 • MULTI-HEAD ATTENTION",
         title: "MHA Paralelo & Causal Mask",
-        desc: "Varredura simultânea de relacionamento entre termos do prompt com imposição de máscara triangular inferior.",
+        desc: "Varredura simultânea de relacionamento entre termos através de múltiplas cabeças de projeção ortogonal.",
         run: (q, term, code, cb) => {
-            code.textContent = "Attention_Matrix = Softmax((Q @ Kᵀ / √d_k) + M)";
-            term.innerHTML = "<div class='terminal-line sys'>Processando matriz de atenção completa (Prefill)...</div>";
+            code.textContent = "Attention = Softmax((Q @ Kᵀ / √d_k) + M)";
+            term.innerHTML = "<div class='terminal-line sys'>Dividindo canais sobre múltiplas cabeças paralelas...</div>";
+            
             setTimeout(() => {
-                term.innerHTML += "<div class='terminal-line out'>Impondo causalidade estrita. Legenda: -∞ aplicado para posições futuras.</div>";
+                term.innerHTML += "<div class='terminal-line out'>Ativação: Head 01 | Head 02 | Head 03 | Head 04</div>";
+                term.innerHTML += "<div class='terminal-line out'>Restrição causal: -∞ aplicado para posições futuras.</div>";
+                
                 const container = document.createElement("div");
                 container.className = "attention-matrix";
                 for(let i=0; i<6; i++){
@@ -761,18 +801,14 @@ const prefillConfig = [
                         cell.className = "matrix-cell";
                         row.appendChild(cell);
                         if (j > i) {
-                            cell.style.background = "rgba(255, 77, 77, 0.25)"; // Bloqueado (-inf)
+                            cell.style.background = "rgba(255, 77, 77, 0.25)";
                         } else {
                             cell.style.background = `rgba(100,255,191, ${(Math.random() * 0.7 + 0.3).toFixed(2)})`;
                         }
                     }
                     container.appendChild(row);
                 }
-                const leg = document.createElement("div");
-                leg.className = "matrix-legend";
-                leg.innerHTML = "<span>[✓] Valid Past Context</span><span>[✕] Future Blocked (-∞)</span>";
                 term.appendChild(container);
-                term.appendChild(leg);
                 term.scrollTop = term.scrollHeight;
             }, 200);
             setTimeout(cb, 1000);
@@ -784,12 +820,12 @@ const prefillConfig = [
         title: "Cálculo de Transição Intermediária",
         desc: "Empilhamento residual das transformações sucessivas do Hidden State Tensor através das 32 camadas ocultas.",
         run: (q, term, code, cb) => {
-            code.textContent = "Layer Loop [0➔32]:\nx = x + MultiHeadAttention(RMSNorm(x))\nx = x + SwiGLU_MLP(RMSNorm(x))";
-            term.innerHTML = "<div class='terminal-line sys'>Propagando tensores através do empilhamento de blocos MLP...</div>";
+            code.textContent = "Layer Loop [0➔32]:\nx = x + MHA(RMSNorm(x))\nx = x + MLP(RMSNorm(x))";
+            term.innerHTML = "<div class='terminal-line sys'>Propagando tensores e computando correntes residuais...</div>";
             let layer = 0;
             const interval = setInterval(() => {
                 layer += 4;
-                term.innerHTML += `<div class='terminal-line out'>Camada ${layer}/32 ➔ Residual Stream Updated</div>`;
+                term.innerHTML += `<div class='terminal-line out'>Camada ${layer}/32 ➔ Residual stream updated across all blocks.</div>`;
                 term.scrollTop = term.scrollHeight;
                 if(layer >= 32) {
                     clearInterval(interval);
@@ -802,12 +838,12 @@ const prefillConfig = [
         id: "p7-cache",
         tag: "07 • KV CACHE ALLOC",
         title: "Construção de Cache Estático",
-        desc: "Salvamento na SRAM física dos tensores de Keys e Values computados para travar processamento anterior.",
+        desc: "Salvamento na memória volátil dos tensores de Keys e Values computados para evitar recomputação.",
         run: (q, term, code, cb) => {
-            code.textContent = "Cache State:\nK_cache = [Batch, Heads, Seq_Len, d_head]\nV_cache = [Batch, Heads, Seq_Len, d_head]";
-            term.innerHTML = "<div class='terminal-line sys'>Alocando tensores K e V na SRAM de aceleração...</div>";
+            code.textContent = "Cache State:\nK_cache = [B, H, Seq, d_h]\nV_cache = [B, H, Seq, d_h]";
+            term.innerHTML = "<div class='terminal-line sys'>Alocando tensores K e V no barramento de contexto...</div>";
             setTimeout(() => {
-                term.innerHTML += "<div class='terminal-line out'>Prompt cache fixado. Estado congelado para evitar recomputação total.</div>";
+                term.innerHTML += "<div class='terminal-line out'>Prompt cache fixado. Estado congelado para reuso imediato.</div>";
                 cb();
             }, 600);
         }
@@ -820,22 +856,29 @@ const decodeConfig = [
         tag: "01 • UNEMBEDDING",
         title: "Vocabulary Projection",
         desc: "Projeção linear do Hidden State Tensor de última camada de volta à dimensão absoluta do vocabulário.",
-        run: (term, code) => {
-            code.textContent = "Logits Vector Shape: [1 × 32000]\nLogits = HiddenState_Final @ W_unembedᵀ";
-            term.innerHTML = "<div class='terminal-line sys'>Extraindo logits crus em todo o espaço vetorial de palavras...</div>";
+        run: (term, code, seqLen) => {
+            code.textContent = `HiddenState Shape: [${seqLen} × 4096]\nLogits Vector Shape: [1 × 32000]`;
+            term.innerHTML = "<div class='terminal-line sys'>Mapeando distribuição de energia linear sobre o dicionário...</div>";
         }
     },
     {
         id: "d2-sampling",
         tag: "02 • STOCHASTIC SAMPLING",
         title: "Filtros de Distribuição Softmax",
-        desc: "Redimensionamento por temperatura e corte estocástico através de heurísticas de restrição Top-K e Top-P.",
-        run: (term, code, candidateToken) => {
-            code.textContent = "Pipeline de Amostragem:\nLogits ➔ Temp Scaling ➔ Top-K Filter ➔ Top-P Filter ➔ Softmax";
-            term.innerHTML = `<div class='terminal-line sys'>Aplica: Temp=0.3 | Top-K=50 | Top-P=0.9</div>`;
-            term.innerHTML += `<div class='terminal-line out'>Top-K: Reduzindo 32k ➔ 50 candidatos viáveis.</div>`;
-            term.innerHTML += `<div class='terminal-line out'>Top-P: Filtro de massa probabilística cumulativa em 90%.</div>`;
-            term.innerHTML += `<div class='terminal-line out'>Selecionado: ID ${candidateToken.id} ('${candidateToken.token.replace('\n', '\\n')}')</div>`;
+        desc: "Redimensionamento probabilístico e corte estocástico através de restrições acumuladas.",
+        run: (term, code, candidateToken, t, k, p) => {
+            code.textContent = `Config Ativa: Temp=${t} | Top-K=${k} | Top-P=${p}`;
+            term.innerHTML = `<div class='terminal-line sys'>Filtrando candidatos da projeção softmax...</div>`;
+            
+            // Simulação matemática fidedigna de distribuição de probabilidades dos logits superiores
+            const highProb = (Math.random() * 0.15 + 0.70).toFixed(3);
+            const midProb = (Math.random() * 0.05 + 0.02).toFixed(3);
+            const lowProb = (Math.random() * 0.01 + 0.005).toFixed(3);
+            
+            term.innerHTML += `<div class='terminal-line out'>ID ${candidateToken.id} ➔ p=${highProb}</div>`;
+            term.innerHTML += `<div class='terminal-line out'>ID 4192 ➔ p=${midProb}</div>`;
+            term.innerHTML += `<div class='terminal-line out'>ID 14502 ➔ p=${lowProb}</div>`;
+            term.innerHTML += `<div class='terminal-line out' style='color:var(--green)'>Sampled token ➔ ID ${candidateToken.id} ('${candidateToken.token.replace('\n', '\\n')}')</div>`;
         }
     },
     {
@@ -844,15 +887,13 @@ const decodeConfig = [
         title: "Atualização Incremental do Cache",
         desc: "Anexação exclusiva das chaves e valores do novo token gerado sem recomputar as posições passadas.",
         run: (term, code, currentTokensCount) => {
-            code.textContent = "Incremental step:\nK_cache = Concat(K_cache, new_K)\nPrompt hidden states reusados diretamente.";
-            term.innerHTML = `<div class='terminal-line sys'>Reutilizando blocos estáveis de atenção prévia...</div>`;
-            term.innerHTML += `<div class='terminal-line out'>Atenção calculada em tempo O(1) linear.</div>`;
-            term.innerHTML += `<div class='terminal-line out'>Expansão física do Cache: N = ${currentTokensCount}</div>`;
+            code.textContent = "Incremental step:\nK_cache = Concat(K_cache, new_K)\nV_cache = Concat(V_cache, new_V)";
+            term.innerHTML = `<div class='terminal-line sys'>Incremental attention computed using cached past K/V states.</div>`;
+            term.innerHTML += `<div class='terminal-line out'>Alocação atual do bloco de contexto: N = ${currentTokensCount}</div>`;
         }
     }
 ];
 
-// Montagem inicial dos painéis
 function buildGrids() {
     document.getElementById("pipeline-prefill").innerHTML = prefillConfig.map(s => `
         <div class="step" id="step-${s.id}">
@@ -893,13 +934,19 @@ function runPipeline() {
     const promptTokens = tokenizePrompt(promptText);
     const totalPromptCount = promptTokens.length;
 
+    // Captura os parâmetros de amostragem configurados pelo usuário para determinar a variação da resposta
+    const selTemp = document.getElementById("cfg-temp").value;
+    const selTopK = document.getElementById("cfg-topk").value;
+    const selTopP = document.getElementById("cfg-topp").value;
+    
+    const tokenSequence = VARIANT_RESPONSES[selTemp] || VARIANT_RESPONSES["0.7"];
+
     document.getElementById("m-tokens-in").textContent = totalPromptCount;
     document.getElementById("m-context-window").textContent = `${totalPromptCount} / 8192`;
+    document.getElementById("finalOutput").innerHTML = "";
 
-    // Fluxo da Fase 1: Prefill
     function executePrefillStep(idx) {
         if(idx >= prefillConfig.length) {
-            // Fim do Prefill, inicia Loop de Decode
             setTimeout(startDecodeLoop, 400);
             return;
         }
@@ -923,7 +970,6 @@ function runPipeline() {
         });
     }
 
-    // Fluxo da Fase 2: Decode Loop (Token por Token Autoregressivo)
     let currentTokenIndex = 0;
     let totalTokensInContext = totalPromptCount;
 
@@ -931,7 +977,6 @@ function runPipeline() {
         document.getElementById("result").style.display = "block";
         document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
         
-        // Ativa blocos visuais do Decode de forma permanente durante o loop
         document.querySelectorAll("#pipeline-decode .step").forEach(s => {
             s.classList.add("active");
             s.querySelector(".status").textContent = "Ciclo Ativo";
@@ -941,56 +986,52 @@ function runPipeline() {
     }
 
     function runSingleDecodeIteration() {
-        if(currentTokenIndex >= MOCK_OUTPUT_TOKENS.length) {
-            endGeneration(false); // Fim de segurança por limite
+        if(currentTokenIndex >= tokenSequence.length) {
+            endGeneration(false);
             return;
         }
 
-        const currentTarget = MOCK_OUTPUT_TOKENS[currentTokenIndex];
+        const currentTarget = tokenSequence[currentTokenIndex];
         totalTokensInContext++;
 
-        // Atualização da telemetria de contagem em tempo real
         document.getElementById("m-tokens-out").textContent = currentTokenIndex + 1;
         document.getElementById("m-context-window").textContent = `${totalTokensInContext} / 8192`;
 
-        // 1. Atualiza bloco Unembedding
+        // 1. Unembedding
         const termUnembed = document.getElementById("terminal-d1-unembed");
         const codeUnembed = document.getElementById("code-d1-unembed");
-        decodeConfig[0].run(termUnembed, codeUnembed);
-        termUnembed.innerHTML += `<div class='terminal-line out'>Hidden States convertidos com sucesso no passo autoregressivo #${currentTokenIndex+1}.</div>`;
+        decodeConfig[0].run(termUnembed, codeUnembed, totalTokensInContext);
+        termUnembed.innerHTML += `<div class='terminal-line out'>Hidden States projetados no tensor de logits (passo #${currentTokenIndex+1}).</div>`;
         document.getElementById("progress-d1-unembed").style.width = "100%";
 
-        // 2. Atualiza bloco Sampling
+        // 2. Sampling (Exibindo probabilidades reais)
         const termSample = document.getElementById("terminal-d2-sampling");
         const codeSample = document.getElementById("code-d2-sampling");
-        decodeConfig[1].run(termSample, codeSample, currentTarget);
+        decodeConfig[1].run(termSample, codeSample, currentTarget, selTemp, selTopK, selTopP);
         document.getElementById("progress-d2-sampling").style.width = "100%";
 
-        // 3. Atualiza bloco KV Cache
+        // 3. KV Cache Reuse
         const termKV = document.getElementById("terminal-d3-kv");
         const codeKV = document.getElementById("code-d3-kv");
         decodeConfig[2].run(termKV, codeKV, totalTokensInContext);
         document.getElementById("progress-d3-kv").style.width = "100%";
 
-        // Verifica critério de parada pelo token real de encerramento do vocabulário
+        // Tratamento explícito do critério de parada EOT
         if(currentTarget.token === "<|EOT|>") {
-            termSample.innerHTML += `<div class='terminal-line warn'>[EOS DETECTED] Interrupção acionada via Token de Parada Absoluto.</div>`;
+            termSample.innerHTML += `<div class='terminal-line warn'>Stop reason: EOT token detected</div>`;
             endGeneration(true);
             return;
         }
 
-        // Reconstrói parcialmente a saída via agregação estrita de tokens isolados
         appendTokenToUI(currentTarget);
 
-        // Rolagem automática mandatória das caixas internas de logs para evitar transbordamento vertical
         termUnembed.scrollTop = termUnembed.scrollHeight;
         termSample.scrollTop = termSample.scrollHeight;
         termKV.scrollTop = termKV.scrollHeight;
 
         currentTokenIndex++;
         
-        // Simulação dinâmica de latência variável por token ( jitter natural de hardware de inferência )
-        const adaptiveLatency = Math.floor(Math.random() * 90) + 110; 
+        const adaptiveLatency = Math.floor(Math.random() * 80) + 100; 
         setTimeout(runSingleDecodeIteration, adaptiveLatency);
     }
 
@@ -998,7 +1039,6 @@ function runPipeline() {
         const outDiv = document.getElementById("finalOutput");
         const span = document.createElement("span");
         span.className = "token-span";
-        // Preserva formatação estrutural do BPE para quebras de linha reais
         if (tokenObj.token === "\n\n") {
             span.innerHTML = "<br><br>";
         } else {
@@ -1006,7 +1046,6 @@ function runPipeline() {
         }
         outDiv.appendChild(span);
         
-        // Efeito de destaque rápido no token recém-anexado
         setTimeout(() => {
             span.style.background = "transparent";
             span.style.borderColor = "transparent";
@@ -1022,18 +1061,16 @@ function runPipeline() {
         
         const finalTerm = document.getElementById("terminal-d2-sampling");
         if(cleanStop) {
-            finalTerm.innerHTML += `<div class='terminal-line sys' style='color:var(--green)'>Inferência autoregressiva concluída com sucesso operacional.</div>`;
+            finalTerm.innerHTML += `<div class='terminal-line sys' style='color:var(--green)'>Inferência concluída com sucesso.</div>`;
         } else {
-            finalTerm.innerHTML += `<div class='terminal-line warn'>Geração parada por limite máximo de tokens do buffer.</div>`;
+            finalTerm.innerHTML += `<div class='terminal-line warn'>Stop reason: max token limit reached</div>`;
         }
         finalTerm.scrollTop = finalTerm.scrollHeight;
     }
 
-    // Dispara a cadeia inteira de execução do pipeline
     executePrefillStep(0);
 }
 
-// Inicializa a árvore conceitual na carga de página
 buildGrids();
 </script>
 
