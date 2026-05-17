@@ -427,7 +427,7 @@ button:hover{
 .progress-line{
     height:4px;
     margin-top:12px;
-    border-radius999px;
+    border-radius:999px;
     background:rgba(100,255,191,.05);
     overflow:hidden;
 }
@@ -858,7 +858,7 @@ const decodeConfig = [
         desc: "Projeção linear do Hidden State Tensor de última camada de volta à dimensão absoluta do vocabulário.",
         run: (term, code, seqLen) => {
             code.textContent = `HiddenState Shape: [${seqLen} × 4096]\nLogits Vector Shape: [1 × 32000]`;
-            term.innerHTML = "<div class='terminal-line sys'>Mapeando distribuição de energia linear sobre o dicionário...</div>";
+            term.innerHTML = "<div class='terminal-line sys'>Projetando hidden state final em logits sobre o vocabulário...</div>";
         }
     },
     {
@@ -1004,7 +1004,7 @@ function runPipeline() {
         termUnembed.innerHTML += `<div class='terminal-line out'>Hidden States projetados no tensor de logits (passo #${currentTokenIndex+1}).</div>`;
         document.getElementById("progress-d1-unembed").style.width = "100%";
 
-        // 2. Sampling (Exibindo probabilidades reais)
+        // 2. Sampling (Exibindo probabilidades simuladas)
         const termSample = document.getElementById("terminal-d2-sampling");
         const codeSample = document.getElementById("code-d2-sampling");
         decodeConfig[1].run(termSample, codeSample, currentTarget, selTemp, selTopK, selTopP);
