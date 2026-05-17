@@ -1,508 +1,915 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arquitetura de Computação Neuromórfica - Atlas Cognitivo</title>
-    <style>
-        :root {
-            --bg-deep: #030305;
-            --bg-surface: #0a0b10;
-            --bg-card: rgba(12, 14, 24, 0.75);
-            
-            --neural-green: #00ffaa;
-            --neural-green-glow: rgba(0, 255, 170, 0.2);
-            
-            --accent-gold: #d4af37;
-            --accent-copper: #b76e79;
-            --accent-premium: #e5c158;
-            --accent-premium-glow: rgba(229, 193, 88, 0.25);
-            
-            --text-primary: #ffffff;
-            --text-secondary: #b3b9c9;
-            --text-muted: #626b7f;
-            --border-color: rgba(229, 193, 88, 0.15);
-            
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas Cognitivo da IA • Runtime Observatory</title>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+:root {
+    /* Paleta Operacional Avançada: 60% Preto Profundo, 30% Tons Frios, 10% Acentos Premium */
+    --bg-deep: #020304;
+    --bg-panel: linear-gradient(180deg, rgba(9, 12, 16, 0.95), rgba(4, 5, 7, 0.98));
+    --panel-border: rgba(56, 74, 96, 0.18);
+    
+    /* Tons inferenciais frios e técnicos */
+    --tech-cyan: #4ade80; /* Verde inferencial discreto */
+    --tech-blue: #64748b; /* Cinza operacional */
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    
+    /* Acentos de cobre/ouro premium ultra-controlados */
+    --gold-accent: #d97706;
+    --gold-glow: rgba(217, 119, 6, 0.15);
+    --node-bg: radial-gradient(circle at center, rgba(15, 23, 42, 0.85) 0%, rgba(8, 12, 21, 0.95) 100%);
+    --node-border: rgba(148, 163, 184, 0.15);
+}
 
-        body {
-            background-color: var(--bg-deep);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 60px 20px;
-            overflow-x: hidden;
-            position: relative;
-        }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Atmosfera e Fundo de Profundidade */
-        body::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-image: 
-                linear-gradient(rgba(229, 193, 88, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(229, 193, 88, 0.02) 1px, transparent 1px);
-            background-size: 40px 40px;
-            background-position: center center;
-            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
-            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
-            pointer-events: none;
-            z-index: 1;
-        }
+body {
+    min-height: 100vh;
+    background-color: var(--bg-deep);
+    /* Grid matricial quase invisível para precisão computacional */
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.007) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.007) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(14, 116, 144, 0.04), transparent 65%);
+    background-size: 40px 40px, 40px 40px, auto;
+    color: var(--text-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    overflow: hidden;
+    letter-spacing: -0.01em;
+}
 
-        body::after {
-            content: "";
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 800px; height: 800px;
-            background: radial-gradient(circle, rgba(229, 193, 88, 0.04) 0%, rgba(0, 255, 170, 0.02) 50%, transparent 70%);
-            pointer-events: none;
-            z-index: 1;
-            filter: blur(40px);
-        }
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.6;
+}
 
-        header {
-            text-align: center;
-            margin-bottom: 80px;
-            z-index: 10;
-            position: relative;
-            max-width: 800px;
-        }
+.page {
+    position: relative;
+    z-index: 2;
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(720px, 1fr) minmax(540px, 640px);
+}
 
-        header::before {
-            content: "ATLAS COGNITIVO ELETRÔNICO";
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            letter-spacing: 6px;
-            color: var(--accent-gold);
-            display: block;
-            margin-bottom: 12px;
-            opacity: 0.8;
-        }
+/* Área do Observatório de Infraestrutura */
+.hero {
+    position: relative;
+    padding: 40px;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
 
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 300;
-            letter-spacing: -0.5px;
-            color: var(--text-primary);
-            margin-bottom: 12px;
-            text-transform: none;
-        }
+.brand {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--tech-cyan);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
 
-        header p {
-            color: var(--text-secondary);
-            font-size: 1.05rem;
-            font-weight: 400;
-            opacity: 0.85;
-        }
+.brand::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--tech-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--tech-cyan);
+}
 
-        /* Container Principal com Sistema de Grid e Organização por Quadrantes */
-        .diagram-container {
-            position: relative;
-            display: grid;
-            grid-template-columns: 1fr 320px 1fr;
-            grid-template-rows: auto auto;
-            gap: 40px 60px;
-            max-width: 1500px;
-            width: 100%;
-            align-items: center;
-            z-index: 5;
-            padding: 20px;
-        }
+h1 {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: clamp(28px, 2.8vw, 42px);
+    line-height: 1.15;
+    max-width: 620px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #f8fafc;
+    margin-top: 20px;
+}
 
-        /* SVG de Conexões Dinâmicas Neurais */
-        .neural-connections {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 2;
-        }
+.lead {
+    max-width: 580px;
+    margin-top: 16px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
 
-        .neural-connections path {
-            fill: none;
-            stroke-dasharray: 8 4;
-            animation: dash 30s linear infinite;
-        }
+/* Espaço de Espelhamento do Grafo Cognitivo */
+.brain {
+    position: absolute;
+    left: 54%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    width: min(52vw, 680px);
+    height: min(52vw, 680px);
+    pointer-events: none;
+}
 
-        @keyframes dash {
-            to {
-                stroke-dashoffset: -1000;
-            }
-        }
+/* Núcleo Central: Unidade de Processamento Probabilístico */
+.core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(15, 23, 42, 0.9) 0%, rgba(2, 6, 23, 0.98) 70%);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    box-shadow: 
+        0 0 60px rgba(0, 0, 0, 0.8),
+        inset 0 0 24px rgba(74, 222, 128, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    animation: corePulse 6s ease-in-out infinite;
+    pointer-events: auto;
+    backdrop-filter: blur(16px);
+}
 
-        /* Núcleo Central Altamente Imersivo */
-        .central-node-wrapper {
-            grid-column: 2;
-            grid-row: 1 / span 2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            height: 100%;
-        }
+/* Camada interna do núcleo simulando atividade sub-superficial */
+.core::after {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px dashed rgba(148, 163, 184, 0.06);
+    animation: rotateCore 40s linear infinite;
+}
 
-        .central-node-hardware {
-            position: absolute;
-            width: 360px;
-            height: 360px;
-            border: 1px dashed rgba(229, 193, 88, 0.2);
-            border-radius: 50%;
-            z-index: 1;
-            animation: spin 120s linear infinite;
-        }
+.core span {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #f1f5f9;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    z-index: 2;
+}
 
-        .central-node-hardware::before {
-            content: "";
-            position: absolute;
-            top: -5px; left: 50%;
-            width: 10px; height: 10px;
-            background: var(--neural-green);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--neural-green);
-        }
+@keyframes corePulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.95; box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+    50% { transform: translate(-50%, -50%) scale(1.02); opacity: 1; box-shadow: 0 0 70px rgba(74, 222, 128, 0.04); }
+}
 
-        .central-node {
-            background: radial-gradient(135deg, #0f111a 0%, #05060a 100%);
-            border: 2px solid var(--accent-gold);
-            border-radius: 100px;
-            padding: 45px 30px;
-            text-align: center;
-            box-shadow: 
-                0 0 50px var(--accent-premium-glow),
-                inset 0 0 20px rgba(229, 193, 88, 0.1);
-            position: relative;
-            z-index: 4;
-            width: 100%;
-            max-width: 280px;
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+@keyframes rotateCore {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
 
-        .central-node::after {
-            content: "";
-            position: absolute;
-            top: -8px; left: -8px; right: -8px; bottom: -8px;
-            border: 1px solid rgba(0, 255, 170, 0.3);
-            border-radius: 108px;
-            pointer-events: none;
-            opacity: 0.5;
-        }
+/* Nós Cognitivos: Unidades Computacionais Distribuídas */
+.node {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 1px solid var(--node-border);
+    background: var(--node-bg);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    color: #cbd5e1;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(10px);
+}
 
-        .central-node h2 {
-            font-family: var(--font-mono);
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-            color: var(--text-primary);
-        }
+/* Detalhe interno industrial nos nós */
+.node::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    transition: all 0.4s ease;
+}
 
-        .central-node p {
-            font-family: var(--font-sans);
-            font-size: 0.75rem;
-            color: var(--neural-green);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 600;
-        }
+.node.active {
+    transform: scale(1.1);
+    background: radial-gradient(circle at center, rgba(2, 44, 23, 0.9) 0%, rgba(2, 6, 23, 0.98) 100%);
+    border-color: var(--tech-cyan);
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.15);
+    color: #ffffff;
+    z-index: 12;
+}
 
-        /* Regiões Orbitais / Blocos de Categorias Cocurados */
-        .category-block {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 32px;
-            position: relative;
-            z-index: 3;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            backdrop-filter: blur(20px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-        }
+.node.active::before {
+    border-color: rgba(74, 222, 128, 0.2);
+}
 
-        .category-block::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            border-radius: 20px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
-            pointer-events: none;
-        }
+.node.related {
+    transform: scale(1.04);
+    border-color: rgba(148, 163, 184, 0.4);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+    color: #f1f5f9;
+}
 
-        .category-block:hover {
-            transform: translateY(-4px);
-            border-color: rgba(0, 255, 170, 0.4);
-            box-shadow: 
-                0 30px 60px rgba(0, 0, 0, 0.8),
-                0 0 30px var(--neural-green-glow);
-        }
+.node.dimmed {
+    opacity: 0.15;
+    filter: saturate(0.2) blur(0.5px);
+}
 
-        .category-title {
-            font-family: var(--font-sans);
-            font-size: 1.25rem;
-            font-weight: 500;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--text-primary);
-            letter-spacing: -0.2px;
-        }
+.node:hover:not(.active) {
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: scale(1.06);
+    z-index: 10;
+}
 
-        .category-title span {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
+.node small {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
 
-        /* Estrutura de Itens Internos */
-        .items-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
+/* Conexões: Rotas de Propagação Inferencial */
+.cognitive-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
 
-        .item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 12px;
-            padding: 16px;
-            transition: all 0.3s ease;
-            position: relative;
-        }
+.cognitive-line {
+    stroke: rgba(148, 163, 184, 0.25);
+    stroke-width: 1.2;
+    fill: none;
+    stroke-dasharray: 4 6;
+    filter: drop-shadow(0 0 2px rgba(255,255,255,0.05));
+    animation: flowLine 4s linear infinite;
+}
 
-        .item:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(229, 193, 88, 0.3);
-        }
+.node.active ~ .cognitive-svg .cognitive-line,
+.cognitive-line {
+    stroke: rgba(74, 222, 128, 0.45);
+}
 
-        .item-name {
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--accent-premium);
-            letter-spacing: -0.1px;
-        }
+@keyframes flowLine {
+    from { stroke-dashoffset: 50; }
+    to { stroke-dashoffset: 0; }
+}
 
-        .item-desc {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            line-height: 1.45;
-            font-weight: 400;
-        }
+/* Painel de Observação Analítico */
+.panel {
+    height: 100vh;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--panel-border);
+    backdrop-filter: blur(24px);
+    padding: 50px 45px;
+    overflow-y: auto;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+}
 
-        /* Customização por Quadrante Estratégico */
-        
-        /* Superior Esquerdo - Processamento */
-        .proc-group {
-            grid-column: 1;
-            grid-row: 1;
-        }
-        .proc-group .category-title { color: var(--text-primary); }
-        
-        /* Superior Direito - Memória */
-        .mem-group {
-            grid-column: 3;
-            grid-row: 1;
-        }
-        
-        /* Inferior Esquerdo - Sensoriais */
-        .sens-group {
-            grid-column: 1;
-            grid-row: 2;
-        }
-        .sens-group .items-grid {
-            grid-template-columns: 1fr;
-        }
+.panel-tag {
+    color: var(--tech-cyan);
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
 
-        /* Inferior Direito - Executivas */
-        .exec-group {
-            grid-column: 3;
-            grid-row: 2;
-        }
-        .exec-group .items-grid {
-            grid-template-columns: 1fr;
-        }
+.panel h2 {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+}
 
-        /* Rótulos Técnicos Decorativos (Estilo Atlas / Mapeamento Científico) */
-        .tech-label {
-            font-family: var(--font-mono);
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            position: absolute;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            pointer-events: none;
-        }
+.subtitle {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 36px;
+    font-size: 14.5px;
+}
 
-        .tl-1 { top: 20px; left: 20px; }
-        .tl-2 { bottom: 20px; right: 20px; }
+/* Seções de Telemetria */
+.section {
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+    padding: 24px 0;
+}
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+.section h3 {
+    color: var(--text-muted);
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
 
-        /* Responsividade e Adaptação de Layout */
-        @media (max-width: 1200px) {
-            .diagram-container {
-                grid-template-columns: 1fr;
-                grid-template-rows: auto;
-                gap: 40px;
-                padding: 10px;
-            }
-            .neural-connections {
-                display: none;
-            }
-            .central-node-wrapper {
-                grid-column: 1;
-                grid-row: 1;
-                margin-bottom: 20px;
-            }
-            .central-node-hardware {
-                width: 300px;
-                height: 300px;
-            }
-            .proc-group { grid-column: 1; grid-row: 2; }
-            .mem-group { grid-column: 1; grid-row: 3; }
-            .sens-group { grid-column: 1; grid-row: 4; }
-            .exec-group { grid-column: 1; grid-row: 5; }
-            .items-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+.section p {
+    color: #cbd5e1;
+    line-height: 1.65;
+    font-size: 14px;
+}
+
+/* Componentes de Interface Tática */
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(30, 41, 59, 0.4);
+    color: #94a3b8;
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-family: ui-monospace, monospace;
+}
+
+.sim-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sim-link {
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    background: rgba(74, 222, 128, 0.04);
+    border: 1px solid rgba(74, 222, 128, 0.2);
+    border-radius: 4px;
+    padding: 8px 14px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-size: 12px;
+}
+
+.sim-link:hover {
+    background: rgba(74, 222, 128, 0.1);
+    border-color: var(--tech-cyan);
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.1);
+}
+
+.footer-note {
+    margin-top: 36px;
+    color: #475569;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Responsividade de Infraestrutura Distribuída */
+@media(max-width:1200px){
+    body { overflow: auto; }
+    .page { display: block; height: auto; width: 100%; }
+    .hero { min-height: 800px; height: auto; padding: 30px 24px; }
+    h1 { font-size: 32px; max-width: 100%; }
+    .lead { max-width: 100%; }
+    .brain { position: relative; left: 50%; top: auto; margin-top: 60px; transform: translateX(-50%); width: 88vw; height: 88vw; max-width: 600px; max-height: 600px; }
+    .panel { height: auto; border-left: 0; border-top: 1px solid var(--panel-border); padding: 40px 24px; }
+}
+
+@media(max-width:680px){
+    .hero { min-height: 650px; padding: 20px 16px; }
+    .brain { width: 94vw; height: 94vw; margin-top: 40px; transform: translateX(-50%) scale(.85); }
+    .node { width: 96px; height: 96px; font-size: 11px; padding: 8px; }
+    .node small { font-size: 8px; }
+    .core { width: 150px; height: 150px; padding: 16px; }
+    .core span { font-size: 11px; }
+    .panel h2 { font-size: 26px; }
+}
+</style>
 </head>
+
 <body>
+<canvas id="network"></canvas>
 
-    <span class="tech-label tl-1">SYS.LOC // BRAIN_MATRIX_v4.02</span>
-    <span class="tech-label tl-2">NEUROMORPHIC COGNITION ATLAS</span>
+<div class="page">
+    <main class="hero">
+        <div class="brand">VEROPRED • ATLAS COGNITIVO DA IA</div>
 
-    <header>
-        <h1>Arquitetura de Computação Neuromórfica</h1>
-        <p>Mapeamento de Funções Cognitivas emuladas no Cérebro Eletrônico</p>
-    </header>
+        <h1>Arquiteturas cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.</h1>
 
-    <div class="diagram-container">
-        
-        <svg class="neural-connections" viewBox="0 0 1400 800" preserveAspectRatio="none">
-            <path d="M 450,200 Q 600,200 700,400" stroke="rgba(229, 193, 88, 0.2)" stroke-width="1.5"/>
-            <path d="M 950,200 Q 800,200 700,400" stroke="rgba(0, 255, 170, 0.2)" stroke-width="1.5"/>
-            <path d="M 450,600 Q 600,600 700,400" stroke="rgba(229, 193, 88, 0.2)" stroke-width="1.5"/>
-            <path d="M 950,600 Q 800,600 700,400" stroke="rgba(0, 255, 170, 0.2)" stroke-width="1.5"/>
-            
-            <path d="M 450,200 Q 600,200 700,400" stroke="var(--neural-green)" stroke-width="1" opacity="0.4"/>
-            <path d="M 950,600 Q 800,600 700,400" stroke="var(--accent-gold)" stroke-width="1" opacity="0.4"/>
-        </svg>
+        <p class="lead">
+            Selecione cada capacidade para detalhar.<br><br>
+            As conexões destacadas representam relações entre capacidades cognitivas artificiais e os mecanismos computacionais que sustentam sistemas modernos de IA.
+        </p>
 
-        <div class="central-node-wrapper">
-            <div class="central-node-hardware"></div>
-            <div class="central-node">
-                <h2>CHIP NEUROMÓRFICO</h2>
-                <p>Cérebro Eletrônico</p>
+        <div class="brain" id="brain">
+            <svg class="cognitive-svg" id="cognitiveSvg"></svg>
+
+            <div class="core">
+                <span>Arquiteturas<br>Cognitivas de IA</span>
             </div>
         </div>
+    </main>
 
-        <div class="category-block proc-group">
-            <div class="category-title">🧠 Processamento e Aprendizado</div>
-            <div class="items-grid">
-                <div class="item">
-                    <div class="item-name">Atenção Seletiva</div>
-                    <div class="item-desc">Filtragem de dados irrelevantes focando energia em estímulos dinâmicos.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Aprendizado Semi-Supervisionado</div>
-                    <div class="item-desc">Associação de poucos dados rotulados humanos a grandes volumes brutos.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Aprendizado Autossupervisionado</div>
-                    <div class="item-desc">Descoberta autônoma de padrões e estruturas ocultas no ambiente.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Aprendizado Contínuo</div>
-                    <div class="item-desc">Assimilação constante de novas tarefas sem apagar conhecimentos adquiridos.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Reforço Local</div>
-                    <div class="item-desc">Ajuste imediato de comportamento baseado em recompensas locais.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Poucos Exemplos</div>
-                    <div class="item-desc">Reconhecimento de novos conceitos usando pouquíssimas amostras visuais.</div>
-                </div>
-            </div>
+    <aside class="panel" id="panel">
+        <div class="panel-tag"></div>
+        <h2>Atlas Cognitivo da IA</h2>
+
+        <p class="subtitle">
+            Uma exploração das capacidades cognitivas artificiais e dos mecanismos computacionais que transformam contexto, memória, atenção e inferência em sistemas modernos de IA.
+        </p>
+
+        <div class="section">
+            <h3>Perspectiva</h3>
+            <p>Uma visão de IA centrada em capacidades cognitivas artificiais.</p>
         </div>
 
-        <div class="category-block mem-group">
-            <div class="category-title">💾 Memória e Retenção</div>
-            <div class="items-grid">
-                <div class="item">
-                    <div class="item-name">Memória de Trabalho</div>
-                    <div class="item-desc">Retenção temporária de informações ativas para tarefas lógicas sequenciais.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Memória Associativa</div>
-                    <div class="item-desc">Recuperação de memórias completas a partir de fragmentos parciais.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Consolidação</div>
-                    <div class="item-desc">Transferência e estabilização de dados da borda imediata para o permanente.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Plasticidade Hebbiana</div>
-                    <div class="item-desc">Fortalecimento de conexões neurais que disparam juntas com frequência.</div>
-                </div>
-            </div>
+        <div class="section">
+            <h3>Exploração Cognitiva</h3>
+            <p>Uma exploração das capacidades cognitivas artificiais utilizadas para representar contexto, reduzir ambiguidade e orientar ação inteligente.</p>
+        </div>
+    </aside>
+</div>
+
+<script>
+// O Array de Módulos permanece 100% Intacto com todos os textos e relações estruturais preservadas
+const modules = [
+{
+id:"memoria",
+label:"Memória",
+tech:"RAG",
+relacoes:["associacao","atencao","planejamento"],
+simuladores:[
+    {label:"Explorar RAG", url:"ia_xperience/simulador_rag.html"}
+],
+x:50,
+y:14,
+title:"Memória",
+subtitle:"Recuperação contextual e persistência informacional.",
+funcao:"Recuperar informações relevantes para ampliar o contexto decisório.",
+problema:"Modelos possuem janela de contexto limitada e não conseguem carregar todo o conhecimento necessário em cada resposta.",
+tecnicas:["RAG","Bancos vetoriais","Busca semântica","Memória contextual","Embeddings"],
+analogia:"Como consultar livros, normas e documentos antes de responder.",
+exemplo:"Um funcionário pergunta sobre política de reembolso internacional. O sistema busca a regra correta em documentos internos, envia os trechos relevantes ao LLM e gera uma resposta contextualizada."
+},
+
+{
+id:"associacao",
+label:"Associação",
+tech:"Embeddings",
+relacoes:["memoria","atencao"],
+simuladores:[
+    {label:"Explorar Embeddings", url:"ia_xperience/simulador_embeddings.html"}
+],
+x:76,
+y:24,
+title:"Associação",
+subtitle:"Transformação de significado em proximidade matemática.",
+funcao:"Aproximar conceitos semelhantes e afastar conceitos diferentes em espaços vetoriais.",
+problema:"Computadores não entendem significado diretamente; precisam converter textos, imagens e eventos em representações numéricas comparáveis.",
+tecnicas:["Embeddings","Aprendizado contrastivo","Espaços latentes","Recomendação","Busca semântica"],
+analogia:"Como aproximar ideias com significados parecidos, mesmo usando palavras diferentes.",
+exemplo:"Uma empresa transforma contratos, e-mails e normas em vetores. Quando alguém busca 'política de férias', o sistema encontra trechos semanticamente próximos mesmo sem palavras idênticas."
+},
+
+{
+id:"atencao",
+label:"Atenção",
+tech:"Transformers",
+relacoes:["memoria","sequencia","hibrido"],
+simuladores:[
+    {label:"Explorar Attention Conceitual", url:"ia_xperience/simulador_attention.html"},
+    {label:"Explorar Transformer Runtime Observatory", url:"veropred_ai_lab.html"}
+],
+x:84,
+y:48,
+title:"Atenção",
+subtitle:"Seleção dinâmica de relevância contextual.",
+funcao:"Identificar quais partes da informação devem receber mais peso em cada momento.",
+problema:"Em sequências longas, nem tudo importa igualmente. O sistema precisa conectar elementos distantes e selecionar dependências relevantes.",
+tecnicas:["Transformers","Self-attention","Context window","LLMs","Modelagem sequencial"],
+analogia:"Como focar continuamente nas partes mais relevantes de uma informação para compreender corretamente o contexto.",
+exemplo:"Na frase 'o troféu não coube na mala porque ela era pequena', o modelo precisa entender que 'ela' se refere à mala, não ao troféu."
+},
+
+{
+id:"previsao",
+label:"Previsão",
+tech:"Supervisionado",
+relacoes:["semi","descoberta","hibrido"],
+simuladores:[
+    {label:"Explorar Supervisionado", url:"ia_xperience/simulador_supervisionado.html"}
+],
+x:73,
+y:72,
+title:"Previsão",
+subtitle:"Aprender padrões a partir de exemplos corrigidos.",
+funcao:"Estimar classes, probabilidades ou valores futuros com base em dados históricos.",
+problema:"Organizações precisam antecipar risco, fraude, inadimplência, demanda, churn e eventos relevantes antes que eles aconteçam.",
+tecnicas:["Aprendizado supervisionado","Classificação","Regressão","Séries temporais","Modelos de score"],
+analogia:"Como identificar padrões em eventos passados para estimar comportamentos e resultados futuros.",
+exemplo:"Um banco usa dados históricos de clientes para estimar a probabilidade de inadimplência de novos proponentes."
+},
+
+{
+id:"sequencia",
+label:"Inferência LLM",
+tech:"Decoder-only",
+relacoes:["atencao","auto","memoria","alinhamento","hibrido"],
+simuladores:[
+    {label:"Explorar Autoregressão Conceitual", url:"ia_xperience/simulador_autoregressivo.html"},
+    {label:"Explorar Transformer Runtime Observatory", url:"veropred_ai_lab.html"}
+],
+x:50,
+y:84,
+title:"Inferência Autoregressiva em LLMs",
+subtitle:"Execução causal token-a-token em arquiteturas Transformer decoder-only.",
+funcao:"Transformar contexto acumulado em geração autoregressiva incremental através de atenção causal, residual streams e sampling probabilístico.",
+problema:"Modelos precisam gerar sequências coerentes mantendo dependência causal entre tokens, reaproveitando contexto anterior sem recomputar toda a inferência.",
+tecnicas:["Transformer decoder-only","Causal attention","KV Cache","Residual stream","Next-token prediction","Sampling probabilístico","LLMs"],
+analogia:"Como reconstruir continuamente uma sequência observando apenas o passado disponível, recalculando probabilidades a cada novo fragmento gerado.",
+exemplo:"Durante a inferência, o modelo tokeniza o prompt, projeta embeddings, aplica atenção causal entre múltiplas heads, atualiza o KV cache e amostra iterativamente novos tokens até encontrar um token de término, conforme observado no Transformer Runtime Observatory."
+},
+
+{
+id:"descoberta",
+label:"Descoberta",
+tech:"Clustering",
+relacoes:["previsao","semi","hibrido"],
+simuladores:[
+    {label:"Explorar Clustering", url:"ia_xperience/simulador_clustering.html"}
+],
+x:26,
+y:72,
+title:"Descoberta de Estrutura",
+subtitle:"Encontrar padrões ocultos sem respostas corretas.",
+funcao:"Identificar grupos, anomalias e estruturas escondidas nos dados.",
+problema:"Muitas bases não possuem rótulos. Ainda assim, podem conter segmentos, comportamentos e padrões relevantes.",
+tecnicas:["Aprendizado não supervisionado","Clustering","Redução dimensional","Detecção de anomalias","Segmentação"],
+analogia:"Como agrupar elementos apenas pela semelhança entre eles.",
+exemplo:"Uma varejista analisa milhões de clientes e encontra grupos: alto ticket, compradores promocionais, clientes em risco de abandono e perfis recorrentes."
+},
+
+{
+id:"semi",
+label:"Poucos Rótulos",
+tech:"Semi-supervisionado",
+relacoes:["previsao","auto"],
+simuladores:[
+    {label:"Explorar Semi-supervisionado", url:"ia_xperience/simulador_semi_supervisionado.html"}
+],
+x:16,
+y:48,
+title:"Aprendizado Semi-Supervisionado",
+subtitle:"Aprender com poucos exemplos rotulados e muitos dados sem rótulo.",
+funcao:"Expandir aprendizado quando o custo humano de rotular tudo é alto.",
+problema:"Em muitos domínios, como medicina e jurídico, há poucos exemplos revisados por especialistas e muitos dados brutos disponíveis.",
+tecnicas:["Semi-supervised learning","Pseudo-labeling","Propagação de rótulos","Confiança de previsão"],
+analogia:"Como aprender uma língua com poucas frases traduzidas e muitos textos soltos.",
+exemplo:"Um hospital possui poucos exames com diagnóstico confirmado e milhões sem revisão. A IA aprende com os rotulados e usa previsões confiáveis para explorar o restante."
+},
+
+{
+id:"auto",
+label:"Auto-supervisão",
+tech:"LLMs",
+relacoes:["sequencia","atencao"],
+simuladores:[
+    {label:"Explorar Auto-supervisão", url:"ia_xperience/simulador_self_supervised.html"}
+],
+x:24,
+y:24,
+title:"Aprendizado Auto-Supervisionado",
+subtitle:"O próprio dado cria o gabarito.",
+funcao:"Aprender padrões escondendo partes dos dados e tentando reconstruí-las.",
+problema:"Rotular manualmente bilhões de exemplos seria inviável. A IA precisa extrair supervisão da própria estrutura dos dados.",
+tecnicas:["Self-supervised learning","Masked prediction","Next-token prediction","Pré-treinamento de LLMs"],
+analogia:"Como um quebra-cabeça em que a própria imagem fornece a dica.",
+exemplo:"Um LLM lê bilhões de textos e aprende prevendo palavras ou tokens ausentes, absorvendo sintaxe, relações semânticas e padrões culturais."
+},
+
+{
+id:"imaginacao",
+label:"Imaginação",
+tech:"Diffusion / GANs",
+relacoes:["auto","hibrido"],
+simuladores:[
+    {label:"Explorar Diffusion", url:"ia_xperience/simulador_diffusion.html"},
+    {label:"Explorar GANs", url:"ia_xperience/simulador_gans.html"}
+],
+x:12,
+y:14,
+title:"Imaginação",
+subtitle:"Geração de novas possibilidades a partir de padrões aprendidos.",
+funcao:"Criar imagens, textos, vídeos, sons ou cenários sintéticos coerentes.",
+problema:"Sistemas inteligentes não apenas classificam o mundo; também simulam possibilidades e produzem novas configurações.",
+tecnicas:["Diffusion models","GANs","Geração multimodal","Modelos generativos"],
+analogia:"Como restaurar uma pintura borrada ou imaginar uma cena antes inexistente.",
+exemplo:"Ao pedir 'um samurai cyberpunk na chuva', um modelo de diffusion começa com ruído e remove esse ruído gradualmente até a imagem emergir."
+},
+
+{
+id:"adaptacao",
+label:"Adaptação",
+tech:"RL",
+relacoes:["alinhamento","planejamento"],
+simuladores:[
+    {label:"Explorar RL", url:"ia_xperience/simulador_rl.html"}
+],
+x:88,
+y:14,
+title:"Adaptação",
+subtitle:"Aprender comportamento por recompensa e punição.",
+funcao:"Melhorar ações com base no retorno recebido do ambiente.",
+problema:"Alguns problemas não possuem gabarito fixo; exigem tentativa, erro, consequência e otimização de estratégia.",
+tecnicas:["Reinforcement Learning","Políticas de ação","Recompensas","Ambientes simulados","Otimização sequencial"],
+analogia:"Como alguém aprendendo a tomar decisões melhores após acumular experiência, erros e acertos ao longo do tempo.",
+exemplo:"Um robô em armazém aprende a pegar caixas, evitar colisões e otimizar rotas. Entregou corretamente: +20. Bateu: -10."
+},
+
+{
+id:"alinhamento",
+label:"Alinhamento",
+tech:"RLHF",
+relacoes:["sequencia","adaptacao","planejamento"],
+simuladores:[
+    {label:"Explorar RLHF", url:"ia_xperience/simulador_rlhf.html"}
+],
+x:88,
+y:82,
+title:"Alinhamento",
+subtitle:"Ajustar comportamento a preferências humanas.",
+funcao:"Ensinar o modelo a produzir respostas mais úteis, claras, seguras e aceitáveis.",
+problema:"Um modelo pode gerar respostas estatisticamente prováveis, mas não necessariamente úteis, adequadas ou alinhadas ao julgamento humano.",
+tecnicas:["RLHF","Feedback humano","Modelos de recompensa","Preferência humana","Alinhamento"],
+analogia:"Como aproximar o comportamento do sistema das preferências e expectativas humanas.",
+exemplo:"Ao receber feedback humano contínuo sobre clareza, utilidade e adequação, o modelo ajusta gradualmente seu comportamento para produzir respostas mais alinhadas às expectativas humanas."
+},
+
+{
+id:"especializacao",
+label:"Especialização",
+tech:"Fine-tuning",
+relacoes:["memoria","hibrido"],
+simuladores:[
+    {label:"Explorar Fine-tuning", url:"ia_xperience/simulador_finetuning.html"}
+],
+x:12,
+y:82,
+title:"Especialização",
+subtitle:"Adaptar um modelo geral a um domínio específico.",
+funcao:"Transferir capacidade geral para contextos técnicos, regulatórios ou corporativos.",
+problema:"Modelos gerais sabem muito, mas podem não dominar linguagem, regras e nuances de um domínio específico.",
+tecnicas:["Fine-tuning","Domain adaptation","Instruction tuning","Modelos especializados"],
+analogia:"Como um médico generalista fazendo residência.",
+exemplo:"Uma seguradora adapta um LLM com apólices, sinistros, regulação e linguagem técnica para melhorar respostas no domínio de seguros."
+},
+
+{
+id:"planejamento",
+label:"Planejamento",
+tech:"Agentes",
+relacoes:["memoria","alinhamento","hibrido"],
+simuladores:[
+    {label:"Explorar Agentes", url:"ia_xperience/simulador_agentes.html"}
+],
+x:50,
+y:4,
+title:"Planejamento",
+subtitle:"Organizar ação, ferramentas e execução iterativa.",
+funcao:"Transformar intenção em sequência de ações coordenadas.",
+problema:"Responder texto é diferente de executar tarefas. Sistemas úteis precisam planejar, chamar ferramentas, revisar saídas e iterar.",
+tecnicas:["Agentes de IA","Tool calling","Workflows","Orquestração","Multiagentes"],
+analogia:"Como um centro de comando que divide objetivos complexos em múltiplas etapas executáveis, coordena especialistas e ajusta estratégias continuamente.",
+exemplo:"Um agente busca documentos, outro resume, outro analisa risco e outro gera um relatório executivo automaticamente."
+},
+
+{
+id:"hibrido",
+label:"Sistema Híbrido",
+tech:"Orquestração",
+relacoes:["memoria","associacao","atencao","sequencia","planejamento","alinhamento"],
+simuladores:[
+    {label:"Explorar Sistemas Híbridos", url:"ia_xperience/simulador_sistemas_hibridos.html"}
+],
+x:50,
+y:94,
+title:"Sistemas Híbridos",
+subtitle:"A IA moderna como ecossistema combinado.",
+funcao:"Integrar múltiplas capacidades cognitivas artificiais em um único sistema operacional.",
+problema:"Nenhuma técnica isolada resolve tudo. Sistemas modernos combinam memória, atenção, geração, alinhamento, busca, agentes e especialização.",
+tecnicas:["LLMs","RAG","Embeddings","RLHF","Agentes","Fine-tuning","Memória contextual"],
+analogia:"Como um organismo funcional composto por múltiplos sistemas interdependentes.",
+exemplo:"Um chatbot corporativo usa embeddings para busca, RAG para recuperar documentos, LLM autoregressivo para responder, agentes para executar tarefas e fine-tuning para linguagem jurídica."
+}
+];
+
+const brain = document.getElementById("brain");
+const panel = document.getElementById("panel");
+
+// Injeção Dinâmica dos Nós de Processamento Fino
+modules.forEach(m=>{
+    const node=document.createElement("div");
+    node.className="node";
+    node.dataset.id=m.id;
+    node.style.left=`calc(${m.x}% - 60px)`;
+    node.style.top=`calc(${m.y}% - 60px)`;
+    node.innerHTML=`<div>${m.label}<small>${m.tech}</small></div>`;
+    node.onclick=()=>selectModule(m.id);
+    brain.appendChild(node);
+});
+
+function selectModule(id){
+    const m=modules.find(x=>x.id===id);
+
+    document.querySelectorAll(".node").forEach(n=>{
+        n.classList.remove("active","related","dimmed");
+
+        if(n.dataset.id===id){
+            n.classList.add("active");
+        }else if(m.relacoes && m.relacoes.includes(n.dataset.id)){
+            n.classList.add("related");
+        }else{
+            n.classList.add("dimmed");
+        }
+    });
+
+    drawCognitiveLines(m);
+
+    // Injeção de Conteúdo mantida estritamente intacta
+    panel.innerHTML=`
+        <div class="panel-tag">Região Cognitiva</div>
+        <h2>${m.title}</h2>
+        <p class="subtitle">${m.subtitle}</p>
+
+        <div class="section">
+            <h3>Função cognitiva</h3>
+            <p>${m.funcao}</p>
         </div>
 
-        <div class="category-block sens-group">
-            <div class="category-title">👁️ Sensoriais e Perceptivas</div>
-            <div class="items-grid">
-                <div class="item">
-                    <div class="item-name">Percepção por Eventos</div>
-                    <div class="item-desc">Processamento visual e auditivo ativado estritamente por mudanças no ambiente.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Fusão Sensorial</div>
-                    <div class="item-desc">Integração simultânea de dados vindos de visão, som, tato e movimento.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Padrões Temporais</div>
-                    <div class="item-desc">Identificação de sequências complexas que mudam e evoluem ao longo do tempo.</div>
-                </div>
-            </div>
+        <div class="section">
+            <h3>Limitação computacional</h3>
+            <p>${m.problema}</p>
         </div>
 
-        <div class="category-block exec-group">
-            <div class="category-title">⚙️ Executivas e Controle</div>
-            <div class="items-grid">
-                <div class="item">
-                    <div class="item-name">Baixa Latência</div>
-                    <div class="item-desc">Escolhas ultrarrápidas baseadas em computação de borda sem envio à nuvem.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Adaptação Contextual</div>
-                    <div class="item-desc">Alteração imediata de comportamento dependendo das mudanças do ambiente.</div>
-                </div>
-                <div class="item">
-                    <div class="item-name">Controle Motor</div>
-                    <div class="item-desc">Geração de pulsos elétricos precisos para movimentação fluida de robôs.</div>
-                </div>
-            </div>
+        <div class="section">
+            <h3>Analogia</h3>
+            <p>${m.analogia}</p>
         </div>
 
-    </div>
+        <div class="section">
+            <h3>Exemplo</h3>
+            <p>${m.exemplo}</p>
+        </div>
 
+        ${m.simuladores ? `
+        <div class="section">
+            <h3>Simulação Interativa</h3>
+            <div class="sim-links">
+                ${m.simuladores.map(s=>`
+                    <a class="sim-link" href="${s.url}">
+                        ${s.label} →
+                    </a>
+                `).join("")}
+            </div>
+        </div>
+        ` : ""}
+
+        <div class="section">
+            <h3>Arquiteturas Relacionadas</h3>
+            <div class="badges">
+                ${m.tecnicas.map(t=>`<span class="badge">${t}</span>`).join("")}
+            </div>
+        </div>
+    `;
+}
+
+function drawCognitiveLines(m){
+    const svg=document.getElementById("cognitiveSvg");
+    svg.innerHTML="";
+
+    if(!m.relacoes) return;
+
+    const source=document.querySelector(`.node[data-id="${m.id}"]`);
+    const brainRect=brain.getBoundingClientRect();
+    const sourceRect=source.getBoundingClientRect();
+
+    const x1=sourceRect.left + sourceRect.width/2 - brainRect.left;
+    const y1=sourceRect.top + sourceRect.height/2 - brainRect.top;
+
+    m.relacoes.forEach(relId=>{
+        const target=document.querySelector(`.node[data-id="${relId}"]`);
+        if(!target) return;
+
+        const targetRect=target.getBoundingClientRect();
+
+        const x2=targetRect.left + targetRect.width/2 - brainRect.left;
+        const y2=targetRect.top + targetRect.height/2 - brainRect.top;
+
+        // Geometria precisa com ligeira curvatura matemática atenuada
+        const midX=(x1+x2)/2;
+        const midY=(y1+y2)/2 - 15;
+
+        const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+        path.setAttribute("class","cognitive-line");
+        path.setAttribute("d",`M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}`);
+
+        svg.appendChild(path);
+    });
+}
+
+/* Canvas Background de Atividade Sistêmica Discreta */
+const canvas=document.getElementById("network");
+const ctx=canvas.getContext("2d");
+let W,H,particles=[];
+
+function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+window.addEventListener("resize",()=>{
+    const active=document.querySelector(".node.active");
+    if(active){
+        const m=modules.find(x=>x.id===active.dataset.id);
+        drawCognitiveLines(m);
+    }
+});
+
+// Partículas reajustadas para uma atmosfera fria, esparsa e controlada
+for(let i=0;i<90;i++){
+    particles.push({
+        x:Math.random()*W,
+        y:Math.random()*H,
+        vx:(Math.random()-.5)*.12,
+        vy:(Math.random()-.5)*.12,
+        r:Math.random()*1.2+.4
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,W,H);
+
+    particles.forEach(p=>{
+        p.x+=p.vx;
+        p.y+=p.vy;
+        if(p.x<0||p.x>W)p.vx*=-1;
+        if(p.y<0||p.y>H)p.vy*=-1;
+    });
+
+    for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+            const a=particles[i], b=particles[j];
+            const dx=a.x-b.x, dy=a.y-b.y;
+            const d=Math.sqrt(dx*dx+dy*dy);
+            if(d<110){
+                // Linhas conectivas de fundo extremamente sutis e frias
+                ctx.strokeStyle=`rgba(148, 163, 184, ${(1-d/110)*.05})`;
+                ctx.lineWidth=.5;
+                ctx.beginPath();
+                ctx.moveTo(a.x,a.y);
+                ctx.lineTo(b.x,b.y);
+                ctx.stroke();
+            }
+        }
+    }
+
+    particles.forEach(p=>{
+        ctx.fillStyle="rgba(74, 222, 128, 0.18)";
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
 </body>
 </html>
