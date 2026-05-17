@@ -957,7 +957,7 @@ function runInferenceObservatory() {
         const termUnembed = document.getElementById("terminal-dc-unembed");
         const codeUnembed = document.getElementById("code-dc-unembed");
         decodeStepsLayout[0].run(termUnembed, codeUnembed, totalActiveSequenceTokens);
-        termUnembed.innerHTML += `<div class='terminal-line out'>¼ Projeção linear executada na última linha residual (Token #${decodeIterationIdx+1}).</div>`;
+        termUnembed.innerHTML += `<div class='terminal-line out'>Projeção linear executadana última linha residual (Token #${decodeIterationIdx+1}).</div>`;
         document.getElementById("progress-dc-unembed").style.width = "100%";
 
         const termSample = document.getElementById("terminal-dc-sampling");
