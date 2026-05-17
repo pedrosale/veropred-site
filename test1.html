@@ -501,6 +501,15 @@ onSnapshot(rankingRef, async (snapshot) => {
     if (snapshot.exists()) {
         state = snapshot.data();
         normalizeState();
+
+        if (
+            state.players.length === 8 &&
+            state.schedule.length === 28 &&
+            (!snapshot.data().schedule || snapshot.data().schedule.length === 0)
+        ) {
+            await saveState();
+        }
+
     } else {
         normalizeState();
         await saveState();
