@@ -332,14 +332,7 @@ backdrop-filter: blur(8px);
             <div class="status" id="matchStatus"></div>
         </main>
 
-        <section class="card">
-            <h2>2. Ações do torneio</h2>
-            <button class="secondary" onclick="generateSchedule()">Gerar confrontos</button>
-            <button class="danger" onclick="resetAll()">Resetar tudo</button>
-            <div class="status">
-                Os dados são salvos no Firebase e sincronizados entre usuários.
-            </div>
-        </section>
+
     </div>
 
     <section class="card" style="margin-top:18px;">
@@ -392,6 +385,14 @@ backdrop-filter: blur(8px);
         <div class="status" id="playersStatus"></div>
         <div class="players-list" id="playersList"></div>
     </section>
+	
+	<section class="card" style="margin-top:18px;">
+    <h2>7. Administração</h2>
+    <div class="status">
+        Use apenas se quiser apagar todos os jogadores, resultados, confrontos e disponibilidades.
+    </div>
+    <button class="danger" onclick="resetAll()">Resetar tudo</button>
+</section>
 </div>
 
 <script type="module">
@@ -475,6 +476,20 @@ function normalizeState() {
             delete state.availability[player];
         }
     });
+	
+	if (state.players.length === 8 && (!state.schedule || state.schedule.length === 0)) {
+    state.schedule = [];
+
+    for (let i = 0; i < state.players.length; i++) {
+        for (let j = i + 1; j < state.players.length; j++) {
+            state.schedule.push({
+                id: `${state.players[i]}__vs__${state.players[j]}`,
+                playerA: state.players[i],
+                playerB: state.players[j]
+            });
+        }
+    }
+}
 }
 
 async function saveState() {
@@ -514,26 +529,7 @@ window.addPlayer = async function () {
     await saveState();
 };
 
-window.generateSchedule = async function () {
-    if (state.players.length !== 8) {
-        return alert("Cadastre exatamente 8 jogadores antes de gerar os confrontos.");
-    }
 
-    const schedule = [];
-
-    for (let i = 0; i < state.players.length; i++) {
-        for (let j = i + 1; j < state.players.length; j++) {
-            schedule.push({
-                id: `${state.players[i]}__vs__${state.players[j]}`,
-                playerA: state.players[i],
-                playerB: state.players[j]
-            });
-        }
-    }
-
-    state.schedule = schedule;
-    await saveState();
-};
 
 window.saveMatch = async function () {
     const matchId = document.getElementById("matchSelect").value;
