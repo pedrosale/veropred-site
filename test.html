@@ -68,7 +68,7 @@ body::after{
 .page{
     position:relative;
     z-index:1;
-    width:min(1180px, calc(100% - 36px));
+    width:min(1280px, calc(100% - 36px));
     margin:0 auto;
     padding:44px 0 90px;
 }
@@ -89,7 +89,7 @@ body::after{
 
 .hero{
     display:grid;
-    grid-template-columns:1.05fr .95fr;
+    grid-template-columns:1fr 1fr;
     gap:42px;
     align-items:center;
     margin-bottom:48px;
@@ -105,19 +105,12 @@ body::after{
 
 h1{
     font-family:"IBM Plex Mono","Consolas","Courier New",monospace;
-    font-size:clamp(40px,5.5vw,70px);
-    line-height:.95;
-    letter-spacing:-.065em;
+    font-size:clamp(32px,4.5vw,54px);
+    line-height:1.05;
+    letter-spacing:-.04em;
     font-weight:500;
     margin-bottom:22px;
     text-transform:uppercase;
-}
-
-.lead{
-    color:#c6d2cf;
-    font-size:17px;
-    line-height:1.68;
-    max-width:720px;
 }
 
 .lab-panel{
@@ -136,7 +129,7 @@ h1{
 
 .lab-panel h2{
     font-weight:500;
-    font-size:27px;
+    font-size:24px;
     margin-bottom:12px;
     letter-spacing:-.04em;
     text-transform:uppercase;
@@ -145,7 +138,7 @@ h1{
 .lab-panel p{
     color:var(--muted);
     line-height:1.55;
-    font-size:14px;
+    font-size:13px;
 }
 
 .question-box{
@@ -160,21 +153,19 @@ textarea{
     resize:vertical;
     border:1px solid rgba(100,255,191,.24);
     border-radius:18px;
-    background:
-        linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.24));
+    background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.24));
     color:var(--green2);
     padding:18px;
     outline:none;
     line-height:1.5;
     font-family:inherit;
+    font-size:14px;
     box-shadow:inset 0 0 28px rgba(100,255,191,.035);
 }
 
 textarea:focus{
     border-color:rgba(100,255,191,.62);
-    box-shadow:
-        0 0 0 4px rgba(100,255,191,.08),
-        inset 0 0 34px rgba(100,255,191,.045);
+    box-shadow:0 0 0 4px rgba(100,255,191,.08), inset 0 0 34px rgba(100,255,191,.045);
 }
 
 .actions{
@@ -186,7 +177,7 @@ textarea:focus{
 button{
     border:0;
     border-radius:999px;
-    padding:14px 18px;
+    padding:14px 24px;
     font-weight:800;
     cursor:pointer;
     transition:.25s ease;
@@ -213,7 +204,6 @@ button:hover{
 }
 
 /* PIPELINE */
-
 .pipeline-section{
     border:1px solid var(--line);
     border-radius:30px;
@@ -222,16 +212,10 @@ button:hover{
         radial-gradient(circle at 12% 16%, rgba(100,255,191,.08), transparent 34%),
         linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015)),
         rgba(8,12,14,.78);
-    box-shadow:
-        0 24px 80px rgba(0,0,0,.44),
-        inset 0 0 0 1px rgba(255,255,255,.025);
+    box-shadow:0 24px 80px rgba(0,0,0,.44), inset 0 0 0 1px rgba(255,255,255,.025);
 }
 
 .pipeline-head{
-    display:grid;
-    grid-template-columns:1fr minmax(260px,420px);
-    gap:24px;
-    align-items:end;
     margin-bottom:30px;
 }
 
@@ -243,21 +227,14 @@ button:hover{
     text-transform:uppercase;
 }
 
-.pipeline-wrap{
+.pipeline-grid{
     display:grid;
-    grid-template-columns:1fr 380px;
-    gap:24px;
-    align-items:start;
-}
-
-.pipeline{
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:16px;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:20px;
 }
 
 .step{
-    min-height:278px;
+    min-height:360px;
     border:1px solid rgba(132,160,166,.20);
     border-radius:22px;
     padding:20px;
@@ -265,55 +242,25 @@ button:hover{
         linear-gradient(145deg, rgba(255,255,255,.04), rgba(255,255,255,.012)),
         radial-gradient(circle at top left, rgba(100,255,191,.055), transparent 44%),
         rgba(5,8,9,.62);
-    opacity:.44;
+    opacity:.35;
     transition:.35s ease;
     position:relative;
     overflow:hidden;
-}
-
-.step::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:
-        linear-gradient(90deg, transparent, rgba(100,255,191,.045), transparent);
-    transform:translateX(-120%);
-    opacity:0;
-}
-
-.step.active::before{
-    animation:sweep 1.2s ease infinite;
-    opacity:1;
-}
-
-@keyframes sweep{
-    to{transform:translateX(120%)}
-}
-
-.step::after{
-    content:"";
-    position:absolute;
-    right:16px;
-    bottom:16px;
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:rgba(100,255,191,.32);
-    box-shadow:0 0 18px rgba(100,255,191,.55);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between; /* Corrigido de 'between' para 'space-between' */
 }
 
 .step.active{
     opacity:1;
-    transform:translateY(-5px);
+    transform:translateY(-4px);
     border-color:rgba(100,255,191,.58);
-    box-shadow:
-        0 0 46px rgba(100,255,191,.13),
-        inset 0 0 30px rgba(100,255,191,.04);
+    box-shadow:0 0 46px rgba(100,255,191,.13), inset 0 0 30px rgba(100,255,191,.04);
 }
 
 .step.done{
-    opacity:.9;
-    border-color:rgba(100,255,191,.30);
+    opacity:.85;
+    border-color:rgba(100,255,191,.35);
 }
 
 .step small{
@@ -322,221 +269,118 @@ button:hover{
     letter-spacing:.14em;
     text-transform:uppercase;
     font-size:10px;
-    margin-bottom:14px;
-    position:relative;
-    z-index:1;
+    margin-bottom:10px;
 }
 
 .step h3{
     font-weight:500;
-    font-size:21px;
-    line-height:1.08;
-    margin-bottom:12px;
-    position:relative;
-    z-index:1;
+    font-size:18px;
+    line-height:1.1;
+    margin-bottom:8px;
     text-transform:uppercase;
     letter-spacing:-.04em;
 }
 
 .step p{
     color:var(--muted);
-    font-size:13px;
-    line-height:1.55;
-    position:relative;
-    z-index:1;
+    font-size:12px;
+    line-height:1.45;
+    margin-bottom:12px;
 }
 
 .step code{
     display:block;
-    margin-top:12px;
+    padding:8px;
+    background:rgba(0,0,0,.3);
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.04);
     color:#d5fff0;
-    font-size:11.5px;
-    line-height:1.45;
-    white-space:normal;
-    position:relative;
-    z-index:1;
-}
-
-.status{
-    margin-top:14px;
-    color:#687979;
     font-size:11px;
-    position:relative;
-    z-index:1;
-    text-transform:uppercase;
-    letter-spacing:.08em;
+    line-height:1.4;
+    overflow-x:auto;
+    white-space:pre-wrap;
+    word-break:break-all;
+    margin-bottom:14px;
+    font-family:inherit;
+    max-height:100px;
 }
-
-.step.active .status{
-    color:var(--green2);
-}
-
-/* PROCESSAMENTO INTERNO DAS CAIXAS */
 
 .mini-terminal{
-    position:relative;
-    z-index:1;
-    margin-top:14px;
-    min-height:78px;
+    margin-top:auto;
+    min-height:140px;
     border:1px solid rgba(100,255,191,.13);
     border-radius:14px;
-    padding:10px 11px;
-    background:
-        linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.18)),
-        rgba(0,0,0,.22);
+    padding:10px;
+    background:rgba(0,0,0,.4);
     box-shadow:inset 0 0 22px rgba(100,255,191,.025);
-    overflow:hidden;
-}
-
-.mini-terminal::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:
-        repeating-linear-gradient(
-            to bottom,
-            rgba(100,255,191,.035) 0px,
-            rgba(100,255,191,.035) 1px,
-            transparent 2px,
-            transparent 5px
-        );
-    opacity:.18;
-    pointer-events:none;
+    overflow-y:auto;
+    font-size:10.5px;
 }
 
 .terminal-line{
-    position:relative;
-    z-index:1;
     color:#9dffd8;
-    font-size:10.5px;
-    line-height:1.45;
-    opacity:.95;
+    line-height:1.4;
     margin-bottom:4px;
     text-shadow:0 0 10px rgba(100,255,191,.16);
 }
 
-.terminal-line::before{
-    content:"> ";
-    color:var(--green);
+.terminal-line.sys::before{ content:"> "; color:var(--green); }
+.terminal-line.out{ color:var(--cyan); }
+
+.attention-matrix {
+    display:grid;
+    gap:2px;
+    background:rgba(0,0,0,0.5);
+    padding:4px;
+    border-radius:6px;
+    margin-top:5px;
+}
+.matrix-row { display:flex; gap:2px; justify-content:center;}
+.matrix-cell {
+    width:12px; height:12px; border-radius:2px;
+    background:rgba(100,255,191,0.05);
+    transition:background 0.3s;
 }
 
 .cursor{
     display:inline-block;
-    width:7px;
-    height:12px;
+    width:6px;
+    height:11px;
     margin-left:3px;
     background:var(--green);
-    box-shadow:0 0 12px rgba(100,255,191,.55);
     animation:blink .75s infinite;
-    vertical-align:-2px;
+    vertical-align:-1px;
 }
 
-@keyframes blink{
-    0%,45%{opacity:1}
-    46%,100%{opacity:0}
-}
+@keyframes blink{ 0%,45%{opacity:1} 46%,100%{opacity:0} }
 
 .progress-line{
-    position:relative;
-    z-index:1;
-    height:5px;
+    height:4px;
     margin-top:12px;
-    border-radius:999px;
-    background:rgba(100,255,191,.08);
+    border-radius999px;
+    background:rgba(100,255,191,.05);
     overflow:hidden;
-    border:1px solid rgba(100,255,191,.10);
 }
 
 .progress-line span{
     display:block;
     height:100%;
     width:0%;
-    border-radius:999px;
-    background:linear-gradient(90deg, rgba(100,255,191,.35), rgba(157,255,216,.95));
-    box-shadow:0 0 18px rgba(100,255,191,.45);
-    transition:width .35s ease;
+    background:linear-gradient(90deg, rgba(100,255,191,.3), rgba(157,255,216,.95));
+    transition:width .2s ease;
 }
 
-.step.active .progress-line span{
-    animation:progressPulse .9s ease infinite;
-}
-
-@keyframes progressPulse{
-    0%,100%{filter:brightness(1)}
-    50%{filter:brightness(1.45)}
-}
-
-.processing-grid{
-    position:absolute;
-    inset:auto 0 0 0;
-    height:54%;
-    opacity:0;
-    pointer-events:none;
-    background:
-        linear-gradient(180deg, transparent, rgba(100,255,191,.045)),
-        repeating-linear-gradient(
-            90deg,
-            transparent 0,
-            transparent 9px,
-            rgba(100,255,191,.045) 10px
-        );
-    transform:translateY(35%);
-}
-
-.step.active .processing-grid{
-    opacity:1;
-    animation:gridRise 1.4s linear infinite;
-}
-
-@keyframes gridRise{
-    from{transform:translateY(36%)}
-    to{transform:translateY(0%)}
-}
-
-.trace-panel{
-    border:1px solid var(--line);
-    border-radius:24px;
-    background:
-        linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015)),
-        rgba(5,8,9,.72);
-    padding:22px;
-    position:sticky;
-    top:24px;
-    box-shadow:inset 0 0 36px rgba(100,255,191,.035);
-}
-
-.trace-panel h3{
-    font-weight:500;
-    font-size:25px;
-    margin-bottom:14px;
+.status{
+    margin-top:10px;
+    color:#586969;
+    font-size:10px;
     text-transform:uppercase;
-    letter-spacing:-.04em;
+    letter-spacing:.08em;
 }
 
-.trace-log{
-    display:grid;
-    gap:10px;
-    max-height:420px;
-    overflow-y:auto;
-    padding-right:4px;
-}
-
-.log-item{
-    border:1px solid rgba(100,255,191,.14);
-    border-radius:14px;
-    padding:12px;
-    background:rgba(0,0,0,.24);
-    color:#c7d8d4;
-    font-size:12.5px;
-    line-height:1.48;
-}
-
-.log-item b{
-    color:var(--green);
-}
+.step.active .status{ color:var(--green2); }
 
 /* RESULTADO */
-
 .result{
     margin-top:34px;
     border:1px solid rgba(100,255,191,.24);
@@ -547,25 +391,17 @@ button:hover{
         linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.018)),
         rgba(5,8,9,.78);
     display:none;
-    box-shadow:0 24px 80px rgba(0,0,0,.42);
 }
 
-.result.show{
-    display:block;
-    animation:fadeUp .45s ease both;
-}
+.result.show{ display:block; animation:fadeUp .45s ease both; }
 
-@keyframes fadeUp{
-    from{opacity:0;transform:translateY(12px)}
-    to{opacity:1;transform:translateY(0)}
-}
+@keyframes fadeUp{ from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
 
 .result h2{
     font-weight:500;
-    font-size:34px;
+    font-size:28px;
     margin-bottom:18px;
     text-transform:uppercase;
-    letter-spacing:-.045em;
 }
 
 .result-grid{
@@ -590,19 +426,6 @@ button:hover{
     margin-bottom:12px;
 }
 
-.result-card p,
-.result-card li{
-    color:#d4dfdc;
-    line-height:1.62;
-    font-size:14px;
-}
-
-.result-card ul{
-    padding-left:18px;
-    display:grid;
-    gap:8px;
-}
-
 .metric{
     display:flex;
     justify-content:space-between;
@@ -613,13 +436,14 @@ button:hover{
     font-size:13px;
 }
 
-.metric b{
-    color:var(--green2);
-    font-weight:700;
-}
+.metric b{ color:var(--green2); }
 
-.symbolic-output{
-    grid-column:1 / -1;
+.symbolic-output{ grid-column:1 / -1; }
+.symbolic-output div {
+    color:#64ffbf;
+    line-height:1.6;
+    font-size:14px;
+    white-space:pre-wrap;
 }
 
 .btn-back{
@@ -635,58 +459,22 @@ button:hover{
     color:var(--green2);
     text-decoration:none;
     font-size:11px;
-    letter-spacing:.12em;
     text-transform:uppercase;
     transition:.25s ease;
-    backdrop-filter:blur(8px);
 }
 
 .btn-back:hover{
     transform:translateY(-2px);
     border-color:rgba(100,255,191,.55);
-    box-shadow:0 0 24px rgba(100,255,191,.12);
     color:#fff;
 }
 
-@media(max-width:980px){
-    .hero,
-    .pipeline-head,
-    .pipeline-wrap,
-    .result-grid{
-        grid-template-columns:1fr;
-    }
-
-    .pipeline{
-        grid-template-columns:repeat(2,minmax(0,1fr));
-    }
-
-    .trace-panel{
-        position:relative;
-        top:auto;
-    }
-
-    .symbolic-output{
-        grid-column:auto;
-    }
+@media(max-width:1100px){
+    .pipeline-grid { grid-template-columns:1fr 1fr; }
 }
-
-@media(max-width:620px){
-    .topbar{
-        justify-content:flex-start;
-    }
-
-    .pipeline{
-        grid-template-columns:1fr;
-    }
-
-    .page{
-        width:min(100% - 28px,1180px);
-        padding-top:28px;
-    }
-
-    h1{
-        font-size:38px;
-    }
+@media(max-width:768px){
+    .hero, .pipeline-grid, .result-grid { grid-template-columns:1fr; }
+    .symbolic-output { grid-column:auto; }
 }
 </style>
 </head>
@@ -702,22 +490,21 @@ button:hover{
 
     <section class="hero">
         <div>
-            <div class="kicker">Inferência simulada</div>
-            <h1>Estados observáveis de uma inferência LLM.</h1>
+            <div class="kicker">Análise em Tempo Real</div>
+            <h1>Inspeção de Estados Latentes e Inferência LLM</h1>
         </div>
 
         <div class="lab-panel">
-            <h2>Prompt de entrada</h2>
+            <h2>Ingestão de Prompt</h2>
             <p>
-                Prompt • Tokens • Embeddings • Contexto • Atenção • Camadas • Logits • Geração
+                Insira uma requisição textual para inspecionar a transformação dos tensores e a dinâmica estocástica nas camadas ocultas do Transformer.
             </p>
 
             <div class="question-box">
-                <textarea id="question">Como a Veropred poderia ajudar uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
-
+                <textarea id="question">Como a Veropred ajuda uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
                 <div class="actions">
-                    <button class="primary" onclick="runPipeline()">Executar</button>
-                    <button class="secondary" onclick="resetPipeline()">Reiniciar</button>
+                    <button class="primary" onclick="runPipeline()">Iniciar Inspeção</button>
+                    <button class="secondary" onclick="resetPipeline()">Resetar</button>
                 </div>
             </div>
         </div>
@@ -725,325 +512,300 @@ button:hover{
 
     <section class="pipeline-section">
         <div class="pipeline-head">
-            <div>
-                <div class="kicker">Inferência LLM</div>
-                <h2>Estados observáveis de uma inferência simulada.</h2>
-            </div>
+            <div class="kicker">Pipeline Interno</div>
+            <h2>Arquitetura Autoregressiva Transformer</h2>
         </div>
 
-        <section class="pipeline-wrap">
-            <div class="pipeline" id="pipeline"></div>
-
-            <aside class="trace-panel">
-                <h3>Trace da inferência</h3>
-                <div class="trace-log" id="traceLog">
-                    <div class="log-item">
-                        Aguardando entrada textual.
-                    </div>
-                </div>
-            </aside>
-        </section>
+        <div class="pipeline-grid" id="pipeline"></div>
     </section>
 
     <section class="result" id="result">
-        <h2>Resposta consolidada</h2>
-
+        <h2>Resposta Consolidada (Geração Concluída)</h2>
         <div class="result-grid">
             <div class="result-card">
-                <small>Estrutura inferida</small>
-                <div class="metric"><span>Intenção dominante</span><b>consultoria em risco</b></div>
-                <div class="metric"><span>Conceitos ativados</span><b>crédito / inadimplência</b></div>
-                <div class="metric"><span>Forma esperada</span><b>resposta executiva</b></div>
-                <div class="metric"><span>Saída gerada</span><b>orientação consultiva</b></div>
+                <small>Estrutura Analítica</small>
+                <div class="metric"><span>Intenção Dominante</span><b>Análise de Risco / Crédito</b></div>
+                <div class="metric"><span>Conceitos Ativados</span><b>Fintechs, Inadimplência, Cutoff</b></div>
+                <div class="metric"><span>Estratégia Computacional</span><b>Atenção Multicabeça Profunda</b></div>
             </div>
-
             <div class="result-card">
-                <small>Estados internos simulados</small>
-                <div class="metric"><span>Tokens de entrada</span><b>ativos</b></div>
-                <div class="metric"><span>Atenção contextual</span><b>redistribuída</b></div>
-                <div class="metric"><span>Logits</span><b>calculados</b></div>
-                <div class="metric"><span>Decodificação</span><b>concluída</b></div>
+                <small>Métricas Simuladas</small>
+                <div class="metric"><span>Tokens Processados</span><b id="m-tokens">0</b></div>
+                <div class="metric"><span>Dimensão Oculta ($d_{model}$)</span><b>4096</b></div>
+                <div class="metric"><span>Camadas Percorridas</span><b>32 / 32</b></div>
             </div>
-
             <div class="result-card symbolic-output">
-                <small>Resposta gerada</small>
-                <ul>
-                    <li>A Veropred poderia estruturar uma política de crédito orientada por risco, combinando score, cutoff e perda esperada.</li>
-                    <li>O objetivo não seria apenas reduzir inadimplência, mas encontrar o ponto de equilíbrio entre aprovação, margem e capital em risco.</li>
-                    <li>A decisão final dependeria de simulações por segmento, análise de sensibilidade e governança de exceções.</li>
-                </ul>
+                <small>Saída Reconstruída do Vocabulário</small>
+                <div id="finalOutput"></div>
             </div>
         </div>
     </section>
-
 </main>
 
 <script>
-const steps = [
+function getMockTokens(text) {
+    const clean = text.replace(/[?.,!]/g, '');
+    return clean.split(/\s+/).map(word => {
+        let id = Math.floor(Math.random() * 89000) + 10000;
+        return { token: word, id: id };
+    });
+}
+
+const stepsConfig = [
     {
-        id:"entrada",
-        tag:"01 • PROMPT",
-        title:"Entrada do usuário",
-        text:"Prompt recebido e combinado ao contexto da conversa.",
-        code:"mensagem + histórico + instruções do sistema",
-        log:"Prompt recebido e preparado para tokenização.",
-        terminal:[
-            "recebendo mensagem do usuário...",
-            "anexando histórico e instruções...",
-            "sequência pronta para tokenização"
-        ]
+        id: "entrada",
+        tag: "01 • PROMPT",
+        title: "Estruturação de Contexto",
+        desc: "Molda o prompt cru dentro dos tokens de controle do sistema.",
+        run: (q, terminal, codeBox, callback) => {
+            const formatted = `[INST] <<SYS>>\nVocê é o especialista Veropred AI.\n<</SYS>>\n${q} [/INST]`;
+            codeBox.textContent = formatted;
+            
+            terminal.innerHTML = "<div class='terminal-line sys'>Injetando System Prompt...</div>";
+            setTimeout(() => {
+                terminal.innerHTML += "<div class='terminal-line sys'>Delimitadores de instrução montados.</div>";
+                callback();
+            }, 600);
+        }
     },
     {
-        id:"tokens",
-        tag:"02 • TOKENS",
-        title:"Tokenização",
-        text:"Conversão do texto em unidades numéricas processáveis pelo modelo.",
-        code:"texto → tokens → IDs",
-        log:"Sequência convertida em tokens.",
-        terminal:[
-            "segmentando texto em tokens...",
-            "convertendo tokens em IDs...",
-            "sequência numérica criada"
-        ]
+        id: "tokens",
+        tag: "02 • TOKENS",
+        title: "Tokenização Dinâmica",
+        desc: "Fragmentação do texto e mapeamento direto nos IDs numéricos do Vocabulário.",
+        run: (q, terminal, codeBox, callback) => {
+            const tokens = getMockTokens(q);
+            codeBox.textContent = JSON.stringify(tokens.map(t => t.id));
+            
+            terminal.innerHTML = "<div class='terminal-line sys'>Convertendo string em sub-words...</div>";
+            
+            tokens.forEach((t, i) => {
+                setTimeout(() => {
+                    terminal.innerHTML += `<div class='terminal-line out'>'${t.token}' ➔ ID ${t.id}</div>`;
+                    terminal.scrollTop = terminal.scrollHeight;
+                }, i * 150);
+            });
+
+            setTimeout(callback, tokens.length * 150 + 200);
+        }
     },
     {
-        id:"embeddings",
-        tag:"03 • EMBEDDINGS",
-        title:"Representação vetorial interna",
-        text:"Tokens convertidos em vetores dentro do espaço do modelo.",
-        code:"IDs → vetores densos",
-        log:"Representações vetoriais internas geradas.",
-        terminal:[
-            "consultando matriz de embeddings...",
-            "convertendo IDs em vetores...",
-            "representação inicial formada"
-        ]
+        id: "embeddings",
+        tag: "03 • EMBEDDINGS",
+        title: "Projeção Vetorial",
+        desc: "Conversão de IDs escalares em tensores densos de alta dimensão ($d=4096$).",
+        run: (q, terminal, codeBox, callback) => {
+            const tokens = getMockTokens(q).slice(0, 3);
+            codeBox.textContent = `X = EmbeddingMatrix(IDs) \nDimensão: [${tokens.length + 5}, 4096]`;
+            
+            terminal.innerHTML = "<div class='terminal-line sys'>Buscando pesos na Lookup Table...</div>";
+            
+            tokens.forEach((t, i) => {
+                setTimeout(() => {
+                    const mockVector = Array.from({length: 4}, () => (Math.random() * 2 - 1).toFixed(4)).join(", ");
+                    terminal.innerHTML += `<div class='terminal-line out'>t_${i}: [${mockVector}, ...]</div>`;
+                }, i * 250);
+            });
+
+            setTimeout(callback, 900);
+        }
     },
     {
-        id:"contexto",
-        tag:"04 • CONTEXTO",
-        title:"Janela de contexto",
-        text:"Organização da sequência que será processada pelo Transformer.",
-        code:"prompt + histórico + instruções",
-        log:"Contexto consolidado na janela ativa.",
-        terminal:[
-            "organizando sequência de entrada...",
-            "preservando ordem posicional...",
-            "janela de contexto montada"
-        ]
+        id: "contexto",
+        tag: "04 • CONTEXT_WINDOW",
+        title: "Positional Encoding",
+        desc: "Injeção de coordenadas senoidais para dar ao modelo a noção de ordem do texto.",
+        run: (q, terminal, codeBox, callback) => {
+            codeBox.textContent = "PE(pos, 2i) = sin(pos/10000^(2i/d))\nPE(pos, 2i+1) = cos(pos/10000^(2i/d))";
+            terminal.innerHTML = "<div class='terminal-line sys'>Computando frequências posicionais...</div>";
+            
+            setTimeout(() => {
+                terminal.innerHTML += "<div class='terminal-line out'>Matriz X_ajustada = Embeddings + PE</div>";
+                terminal.innerHTML += "<div class='terminal-line sys'>Pronto para blocos de Atenção.</div>";
+                callback();
+            }, 800);
+        }
     },
     {
-        id:"atencao",
-        tag:"05 • ATENÇÃO",
-        title:"Atenção entre tokens",
-        text:"O modelo calcula relações de relevância entre partes da sequência.",
-        code:"query • key • value",
-        log:"Pesos de atenção calculados.",
-        terminal:[
-            "calculando queries, keys e values...",
-            "medindo relações entre tokens...",
-            "pesos de atenção distribuídos"
-        ]
+        id: "atencao",
+        tag: "05 • ATTENTION",
+        title: "Auto-Atenção Multicabeça",
+        desc: "Cálculo de correlação Query-Key-Value para descobrir a relevância cruzada entre termos.",
+        run: (q, terminal, codeBox, callback) => {
+            codeBox.textContent = "Attention(Q,K,V) = softmax(QKᵀ / √d_k)V";
+            terminal.innerHTML = "<div class='terminal-line sys'>Gerando projeções Q, K, V...</div>";
+            
+            setTimeout(() => {
+                terminal.innerHTML += "<div class='terminal-line out'>Matriz de correlação ativada:</div>";
+                
+                const container = document.createElement("div");
+                container.className = "attention-matrix";
+                for(let i=0; i<5; i++){
+                    const row = document.createElement("div");
+                    row.className = "matrix-row";
+                    for(let j=0; j<5; j++){
+                        const cell = document.createElement("div");
+                        cell.className = "matrix-cell";
+                        row.appendChild(cell);
+                        setTimeout(() => {
+                            cell.style.background = `rgba(100,255,191, ${Math.random().toFixed(2)})`;
+                        }, (i+j)*50);
+                    }
+                    container.appendChild(row);
+                }
+                terminal.appendChild(container);
+                terminal.scrollTop = terminal.scrollHeight;
+            }, 300);
+
+            setTimeout(callback, 1100);
+        }
     },
     {
-        id:"camadas",
-        tag:"06 • CAMADAS",
-        title:"Transformação profunda",
-        text:"As camadas do modelo refinam progressivamente a representação.",
-        code:"atenção + MLP + normalização",
-        log:"Estados internos refinados pelas camadas do modelo.",
-        terminal:[
-            "propagando por blocos Transformer...",
-            "refinando representações internas...",
-            "estado latente atualizado"
-        ]
+        id: "camadas",
+        tag: "06 • TRANSFORMER_LAYERS",
+        title: "Camadas Ocultas (MLP)",
+        desc: "Processamento profundo e extração de abstrações semânticas em rede neural feed-forward.",
+        run: (q, terminal, codeBox, callback) => {
+            codeBox.textContent = "Output = LayerNorm(x + SubLayer(x))";
+            
+            let layer = 0;
+            // Corrigido o vazamento de escopo limpando o intervalo com variável interna estrita
+            const layerInterval = setInterval(() => {
+                layer += 4;
+                terminal.innerHTML = `<div class='terminal-line sys'>Propagando tensores: Camada ${layer}/32</div>`;
+                terminal.innerHTML += `<div class='terminal-line out'>Ajustando pesos via SwiGLU...</div>`;
+                if(layer >= 32) {
+                    clearInterval(layerInterval);
+                    callback();
+                }
+            }, 120);
+        }
     },
     {
-        id:"probabilidade",
-        tag:"07 • LOGITS",
-        title:"Distribuição de probabilidade",
-        text:"O modelo estima a probabilidade dos próximos tokens possíveis.",
-        code:"estado final → logits → probabilidades",
-        log:"Distribuição dos próximos tokens calculada.",
-        terminal:[
-            "projetando estado final no vocabulário...",
-            "calculando logits...",
-            "probabilidades dos próximos tokens estimadas"
-        ]
+        id: "logits",
+        tag: "07 • LOGITS / SOFTMAX",
+        title: "Previsão Estatística",
+        desc: "Projeção do estado latente de volta ao espaço do vocabulário para extrair chances de termos.",
+        run: (q, terminal, codeBox, callback) => {
+            codeBox.textContent = "Probabilidades = Softmax(Logits)";
+            terminal.innerHTML = "<div class='terminal-line sys'>Calculando Logits de última camada...</div>";
+            
+            setTimeout(() => {
+                terminal.innerHTML += "<div class='terminal-line out'>Top candidatos a próx. Token:</div>";
+                terminal.innerHTML += "<div class='terminal-line out'>• 'A' ➔ 72.4%</div>";
+                terminal.innerHTML += "<div class='terminal-line out'>• 'Fintechs' ➔ 18.1%</div>";
+                terminal.innerHTML += "<div class='terminal-line out'>• 'Redução' ➔ 4.3%</div>";
+                terminal.scrollTop = terminal.scrollHeight;
+                callback();
+            }, 800);
+        }
     },
     {
-        id:"geracao",
-        tag:"08 • RESPOSTA",
-        title:"Geração textual",
-        text:"Tokens são escolhidos sequencialmente e convertidos em texto.",
-        code:"tokens gerados → texto final",
-        log:"Resposta textual reconstruída.",
-        terminal:[
-            "selecionando próximo token...",
-            "acumulando sequência gerada...",
-            "resposta convertida em texto"
-        ]
+        id: "geracao",
+        tag: "08 • AUTOREGRESSIVE",
+        title: "Geração Textual Ativa",
+        desc: "O modelo realimenta a si mesmo adicionando o token escolhido na entrada seguidamente.",
+        run: (q, terminal, codeBox, callback) => {
+            codeBox.textContent = "Loop: Token[t] ➔ Input[t+1]";
+            terminal.innerHTML = "<div class='terminal-line sys'>Iniciando amostragem por temperatura...</div>";
+            
+            let count = 0;
+            const genInterval = setInterval(() => {
+                count += 3;
+                terminal.innerHTML = `<div class='terminal-line out'>Tokens decodificados: ${count}</div>`;
+                if(count >= 24) {
+                    clearInterval(genInterval);
+                    callback();
+                }
+            }, 100);
+        }
     }
 ];
 
 const pipeline = document.getElementById("pipeline");
-const traceLog = document.getElementById("traceLog");
 const result = document.getElementById("result");
-let runningTimers = [];
+const finalOutput = document.getElementById("finalOutput");
+let currentTimers = [];
 
-function buildPipeline(){
-    pipeline.innerHTML = steps.map(s => `
+function buildPipelineVisuals() {
+    pipeline.innerHTML = stepsConfig.map(s => `
         <div class="step" id="step-${s.id}">
-            <div class="processing-grid"></div>
             <small>${s.tag}</small>
             <h3>${s.title}</h3>
-            <p>${s.text}</p>
-            <code>${s.code}</code>
-
+            <p>${s.desc}</p>
+            <code id="code-${s.id}">...</code>
             <div class="mini-terminal" id="terminal-${s.id}">
                 <div class="terminal-line">standby<span class="cursor"></span></div>
             </div>
-
-            <div class="progress-line">
-                <span id="progress-${s.id}"></span>
-            </div>
-
+            <div class="progress-line"><span id="progress-${s.id}"></span></div>
             <div class="status">Aguardando</div>
         </div>
     `).join("");
 }
 
-function addLog(text){
-    const div = document.createElement("div");
-    div.className = "log-item";
-    div.innerHTML = text;
-    traceLog.appendChild(div);
-    traceLog.scrollTop = traceLog.scrollHeight;
+function resetPipeline() {
+    currentTimers.forEach(t => clearTimeout(t));
+    currentTimers = [];
+    result.style.display = "none";
+    finalOutput.innerHTML = "";
+    buildPipelineVisuals();
 }
 
-function clearTimers(){
-    runningTimers.forEach(timer => clearTimeout(timer));
-    runningTimers = [];
-}
-
-function resetPipeline(){
-    clearTimers();
-
-    result.classList.remove("show");
-
-    traceLog.innerHTML = `<div class="log-item">Aguardando entrada textual.</div>`;
-
-    document.querySelectorAll(".step").forEach(step=>{
-        step.classList.remove("active","done");
-        step.querySelector(".status").textContent = "Aguardando";
-    });
-
-    steps.forEach(s=>{
-        const terminal = document.getElementById("terminal-" + s.id);
-        const progress = document.getElementById("progress-" + s.id);
-
-        if(terminal){
-            terminal.innerHTML = `<div class="terminal-line">standby<span class="cursor"></span></div>`;
-        }
-
-        if(progress){
-            progress.style.width = "0%";
-        }
-    });
-}
-
-function typeTerminalLine(terminal, text, delay){
-    const timer = setTimeout(()=>{
-        const line = document.createElement("div");
-        line.className = "terminal-line";
-        line.innerHTML = `${text}<span class="cursor"></span>`;
-
-        terminal.querySelectorAll(".cursor").forEach(cursor => cursor.remove());
-        terminal.appendChild(line);
-        terminal.scrollTop = terminal.scrollHeight;
-    }, delay);
-
-    runningTimers.push(timer);
-}
-
-function runStepVisuals(stepData){
-    const terminal = document.getElementById("terminal-" + stepData.id);
-    const progress = document.getElementById("progress-" + stepData.id);
-
-    terminal.innerHTML = "";
-    progress.style.width = "8%";
-
-    stepData.terminal.forEach((line, i)=>{
-        typeTerminalLine(terminal, line, i * 260);
-
-        const timer = setTimeout(()=>{
-            progress.style.width = `${Math.min(100, 24 + (i + 1) * 26)}%`;
-        }, i * 260 + 120);
-
-        runningTimers.push(timer);
-    });
-
-    const finalTimer = setTimeout(()=>{
-        progress.style.width = "100%";
-        terminal.querySelectorAll(".cursor").forEach(cursor => cursor.remove());
-
-        const ok = document.createElement("div");
-        ok.className = "terminal-line";
-        ok.innerHTML = "estado simulado concluído";
-        terminal.appendChild(ok);
-    }, stepData.terminal.length * 260 + 180);
-
-    runningTimers.push(finalTimer);
-}
-
-function runPipeline(){
+function runPipeline() {
     resetPipeline();
+    const promptValue = document.getElementById("question").value.trim() || "A Veropred mitiga risco de crédito.";
+    document.getElementById("m-tokens").textContent = getMockTokens(promptValue).length + 32;
 
-    const q = document.getElementById("question").value.trim() || "Pergunta sem conteúdo.";
+    function executeStep(index) {
+        if(index >= stepsConfig.length) {
+            setTimeout(() => {
+                result.style.display = "block";
+                result.scrollIntoView({ behavior: "smooth", block: "start" });
+                streamFinalResponse();
+            }, 400);
+            return;
+        }
 
-    document.querySelector("#step-entrada code").textContent = "“" + q + "”";
+        const config = stepsConfig[index];
+        const stepEl = document.getElementById(`step-${config.id}`);
+        const terminalEl = document.getElementById(`terminal-${config.id}`);
+        const codeEl = document.getElementById(`code-${config.id}`);
+        const progressEl = document.getElementById(`progress-${config.id}`);
 
-    traceLog.innerHTML = `
-        <div class="log-item"><b>Entrada textual recebida:</b><br>${q}</div>
-    `;
+        document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+        stepEl.classList.add("active");
+        stepEl.querySelector(".status").textContent = "Processando...";
+        progressEl.style.width = "40%";
 
-    steps.forEach((s, index)=>{
-        const timer = setTimeout(()=>{
-            const el = document.getElementById("step-" + s.id);
+        config.run(promptValue, terminalEl, codeEl, () => {
+            progressEl.style.width = "100%";
+            stepEl.classList.remove("active");
+            stepEl.classList.add("done");
+            stepEl.querySelector(".status").textContent = "Concluído";
+            
+            executeStep(index + 1);
+        });
+    }
 
-            document.querySelectorAll(".step").forEach(step=>{
-                step.classList.remove("active");
-            });
-
-            el.classList.add("active");
-            el.querySelector(".status").textContent = "Processando";
-
-            runStepVisuals(s);
-            addLog(`<b>${s.title}</b><br>${s.log}`);
-
-            const doneTimer = setTimeout(()=>{
-                el.classList.remove("active");
-                el.classList.add("done");
-                el.querySelector(".status").textContent = "Concluído";
-            }, 1050);
-
-            runningTimers.push(doneTimer);
-
-            if(index === steps.length - 1){
-                const resultTimer = setTimeout(()=>{
-                    result.classList.add("show");
-                    result.scrollIntoView({behavior:"smooth", block:"start"});
-                }, 1450);
-
-                runningTimers.push(resultTimer);
-            }
-        }, index * 1250);
-
-        runningTimers.push(timer);
-    });
+    executeStep(0);
 }
 
-buildPipeline();
+function streamFinalResponse() {
+    const text = "A Veropred revoluciona a engrenagem de crédito de fintechs através de três pilares:\n\n" +
+                 "1. Engenharia de Cutoff Dinâmico: Substitui regras de corte estáticas por modelos preditivos que recalculam o risco por faixa marginal, segurando a inadimplência sem travar a esteira.\n" +
+                 "2. Orquestração de SwiGLU e Embeddings Customizados: Identifica padrões comportamentais de novos tomadores antes mesmo da negativa tradicional de birôs.\n" +
+                 "3. Simulações em Tempo Real: Executa testes de estresse contínuos sobre a carteira ativa de crédito, otimizando a rentabilidade total.";
+    
+    let i = 0;
+    finalOutput.innerHTML = "";
+    const interval = setInterval(() => {
+        finalOutput.innerHTML += text.charAt(i);
+        i++;
+        if(i >= text.length) clearInterval(interval);
+    }, 10);
+}
+
+buildPipelineVisuals();
 </script>
 
 </body>
