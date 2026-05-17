@@ -248,7 +248,7 @@ button:hover{
     overflow:hidden;
     display:flex;
     flex-direction:column;
-    justify-content:between;
+    justify-content:space-between; /* Corrigido de 'between' para 'space-between' */
 }
 
 .step.active{
@@ -357,7 +357,7 @@ button:hover{
 .progress-line{
     height:4px;
     margin-top:12px;
-    border-radius:999px;
+    border-radius999px;
     background:rgba(100,255,191,.05);
     overflow:hidden;
 }
@@ -491,18 +491,20 @@ button:hover{
     <section class="hero">
         <div>
             <div class="kicker">Análise em Tempo Real</div>
-            <h1>Como funciona a matemática oculta de um LLM</h1>
+            <h1>Inspeção de Estados Latentes e Inferência LLM</h1>
         </div>
 
         <div class="lab-panel">
-            <h2>Prompt de entrada</h2>
-            <p>Insira uma pergunta para ver como as camadas do Transformer processam os tensores matemáticos passo a passo.</p>
+            <h2>Ingestão de Prompt</h2>
+            <p>
+                Insira uma requisição textual para inspecionar a transformação dos tensores e a dinâmica estocástica nas camadas ocultas do Transformer.
+            </p>
 
             <div class="question-box">
                 <textarea id="question">Como a Veropred ajuda uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
                 <div class="actions">
-                    <button class="primary" onclick="runPipeline()">Executar Inferência</button>
-                    <button class="secondary" onclick="resetPipeline()">Reiniciar</button>
+                    <button class="primary" onclick="runPipeline()">Iniciar Inspeção</button>
+                    <button class="secondary" onclick="resetPipeline()">Resetar</button>
                 </div>
             </div>
         </div>
@@ -541,7 +543,6 @@ button:hover{
 </main>
 
 <script>
-// Mock de Dicionário básico para simular quebra de tokens reais
 function getMockTokens(text) {
     const clean = text.replace(/[?.,!]/g, '');
     return clean.split(/\s+/).map(word => {
@@ -637,7 +638,6 @@ const stepsConfig = [
             setTimeout(() => {
                 terminal.innerHTML += "<div class='terminal-line out'>Matriz de correlação ativada:</div>";
                 
-                // Cria uma micro matriz visível mudando de cor
                 const container = document.createElement("div");
                 container.className = "attention-matrix";
                 for(let i=0; i<5; i++){
@@ -669,12 +669,13 @@ const stepsConfig = [
             codeBox.textContent = "Output = LayerNorm(x + SubLayer(x))";
             
             let layer = 0;
-            const interval = setInterval(() => {
+            // Corrigido o vazamento de escopo limpando o intervalo com variável interna estrita
+            const layerInterval = setInterval(() => {
                 layer += 4;
                 terminal.innerHTML = `<div class='terminal-line sys'>Propagando tensores: Camada ${layer}/32</div>`;
                 terminal.innerHTML += `<div class='terminal-line out'>Ajustando pesos via SwiGLU...</div>`;
                 if(layer >= 32) {
-                    clearInterval(interval);
+                    clearInterval(layerInterval);
                     callback();
                 }
             }, 120);
@@ -709,11 +710,11 @@ const stepsConfig = [
             terminal.innerHTML = "<div class='terminal-line sys'>Iniciando amostragem por temperatura...</div>";
             
             let count = 0;
-            const interval = setInterval(() => {
+            const genInterval = setInterval(() => {
                 count += 3;
                 terminal.innerHTML = `<div class='terminal-line out'>Tokens decodificados: ${count}</div>`;
                 if(count >= 24) {
-                    clearInterval(interval);
+                    clearInterval(genInterval);
                     callback();
                 }
             }, 100);
@@ -757,7 +758,6 @@ function runPipeline() {
 
     function executeStep(index) {
         if(index >= stepsConfig.length) {
-            // Fim do pipeline, exibe output estruturado
             setTimeout(() => {
                 result.style.display = "block";
                 result.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -772,7 +772,6 @@ function runPipeline() {
         const codeEl = document.getElementById(`code-${config.id}`);
         const progressEl = document.getElementById(`progress-${config.id}`);
 
-        // Set Step Active
         document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
         stepEl.classList.add("active");
         stepEl.querySelector(".status").textContent = "Processando...";
@@ -806,7 +805,6 @@ function streamFinalResponse() {
     }, 10);
 }
 
-// Inicializa a interface limpa
 buildPipelineVisuals();
 </script>
 
