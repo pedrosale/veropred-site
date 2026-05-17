@@ -61,9 +61,15 @@ select:focus {
 header { margin-bottom: 28px; }
 
 h1 {
+    font-weight: 800;
+    line-height: .96;
     margin: 0;
     font-size: clamp(28px, 4vw, 48px);
     letter-spacing: -1px;
+}
+
+input::placeholder {
+    color: rgba(244,234,215,.45);
 }
 
 .subtitle {
@@ -85,12 +91,14 @@ h1 {
 }
 
 .card {
-background:
-linear-gradient(
-    180deg,
-    rgba(168,79,43,.92),
-    rgba(111,47,28,.96)
-);
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(168,79,43,.92),
+            rgba(111,47,28,.96)
+        );
     border: 1px solid var(--line);
     border-radius: 22px;
     padding: 20px;
@@ -100,6 +108,35 @@ linear-gradient(
 .card h2 {
     margin: 0 0 16px;
     font-size: 18px;
+}
+
+.card {
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.42);
+    border-color: rgba(244,234,215,.30);
+}
+
+button {
+    transition:
+        transform .18s ease,
+        opacity .18s ease,
+        box-shadow .18s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.28);
+}
+
+button:active {
+    transform: translateY(1px);
 }
 
 .card::before {
