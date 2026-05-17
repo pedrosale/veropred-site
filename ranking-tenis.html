@@ -7,28 +7,49 @@
 
 <style>
 :root {
-    --bg: #0d0f12;
-    --panel: #151922;
-    --panel-2: #1d2330;
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
-    --gold: #d6a85f;
-    --green: #22c55e;
-    --red: #ef4444;
-    --line: rgba(255,255,255,.09);
+    /* 60% — Saibro / terra batida */
+    --bg: #8f3f24;
+    --panel: #a84f2b;
+    --panel-2: #6f2f1c;
+
+    /* 30% — Verde Roland Garros */
+    --green-rg: #1f5f3b;
+    --green-rg-2: #17472d;
+
+    /* 10% — Creme / linha branca */
+    --cream: #f4ead7;
+    --text: #fff8ec;
+    --muted: #e2c7a7;
+
+    --gold: #f4ead7;
+    --green: #1f5f3b;
+    --red: #c0392b;
+    --line: rgba(244,234,215,.22);
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     font-family: Inter, Arial, sans-serif;
-    background:
-        radial-gradient(circle at top, rgba(214,168,95,.16), transparent 32%),
-        var(--bg);
+background:
+radial-gradient(circle at top left, rgba(244,234,215,.10), transparent 22%),
+radial-gradient(circle at bottom right, rgba(31,95,59,.12), transparent 28%),
+linear-gradient(
+    145deg,
+    #7a341d 0%,
+    #8f3f24 35%,
+    #5c2617 72%,
+    #173827 100%
+);
     color: var(--text);
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: rgba(244,234,215,.45);
+    box-shadow: 0 0 0 3px rgba(244,234,215,.08);
 }
 
 .app {
@@ -37,14 +58,18 @@ body {
     padding: 32px 18px 60px;
 }
 
-header {
-    margin-bottom: 28px;
-}
+header { margin-bottom: 28px; }
 
 h1 {
+    font-weight: 800;
+    line-height: .96;
     margin: 0;
     font-size: clamp(28px, 4vw, 48px);
     letter-spacing: -1px;
+}
+
+input::placeholder {
+    color: rgba(244,234,215,.45);
 }
 
 .subtitle {
@@ -61,12 +86,19 @@ h1 {
 
 @media (min-width: 900px) {
     .grid {
-        grid-template-columns: 360px 1fr;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
 .card {
-    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(168,79,43,.92),
+            rgba(111,47,28,.96)
+        );
     border: 1px solid var(--line);
     border-radius: 22px;
     padding: 20px;
@@ -76,6 +108,49 @@ h1 {
 .card h2 {
     margin: 0 0 16px;
     font-size: 18px;
+}
+
+.card {
+    transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.42);
+    border-color: rgba(244,234,215,.30);
+}
+
+button {
+    transition:
+        transform .18s ease,
+        opacity .18s ease,
+        box-shadow .18s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.28);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.06),
+            transparent 30%
+        );
 }
 
 label {
@@ -90,23 +165,28 @@ input, select, button {
     border-radius: 12px;
     border: 1px solid var(--line);
     padding: 12px;
-    background: #0f131b;
+background: rgba(244,234,215,.08);
+backdrop-filter: blur(6px);
     color: var(--text);
     font-size: 14px;
 }
 
 button {
     cursor: pointer;
-    background: linear-gradient(135deg, #c99648, #f0c879);
-    color: #111;
+background: linear-gradient(
+    135deg,
+    #315f45,
+    #214332
+);
+    color: var(--cream);
     font-weight: 700;
     border: none;
     margin-top: 14px;
 }
 
 button.secondary {
-    background: #252b38;
-    color: var(--text);
+    background: rgba(244,234,215,.10);
+    color: var(--cream);
     border: 1px solid var(--line);
 }
 
@@ -114,20 +194,6 @@ button.danger {
     background: rgba(239,68,68,.16);
     color: #fecaca;
     border: 1px solid rgba(239,68,68,.35);
-}
-
-.players-list {
-    display: grid;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.player-pill {
-    background: rgba(255,255,255,.04);
-    border: 1px solid var(--line);
-    padding: 10px 12px;
-    border-radius: 12px;
-    color: var(--muted);
 }
 
 .table-wrap {
@@ -155,6 +221,11 @@ th {
 
 td:first-child, th:first-child {
     text-align: left;
+    position: sticky;
+    left: 0;
+   background: rgba(122,52,29,.92);
+backdrop-filter: blur(8px);
+    z-index: 2;
 }
 
 .rank {
@@ -162,10 +233,19 @@ td:first-child, th:first-child {
     font-weight: 800;
 }
 
-.history {
+.history,
+.players-list {
     display: grid;
     gap: 10px;
     margin-top: 10px;
+}
+
+.match,
+.player-pill {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
 }
 
 .match {
@@ -173,17 +253,11 @@ td:first-child, th:first-child {
     justify-content: space-between;
     gap: 12px;
     align-items: center;
-    background: rgba(255,255,255,.04);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px;
 }
 
-.match strong {
-    color: var(--text);
-}
-
-.match small {
+.match small,
+.player-pill,
+.status {
     color: var(--muted);
 }
 
@@ -195,7 +269,6 @@ td:first-child, th:first-child {
 
 .status {
     margin-top: 12px;
-    color: var(--muted);
     font-size: 13px;
 }
 
@@ -204,9 +277,25 @@ td:first-child, th:first-child {
     padding: 4px 8px;
     border-radius: 999px;
     font-size: 12px;
-    background: rgba(214,168,95,.12);
-    color: var(--gold);
-    border: 1px solid rgba(214,168,95,.25);
+    background: rgba(31,95,59,.28);
+    color: var(--cream);
+    border: 1px solid rgba(244,234,215,.28);
+}
+
+.check-cell input {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: var(--green-rg);
+}
+
+.availability-table th {
+    white-space: nowrap;
+}
+
+.availability-table td:first-child,
+.availability-table th:first-child {
+    min-width: 180px;
 }
 </style>
 </head>
@@ -217,28 +306,13 @@ td:first-child, th:first-child {
         <span class="badge">Ranking interno · Todos contra todos</span>
         <h1>Ranking de Jogos de Tênis</h1>
         <p class="subtitle">
-            Insira os resultados das partidas. O ranking é atualizado automaticamente com pontuação,
-            vitórias, derrotas, games vencidos, games sofridos, saldo e critérios de desempate.
+            Ranking, histórico de partidas e disponibilidade dos participantes para as quartas-feiras de 2026.
         </p>
     </header>
 
     <div class="grid">
-        <aside class="card">
-            <h2>1. Participantes</h2>
-
-            <label>Nome do jogador</label>
-            <input id="playerName" placeholder="Ex: Pedro" />
-            <button onclick="addPlayer()">Adicionar jogador</button>
-
-            <div class="status" id="playersStatus"></div>
-            <div class="players-list" id="playersList"></div>
-
-            <button class="secondary" onclick="generateSchedule()">Gerar confrontos</button>
-            <button class="danger" onclick="resetAll()">Resetar tudo</button>
-        </aside>
-
         <main class="card">
-            <h2>2. Lançar resultado</h2>
+            <h2>1. Lançar resultado</h2>
 
             <label>Confronto</label>
             <select id="matchSelect"></select>
@@ -257,10 +331,12 @@ td:first-child, th:first-child {
             <button onclick="saveMatch()">Salvar resultado</button>
             <div class="status" id="matchStatus"></div>
         </main>
+
+
     </div>
 
     <section class="card" style="margin-top:18px;">
-        <h2>3. Ranking atualizado</h2>
+        <h2>2. Ranking atualizado</h2>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -272,8 +348,8 @@ td:first-child, th:first-child {
                         <th>Derrotas</th>
                         <th>Games Vencidos</th>
                         <th>Games Sofridos</th>
-                        <th>Saldo de Games</th>
-                        <th>Pontos Totais</th>
+                        <th>Saldo</th>
+                        <th>Pontos</th>
                     </tr>
                 </thead>
                 <tbody id="rankingBody"></tbody>
@@ -282,9 +358,49 @@ td:first-child, th:first-child {
     </section>
 
     <section class="card" style="margin-top:18px;">
-        <h2>4. Histórico de jogos</h2>
+        <h2>3. Disponibilidade nas quartas-feiras</h2>
+        <div class="status">
+            Todos começam marcados como disponíveis. Cada participante pode desmarcar a data em que não puder jogar.
+        </div>
+        <div class="table-wrap" style="margin-top:14px;">
+            <table class="availability-table">
+                <thead id="availabilityHead"></thead>
+                <tbody id="availabilityBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+<section class="card" style="margin-top:18px;">
+    <h2>4. Sugestão de jogos por quarta-feira</h2>
+    <div class="status">
+        Sugestões automáticas considerando disponibilidade e priorizando quem tem menos jogos.
+    </div>
+    <div class="history" id="suggestions"></div>
+</section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>5. Histórico de jogos</h2>
         <div class="history" id="history"></div>
     </section>
+
+    <section class="card" style="margin-top:18px;">
+        <h2>6. Participantes</h2>
+
+        <label>Nome do jogador</label>
+        <input id="playerName" placeholder="Ex: Pedro" />
+        <button onclick="addPlayer()">Adicionar jogador</button>
+
+        <div class="status" id="playersStatus"></div>
+        <div class="players-list" id="playersList"></div>
+    </section>
+	
+	<section class="card" style="margin-top:18px;">
+    <h2>7. Administração</h2>
+    <div class="status">
+        Use apenas se quiser apagar todos os jogadores, resultados, confrontos e disponibilidades.
+    </div>
+    <button class="danger" onclick="resetAll()">Resetar tudo</button>
+</section>
 </div>
 
 <script type="module">
@@ -297,13 +413,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBUcd4H3LoMED6LDVAr83UgUq0JuLWYB8c",
+    apiKey: "COLE_SUA_API_KEY_AQUI",
     authDomain: "ranking-tenis-75f0d.firebaseapp.com",
     projectId: "ranking-tenis-75f0d",
     storageBucket: "ranking-tenis-75f0d.firebasestorage.app",
-    messagingSenderId: "915783780117",
-    appId: "1:915783780117:web:360b06af480f1a91e94b1c",
-    measurementId: "G-1MTW3W1597"
+    messagingSenderId: "COLE_SEU_MESSAGING_SENDER_ID_AQUI",
+    appId: "COLE_SEU_APP_ID_AQUI",
+    measurementId: "COLE_SEU_MEASUREMENT_ID_AQUI"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -313,19 +429,168 @@ const rankingRef = doc(db, "tennisRanking", "main");
 let state = {
     players: [],
     schedule: [],
-    matches: []
+    matches: [],
+    availability: {}
 };
 
 let firebaseLoaded = false;
 
+function getWednesdaysFromJune2026() {
+    const dates = [];
+    const start = new Date(2026, 5, 1);
+    const end = new Date(2026, 11, 31);
+
+    const current = new Date(start);
+
+    while (current.getDay() !== 3) {
+        current.setDate(current.getDate() + 1);
+    }
+
+    while (current <= end) {
+        dates.push(current.toISOString().split("T")[0]);
+        current.setDate(current.getDate() + 7);
+    }
+
+    return dates;
+}
+
+const wednesdays2026 = getWednesdaysFromJune2026();
+
+function formatDateBR(dateString) {
+    const [year, month, day] = dateString.split("-");
+    return `${day}/${month}`;
+}
+
+function normalizeState() {
+    if (!state.players) state.players = [];
+    if (!state.schedule) state.schedule = [];
+    if (!state.matches) state.matches = [];
+    if (!state.availability) state.availability = {};
+
+    state.players.forEach(player => {
+        if (!state.availability[player]) {
+            state.availability[player] = {};
+        }
+
+        wednesdays2026.forEach(date => {
+            if (state.availability[player][date] === undefined) {
+                state.availability[player][date] = true;
+            }
+        });
+    });
+
+    Object.keys(state.availability).forEach(player => {
+        if (!state.players.includes(player)) {
+            delete state.availability[player];
+        }
+    });
+	
+	if (state.players.length === 8 && (!state.schedule || state.schedule.length === 0)) {
+    state.schedule = [];
+
+    for (let i = 0; i < state.players.length; i++) {
+        for (let j = i + 1; j < state.players.length; j++) {
+            state.schedule.push({
+                id: `${state.players[i]}__vs__${state.players[j]}`,
+                playerA: state.players[i],
+                playerB: state.players[j]
+            });
+        }
+    }
+}
+}
+
+function suggestMatchesByDate() {
+    const playedIds = new Set(state.matches.map(m => m.id));
+    let pendingMatches = state.schedule.filter(m => !playedIds.has(m.id));
+
+    const gamesCount = {};
+
+    state.players.forEach(player => {
+        gamesCount[player] = state.matches.filter(m =>
+            m.playerA === player || m.playerB === player
+        ).length;
+    });
+
+    return wednesdays2026.map(date => {
+        const availablePlayers = state.players.filter(player =>
+            state.availability?.[player]?.[date] !== false
+        );
+
+        const possibleMatches = pendingMatches
+            .filter(m =>
+                availablePlayers.includes(m.playerA) &&
+                availablePlayers.includes(m.playerB)
+            )
+            .sort((a, b) => {
+                const totalA = gamesCount[a.playerA] + gamesCount[a.playerB];
+                const totalB = gamesCount[b.playerA] + gamesCount[b.playerB];
+
+                return totalA - totalB;
+            });
+
+        const selectedMatch = possibleMatches[0] || null;
+
+        if (selectedMatch) {
+            pendingMatches = pendingMatches.filter(m => m.id !== selectedMatch.id);
+
+            gamesCount[selectedMatch.playerA]++;
+            gamesCount[selectedMatch.playerB]++;
+        }
+
+        return {
+            date,
+            match: selectedMatch
+        };
+    });
+}
+function renderSuggestions() {
+    const container = document.getElementById("suggestions");
+    const suggestions = suggestMatchesByDate();
+
+    container.innerHTML = suggestions.map(item => {
+        if (!item.match) {
+            return `
+                <div class="match">
+                    <div>
+                        <strong>${formatDateBR(item.date)}</strong><br>
+                        <small>Nenhum confronto possível com a disponibilidade atual.</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="match">
+                <div>
+                    <strong>${formatDateBR(item.date)} · ${item.match.playerA} x ${item.match.playerB}</strong><br>
+                    <small>Sugestão automática: ambos disponíveis e com menor volume de jogos.</small>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
 async function saveState() {
+    normalizeState();
     await setDoc(rankingRef, state);
 }
 
 onSnapshot(rankingRef, async (snapshot) => {
     if (snapshot.exists()) {
         state = snapshot.data();
+        normalizeState();
+
+        if (
+            state.players.length === 8 &&
+            state.schedule.length === 28 &&
+            (!snapshot.data().schedule || snapshot.data().schedule.length === 0)
+        ) {
+            await saveState();
+        }
+
     } else {
+        normalizeState();
         await saveState();
     }
 
@@ -342,31 +607,17 @@ window.addPlayer = async function () {
     if (state.players.includes(name)) return alert("Este jogador já foi cadastrado.");
 
     state.players.push(name);
+    state.availability[name] = {};
+
+    wednesdays2026.forEach(date => {
+        state.availability[name][date] = true;
+    });
+
     input.value = "";
-
     await saveState();
 };
 
-window.generateSchedule = async function () {
-    if (state.players.length !== 8) {
-        return alert("Cadastre exatamente 8 jogadores antes de gerar os confrontos.");
-    }
 
-    const schedule = [];
-
-    for (let i = 0; i < state.players.length; i++) {
-        for (let j = i + 1; j < state.players.length; j++) {
-            schedule.push({
-                id: `${state.players[i]}__vs__${state.players[j]}`,
-                playerA: state.players[i],
-                playerB: state.players[j]
-            });
-        }
-    }
-
-    state.schedule = schedule;
-    await saveState();
-};
 
 window.saveMatch = async function () {
     const matchId = document.getElementById("matchSelect").value;
@@ -406,6 +657,15 @@ window.deleteMatch = async function (id) {
     await saveState();
 };
 
+window.toggleAvailability = async function (player, date, checked) {
+    if (!state.availability[player]) {
+        state.availability[player] = {};
+    }
+
+    state.availability[player][date] = checked;
+    await saveState();
+};
+
 function calculateRanking() {
     const table = {};
 
@@ -425,6 +685,8 @@ function calculateRanking() {
     state.matches.forEach(match => {
         const A = table[match.playerA];
         const B = table[match.playerB];
+
+        if (!A || !B) return;
 
         A.jogos++;
         B.jogos++;
@@ -466,7 +728,6 @@ function sortRanking(players) {
         if (direct) return direct;
 
         if (b.saldo !== a.saldo) return b.saldo - a.saldo;
-
         if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
 
         return a.player.localeCompare(b.player);
@@ -492,6 +753,11 @@ function renderPlayers() {
     const status = document.getElementById("playersStatus");
 
     status.innerHTML = `${state.players.length}/8 jogadores cadastrados`;
+
+    if (!state.players.length) {
+        list.innerHTML = `<div class="status">Nenhum participante cadastrado ainda.</div>`;
+        return;
+    }
 
     list.innerHTML = state.players
         .map(p => `<div class="player-pill">${p}</div>`)
@@ -523,6 +789,15 @@ function renderRanking() {
     const body = document.getElementById("rankingBody");
     const ranking = calculateRanking();
 
+    if (!ranking.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="9">Nenhum jogador cadastrado ainda.</td>
+            </tr>
+        `;
+        return;
+    }
+
     body.innerHTML = ranking.map((p, i) => `
         <tr>
             <td class="rank">${i + 1}</td>
@@ -534,6 +809,47 @@ function renderRanking() {
             <td>${p.gamesSofridos}</td>
             <td>${p.saldo}</td>
             <td><strong>${p.pontos}</strong></td>
+        </tr>
+    `).join("");
+}
+
+function renderAvailability() {
+    const head = document.getElementById("availabilityHead");
+    const body = document.getElementById("availabilityBody");
+
+    head.innerHTML = `
+        <tr>
+            <th>Participante</th>
+            ${wednesdays2026.map(date => `<th>${formatDateBR(date)}</th>`).join("")}
+        </tr>
+    `;
+
+    if (!state.players.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="${wednesdays2026.length + 1}">
+                    Cadastre participantes para montar a tabela de disponibilidade.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    body.innerHTML = state.players.map(player => `
+        <tr>
+            <td><strong>${player}</strong></td>
+            ${wednesdays2026.map(date => {
+                const checked = state.availability?.[player]?.[date] !== false;
+                return `
+                    <td class="check-cell">
+                        <input 
+                            type="checkbox"
+                            ${checked ? "checked" : ""}
+                            onchange="toggleAvailability('${player}', '${date}', this.checked)"
+                        />
+                    </td>
+                `;
+            }).join("")}
         </tr>
     `).join("");
 }
@@ -569,28 +885,41 @@ function renderStatus() {
 }
 
 window.resetAll = async function () {
+
+    const senha = prompt("Digite a senha de administrador:");
+
+    if (senha !== "adminsagrada") {
+        alert("Senha incorreta.");
+        return;
+    }
+
     if (!confirm("Tem certeza que deseja apagar todos os dados?")) return;
 
     state = {
         players: [],
         schedule: [],
-        matches: []
+        matches: [],
+        availability: {}
     };
 
     await saveState();
+
+    alert("Banco resetado com sucesso.");
 };
 
 function render() {
     if (!firebaseLoaded) return;
 
-    renderPlayers();
+    normalizeState();
     renderMatchSelect();
     renderRanking();
+    renderAvailability();
+    renderSuggestions();
     renderHistory();
+    renderPlayers();
     renderStatus();
 }
 </script>
-
 
 </body>
 </html>
