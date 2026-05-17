@@ -502,7 +502,8 @@ function normalizeState() {
 
 function suggestMatchesByDate() {
     const playedIds = new Set(state.matches.map(m => m.id));
-    const pendingMatches = state.schedule.filter(m => !playedIds.has(m.id));
+    let pendingMatches = state.schedule.filter(m => !playedIds.has(m.id));
+
     const gamesCount = {};
 
     state.players.forEach(player => {
@@ -528,13 +529,21 @@ function suggestMatchesByDate() {
                 return totalA - totalB;
             });
 
+        const selectedMatch = possibleMatches[0] || null;
+
+        if (selectedMatch) {
+            pendingMatches = pendingMatches.filter(m => m.id !== selectedMatch.id);
+
+            gamesCount[selectedMatch.playerA]++;
+            gamesCount[selectedMatch.playerB]++;
+        }
+
         return {
             date,
-            match: possibleMatches[0] || null
+            match: selectedMatch
         };
     });
 }
-
 function renderSuggestions() {
     const container = document.getElementById("suggestions");
     const suggestions = suggestMatchesByDate();
