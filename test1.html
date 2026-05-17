@@ -1,812 +1,350 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Veropred AI Lab | Inferência LLM Observável</title>
+ChatGPT
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
 
-:root{
-    --bg:#050708;
-    --panel:#0b0f11;
-    --panel2:#101619;
-    --line:rgba(132,160,166,.22);
-    --line2:rgba(99,255,190,.20);
-    --text:#e8f0ee;
-    --muted:#91a1a0;
-    --soft:#b7c6c2;
-    --green:#64ffbf;
-    --green2:#9dffd8;
-    --cyan:#7fd8ff;
-    --steel:#4d5f63;
-    --graphite:#151b1e;
+
+
+Texto colado(406).txt
+Documento
+neste sistema, 
+
+tem como a lista de participantes ir para o final?
+
+outra coisa...
+
+quero que seja criada uma lista de participantes em forma de coluna e nas linhas todas as quartas feitas de 2026 a partir de Junho de 2026 (respectivas datas)
+
+no miolo da tabela um combobx, acho que é assim que se chama, com check em tudo...
+
+o usuario no máximo retira esse chec om um clique..
+
+essa info toda tb subir pra bd, é possível /
+
+
+Texto colado(407).txt
+Documento
+como fica code completo ?
+
+onde?
+
+21e1a300-25b9-4f16-b93a-1da73fc3ad4d.png
+
+Não necessariamente.
+
+O que define isso NÃO é o HTML novo em si.
+O que define é:
+
+const rankingRef = doc(db, "tennisRanking", "main");
+e principalmente:
+
+setDoc(rankingRef, state);
+Se o novo HTML usar:
+
+Collection: tennisRanking
+Document: main
+ele continuará escrevendo no MESMO documento.
+
+Então existem 3 cenários:
+
+1. Novo HTML usando o mesmo state expandido
+Exemplo:
+
+let state = {
+   players: [],
+   schedule: [],
+   matches: [],
+   availability: {}
 }
+Resultado:
 
-body{
-    min-height:100vh;
-    background:
-        radial-gradient(circle at 18% 12%, rgba(100,255,191,.10), transparent 30%),
-        radial-gradient(circle at 80% 18%, rgba(127,216,255,.08), transparent 34%),
-        radial-gradient(circle at 50% 90%, rgba(75,95,99,.22), transparent 42%),
-        linear-gradient(135deg,#030405,#0a0f11 56%,#050708);
-    color:var(--text);
-    font-family:"IBM Plex Mono","SFMono-Regular","Consolas","Courier New",monospace;
-    overflow-x:hidden;
+✅ NÃO perde dados antigos
+✅ Apenas adiciona o campo novo
+✅ Firebase faz merge estrutural na prática via overwrite completo do objeto atualizado
+
+2. Novo HTML usando state MENOR
+Exemplo:
+
+let state = {
+   players: []
 }
+E depois:
 
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    background-image:
-        linear-gradient(rgba(100,255,191,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(100,255,191,.035) 1px, transparent 1px);
-    background-size:42px 42px;
-    mask-image:linear-gradient(to bottom, rgba(0,0,0,.88), transparent 82%);
+setDoc(rankingRef, state);
+Resultado:
+
+❌ APAGA matches
+❌ APAGA availability
+❌ APAGA schedule
+
+Porque setDoc() sobrescreve o documento inteiro.
+
+3. Novo HTML apontando para outro documento
+Exemplo:
+
+doc(db, "tennisRanking", "novoCampeonato")
+Resultado:
+
+✅ mantém os antigos
+✅ cria outro campeonato separado
+
+Estrutura:
+
+tennisRanking
+   ├── main
+   └── novoCampeonato
+No seu caso atual, o MAIS seguro antes de trocar o HTML é:
+
+Exportar os dados atuais
+No Firestore:
+
+main
+   ⋮
+Depois:
+
+Export JSON
+ou copiar manualmente.
+
+Outra proteção MUITO boa:
+
+Trocar isto:
+
+setDoc(rankingRef, state);
+por isto:
+
+setDoc(rankingRef, state, { merge: true });
+Aí o Firebase passa a preservar campos antigos.
+
+Exemplo:
+
+await setDoc(rankingRef, {
+   availability: {}
+}, { merge: true });
+Resultado:
+
+✅ adiciona availability
+✅ sem apagar matches
+✅ sem apagar players
+
+Então no seu caso:
+
+ANTES de subir o HTML novo, eu recomendo fortemente alterar:
+
+await setDoc(rankingRef, state);
+para:
+
+await setDoc(rankingRef, state, { merge: true });
+nos métodos de save.
+
+
+
+Texto colado(408).txt
+Documento
+o novo é este
+
+Pensou por alguns segundos
+Esse novo HTML não deve zerar os dados antigos, porque ele lê o documento existente antes de salvar:
+
+if (snapshot.exists()) {
+    state = snapshot.data();
+    normalizeState();
 }
+Então ele preserva players, matches e schedule, e apenas cria availability em cima dos jogadores existentes 
 
-body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    background:
-        repeating-linear-gradient(
-            to bottom,
-            rgba(255,255,255,.025) 0px,
-            rgba(255,255,255,.025) 1px,
-            transparent 2px,
-            transparent 5px
-        );
-    opacity:.28;
-    mix-blend-mode:screen;
+.
+
+Mas eu faria uma correção de segurança antes de subir:
+
+Troque isto:
+
+await setDoc(rankingRef, state);
+por isto:
+
+await setDoc(rankingRef, state, { merge: true });
+Fica assim:
+
+async function saveState() {
+    normalizeState();
+    await setDoc(rankingRef, state, { merge: true });
 }
+Atenção: o botão Resetar tudo vai apagar tudo, porque ele redefine:
 
-.page{
-    position:relative;
-    z-index:1;
-    width:min(1280px, calc(100% - 36px));
-    margin:0 auto;
-    padding:44px 0 90px;
+state = {
+    players: [],
+    schedule: [],
+    matches: [],
+    availability: {}
+};
+Fora isso, ao abrir o novo HTML, a tendência é:
+
+mantém players
+mantém matches
+mantém schedule
+adiciona availability
+Só não esqueça de recolocar seu firebaseConfig real no lugar dos placeholders.
+
+
+onde fazer isso ?
+Só não esqueça de recolocar seu firebaseConfig real no lugar dos placeholders.
+
+No próprio HTML novo, dentro do <script type="module">.
+
+Procure este trecho:
+
+const firebaseConfig = {
+    apiKey: "COLE_SUA_API_KEY_AQUI",
+    authDomain: "ranking-tenis-75f0d.firebaseapp.com",
+    projectId: "ranking-tenis-75f0d",
+    storageBucket: "ranking-tenis-75f0d.firebasestorage.app",
+    messagingSenderId: "COLE_SEU_MESSAGING_SENDER_ID_AQUI",
+    appId: "COLE_SEU_APP_ID_AQUI",
+    measurementId: "COLE_SEU_MEASUREMENT_ID_AQUI"
+};
+E substitua pelos valores reais.
+
+Você consegue os valores aqui:
+
+Firebase Console
+Configurações do projeto
+   → Geral
+      → Seus apps
+         → ranking-tenis-web
+Depois desça até:
+
+SDK setup and configuration
+E copie o bloco parecido com:
+
+const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "...",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "...",
+  measurementId: "..."
+};
+Cole no HTML substituindo os placeholders.
+
+O resultado final no HTML deve ficar algo assim:
+
+const firebaseConfig = {
+    apiKey: "AIza....",
+    authDomain: "ranking-tenis-75f0d.firebaseapp.com",
+    projectId: "ranking-tenis-75f0d",
+    storageBucket: "ranking-tenis-75f0d.firebasestorage.app",
+    messagingSenderId: "915783780117",
+    appId: "1:915783780117:web:xxxxx",
+    measurementId: "G-XXXX"
+};
+Depois disso:
+
+salvar HTML
+→ subir pro GitHub
+→ abrir GitHub Pages
+E o site volta a conectar normalmente no mesmo Firestore.
+
+
+nao acheiu este await setDoc(rankingRef, state);
+
+No HTML novo ele está aqui:
+
+async function saveState() {
+    normalizeState();
+    await setDoc(rankingRef, state);
 }
+Você precisa alterar para:
 
-.topbar{
-    display:flex;
-    justify-content:center;
-    margin-bottom:62px;
+async function saveState() {
+    normalizeState();
+    await setDoc(rankingRef, state, { merge: true });
 }
+Ou seja, só acrescentar:
 
-.brand{
-    letter-spacing:.26em;
-    text-transform:uppercase;
-    color:var(--green2);
-    font-size:11px;
-    text-shadow:0 0 18px rgba(100,255,191,.28);
-}
+{ merge: true }
+no final do setDoc.
 
-.hero{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:42px;
-    align-items:center;
-    margin-bottom:48px;
-}
+Isso evita que um novo save sobrescreva campos antigos do documento no Firestore.
 
-.kicker{
-    color:var(--green);
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    font-size:11px;
-    margin-bottom:18px;
-}
 
-h1{
-    font-family:"IBM Plex Mono","Consolas","Courier New",monospace;
-    font-size:clamp(32px,4.5vw,54px);
-    line-height:1.05;
-    letter-spacing:-.04em;
-    font-weight:500;
-    margin-bottom:22px;
-    text-transform:uppercase;
-}
+<div class="grid">
+    <main class="card">
+        <h2>1. Lançar resultado</h2>
 
-.lab-panel{
-    border:1px solid var(--line);
-    border-radius:26px;
-    padding:26px;
-    background:
-        linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)),
-        radial-gradient(circle at top left, rgba(100,255,191,.12), transparent 42%),
-        rgba(8,12,14,.82);
-    box-shadow:
-        0 30px 90px rgba(0,0,0,.55),
-        inset 0 0 0 1px rgba(255,255,255,.025);
-    backdrop-filter:blur(12px);
-}
+        <label>Confronto</label>
+        <select id="matchSelect"></select>
 
-.lab-panel h2{
-    font-weight:500;
-    font-size:24px;
-    margin-bottom:12px;
-    letter-spacing:-.04em;
-    text-transform:uppercase;
-}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+                <label>Games do Jogador A</label>
+                <input id="scoreA" type="number" min="0" placeholder="0" />
+            </div>
+            <div>
+                <label>Games do Jogador B</label>
+                <input id="scoreB" type="number" min="0" placeholder="0" />
+            </div>
+        </div>
 
-.lab-panel p{
-    color:var(--muted);
-    line-height:1.55;
-    font-size:13px;
-}
+        <button onclick="saveMatch()">Salvar resultado</button>
+        <div class="status" id="matchStatus"></div>
+    </main>
 
-.question-box{
-    margin-top:22px;
-    display:grid;
-    gap:14px;
-}
+    <section class="card">
+        <h2>2. Ações do torneio</h2>
+        <button class="secondary" onclick="generateSchedule()">Gerar confrontos</button>
+        <button class="danger" onclick="resetAll()">Resetar tudo</button>
+        <div class="status">
+            Os dados são salvos no Firebase e sincronizados entre usuários.
+        </div>
+    </section>
+</div>
 
-textarea{
-    width:100%;
-    min-height:118px;
-    resize:vertical;
-    border:1px solid rgba(100,255,191,.24);
-    border-radius:18px;
-    background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.24));
-    color:var(--green2);
-    padding:18px;
-    outline:none;
-    line-height:1.5;
-    font-family:inherit;
-    font-size:14px;
-    box-shadow:inset 0 0 28px rgba(100,255,191,.035);
-}
-
-textarea:focus{
-    border-color:rgba(100,255,191,.62);
-    box-shadow:0 0 0 4px rgba(100,255,191,.08), inset 0 0 34px rgba(100,255,191,.045);
-}
-
-.actions{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-}
-
-button{
-    border:0;
-    border-radius:999px;
-    padding:14px 24px;
-    font-weight:800;
-    cursor:pointer;
-    transition:.25s ease;
-    font-family:inherit;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-    font-size:11px;
-}
-
-.primary{
-    color:#04100d;
-    background:linear-gradient(135deg,#9dffd8,#64ffbf);
-    box-shadow:0 0 32px rgba(100,255,191,.16);
-}
-
-.secondary{
-    color:var(--green);
-    background:rgba(255,255,255,.035);
-    border:1px solid rgba(100,255,191,.26);
-}
-
-button:hover{
-    transform:translateY(-2px);
-}
-
-/* PIPELINE */
-.pipeline-section{
-    border:1px solid var(--line);
-    border-radius:30px;
-    padding:30px;
-    background:
-        radial-gradient(circle at 12% 16%, rgba(100,255,191,.08), transparent 34%),
-        linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015)),
-        rgba(8,12,14,.78);
-    box-shadow:0 24px 80px rgba(0,0,0,.44), inset 0 0 0 1px rgba(255,255,255,.025);
-}
-
-.pipeline-head{
-    margin-bottom:30px;
-}
-
-.pipeline-head h2{
-    font-weight:500;
-    font-size:32px;
-    line-height:1;
-    letter-spacing:-.045em;
-    text-transform:uppercase;
-}
-
-.pipeline-grid{
-    display:grid;
-    grid-template-columns:repeat(4, minmax(0, 1fr));
-    gap:20px;
-}
-
-.step{
-    min-height:360px;
-    border:1px solid rgba(132,160,166,.20);
-    border-radius:22px;
-    padding:20px;
-    background:
-        linear-gradient(145deg, rgba(255,255,255,.04), rgba(255,255,255,.012)),
-        radial-gradient(circle at top left, rgba(100,255,191,.055), transparent 44%),
-        rgba(5,8,9,.62);
-    opacity:.35;
-    transition:.35s ease;
-    position:relative;
-    overflow:hidden;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between; /* Corrigido de 'between' para 'space-between' */
-}
-
-.step.active{
-    opacity:1;
-    transform:translateY(-4px);
-    border-color:rgba(100,255,191,.58);
-    box-shadow:0 0 46px rgba(100,255,191,.13), inset 0 0 30px rgba(100,255,191,.04);
-}
-
-.step.done{
-    opacity:.85;
-    border-color:rgba(100,255,191,.35);
-}
-
-.step small{
-    display:block;
-    color:var(--green);
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    font-size:10px;
-    margin-bottom:10px;
-}
-
-.step h3{
-    font-weight:500;
-    font-size:18px;
-    line-height:1.1;
-    margin-bottom:8px;
-    text-transform:uppercase;
-    letter-spacing:-.04em;
-}
-
-.step p{
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.45;
-    margin-bottom:12px;
-}
-
-.step code{
-    display:block;
-    padding:8px;
-    background:rgba(0,0,0,.3);
-    border-radius:8px;
-    border:1px solid rgba(255,255,255,.04);
-    color:#d5fff0;
-    font-size:11px;
-    line-height:1.4;
-    overflow-x:auto;
-    white-space:pre-wrap;
-    word-break:break-all;
-    margin-bottom:14px;
-    font-family:inherit;
-    max-height:100px;
-}
-
-.mini-terminal{
-    margin-top:auto;
-    min-height:140px;
-    border:1px solid rgba(100,255,191,.13);
-    border-radius:14px;
-    padding:10px;
-    background:rgba(0,0,0,.4);
-    box-shadow:inset 0 0 22px rgba(100,255,191,.025);
-    overflow-y:auto;
-    font-size:10.5px;
-}
-
-.terminal-line{
-    color:#9dffd8;
-    line-height:1.4;
-    margin-bottom:4px;
-    text-shadow:0 0 10px rgba(100,255,191,.16);
-}
-
-.terminal-line.sys::before{ content:"> "; color:var(--green); }
-.terminal-line.out{ color:var(--cyan); }
-
-.attention-matrix {
-    display:grid;
-    gap:2px;
-    background:rgba(0,0,0,0.5);
-    padding:4px;
-    border-radius:6px;
-    margin-top:5px;
-}
-.matrix-row { display:flex; gap:2px; justify-content:center;}
-.matrix-cell {
-    width:12px; height:12px; border-radius:2px;
-    background:rgba(100,255,191,0.05);
-    transition:background 0.3s;
-}
-
-.cursor{
-    display:inline-block;
-    width:6px;
-    height:11px;
-    margin-left:3px;
-    background:var(--green);
-    animation:blink .75s infinite;
-    vertical-align:-1px;
-}
-
-@keyframes blink{ 0%,45%{opacity:1} 46%,100%{opacity:0} }
-
-.progress-line{
-    height:4px;
-    margin-top:12px;
-    border-radius999px;
-    background:rgba(100,255,191,.05);
-    overflow:hidden;
-}
-
-.progress-line span{
-    display:block;
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg, rgba(100,255,191,.3), rgba(157,255,216,.95));
-    transition:width .2s ease;
-}
-
-.status{
-    margin-top:10px;
-    color:#586969;
-    font-size:10px;
-    text-transform:uppercase;
-    letter-spacing:.08em;
-}
-
-.step.active .status{ color:var(--green2); }
-
-/* RESULTADO */
-.result{
-    margin-top:34px;
-    border:1px solid rgba(100,255,191,.24);
-    border-radius:28px;
-    padding:30px;
-    background:
-        radial-gradient(circle at 18% 18%, rgba(100,255,191,.08), transparent 38%),
-        linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.018)),
-        rgba(5,8,9,.78);
-    display:none;
-}
-
-.result.show{ display:block; animation:fadeUp .45s ease both; }
-
-@keyframes fadeUp{ from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-
-.result h2{
-    font-weight:500;
-    font-size:28px;
-    margin-bottom:18px;
-    text-transform:uppercase;
-}
-
-.result-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:22px;
-}
-
-.result-card{
-    border:1px solid rgba(132,160,166,.20);
-    border-radius:20px;
-    padding:20px;
-    background:rgba(0,0,0,.22);
-}
-
-.result-card small{
-    display:block;
-    color:var(--green);
-    letter-spacing:.13em;
-    text-transform:uppercase;
-    font-size:10px;
-    margin-bottom:12px;
-}
-
-.metric{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-    border-bottom:1px solid rgba(100,255,191,.12);
-    padding:10px 0;
-    color:#d4dfdc;
-    font-size:13px;
-}
-
-.metric b{ color:var(--green2); }
-
-.symbolic-output{ grid-column:1 / -1; }
-.symbolic-output div {
-    color:#64ffbf;
-    line-height:1.6;
-    font-size:14px;
-    white-space:pre-wrap;
-}
-
-.btn-back{
-    margin-left:2px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    margin-bottom:28px;
-    padding:12px 18px;
-    border-radius:999px;
-    border:1px solid rgba(100,255,191,.20);
-    background:rgba(255,255,255,.03);
-    color:var(--green2);
-    text-decoration:none;
-    font-size:11px;
-    text-transform:uppercase;
-    transition:.25s ease;
-}
-
-.btn-back:hover{
-    transform:translateY(-2px);
-    border-color:rgba(100,255,191,.55);
-    color:#fff;
-}
-
-@media(max-width:1100px){
-    .pipeline-grid { grid-template-columns:1fr 1fr; }
-}
-@media(max-width:768px){
-    .hero, .pipeline-grid, .result-grid { grid-template-columns:1fr; }
-    .symbolic-output { grid-column:auto; }
-}
-</style>
-</head>
-
-<body>
-
-<main class="page">
-    <a href="index.html" class="btn-back">← Voltar ao site</a>
-
-    <div class="topbar">
-        <div class="brand">VEROPRED • AI LAB • INFERÊNCIA LLM OBSERVÁVEL</div>
+<section class="card" style="margin-top:18px;">
+    <h2>3. Ranking atualizado</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Jogador</th>
+                    <th>Jogos</th>
+                    <th>Vitórias</th>
+                    <th>Derrotas</th>
+                    <th>Games Vencidos</th>
+                    <th>Games Sofridos</th>
+                    <th>Saldo</th>
+                    <th>Pontos</th>
+                </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+        </table>
     </div>
+</section>
 
-    <section class="hero">
-        <div>
-            <div class="kicker">Análise em Tempo Real</div>
-            <h1>Inspeção de Estados Latentes e Inferência LLM</h1>
-        </div>
+<section class="card" style="margin-top:18px;">
+    <h2>4. Disponibilidade nas quartas-feiras</h2>
+    <div class="status">
+        Todos começam marcados como disponíveis. Cada participante pode desmarcar a data em que não puder jogar.
+    </div>
+    <div class="table-wrap" style="margin-top:14px;">
+        <table class="availability-table">
+            <thead id="availabilityHead"></thead>
+            <tbody id="availabilityBody"></tbody>
+        </table>
+    </div>
+</section>
 
-        <div class="lab-panel">
-            <h2>Ingestão de Prompt</h2>
-            <p>
-                Insira uma requisição textual para inspecionar a transformação dos tensores e a dinâmica estocástica nas camadas ocultas do Transformer.
-            </p>
+<section class="card" style="margin-top:18px;">
+    <h2>5. Histórico de jogos</h2>
+    <div class="history" id="history"></div>
+</section>
 
-            <div class="question-box">
-                <textarea id="question">Como a Veropred ajuda uma fintech a reduzir inadimplência sem perder aprovação?</textarea>
-                <div class="actions">
-                    <button class="primary" onclick="runPipeline()">Iniciar Inspeção</button>
-                    <button class="secondary" onclick="resetPipeline()">Resetar</button>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="card" style="margin-top:18px;">
+    <h2>6. Participantes</h2>
 
-    <section class="pipeline-section">
-        <div class="pipeline-head">
-            <div class="kicker">Pipeline Interno</div>
-            <h2>Arquitetura Autoregressiva Transformer</h2>
-        </div>
+    <label>Nome do jogador</label>
+    <input id="playerName" placeholder="Ex: Pedro" />
+    <button onclick="addPlayer()">Adicionar jogador</button>
 
-        <div class="pipeline-grid" id="pipeline"></div>
-    </section>
+    <div class="status" id="playersStatus"></div>
+    <div class="players-list" id="playersList"></div>
+</section>
 
-    <section class="result" id="result">
-        <h2>Resposta Consolidada (Geração Concluída)</h2>
-        <div class="result-grid">
-            <div class="result-card">
-                <small>Estrutura Analítica</small>
-                <div class="metric"><span>Intenção Dominante</span><b>Análise de Risco / Crédito</b></div>
-                <div class="metric"><span>Conceitos Ativados</span><b>Fintechs, Inadimplência, Cutoff</b></div>
-                <div class="metric"><span>Estratégia Computacional</span><b>Atenção Multicabeça Profunda</b></div>
-            </div>
-            <div class="result-card">
-                <small>Métricas Simuladas</small>
-                <div class="metric"><span>Tokens Processados</span><b id="m-tokens">0</b></div>
-                <div class="metric"><span>Dimensão Oculta ($d_{model}$)</span><b>4096</b></div>
-                <div class="metric"><span>Camadas Percorridas</span><b>32 / 32</b></div>
-            </div>
-            <div class="result-card symbolic-output">
-                <small>Saída Reconstruída do Vocabulário</small>
-                <div id="finalOutput"></div>
-            </div>
-        </div>
-    </section>
-</main>
-
-<script>
-function getMockTokens(text) {
-    const clean = text.replace(/[?.,!]/g, '');
-    return clean.split(/\s+/).map(word => {
-        let id = Math.floor(Math.random() * 89000) + 10000;
-        return { token: word, id: id };
-    });
-}
-
-const stepsConfig = [
-    {
-        id: "entrada",
-        tag: "01 • PROMPT",
-        title: "Estruturação de Contexto",
-        desc: "Molda o prompt cru dentro dos tokens de controle do sistema.",
-        run: (q, terminal, codeBox, callback) => {
-            const formatted = `[INST] <<SYS>>\nVocê é o especialista Veropred AI.\n<</SYS>>\n${q} [/INST]`;
-            codeBox.textContent = formatted;
-            
-            terminal.innerHTML = "<div class='terminal-line sys'>Injetando System Prompt...</div>";
-            setTimeout(() => {
-                terminal.innerHTML += "<div class='terminal-line sys'>Delimitadores de instrução montados.</div>";
-                callback();
-            }, 600);
-        }
-    },
-    {
-        id: "tokens",
-        tag: "02 • TOKENS",
-        title: "Tokenização Dinâmica",
-        desc: "Fragmentação do texto e mapeamento direto nos IDs numéricos do Vocabulário.",
-        run: (q, terminal, codeBox, callback) => {
-            const tokens = getMockTokens(q);
-            codeBox.textContent = JSON.stringify(tokens.map(t => t.id));
-            
-            terminal.innerHTML = "<div class='terminal-line sys'>Convertendo string em sub-words...</div>";
-            
-            tokens.forEach((t, i) => {
-                setTimeout(() => {
-                    terminal.innerHTML += `<div class='terminal-line out'>'${t.token}' ➔ ID ${t.id}</div>`;
-                    terminal.scrollTop = terminal.scrollHeight;
-                }, i * 150);
-            });
-
-            setTimeout(callback, tokens.length * 150 + 200);
-        }
-    },
-    {
-        id: "embeddings",
-        tag: "03 • EMBEDDINGS",
-        title: "Projeção Vetorial",
-        desc: "Conversão de IDs escalares em tensores densos de alta dimensão ($d=4096$).",
-        run: (q, terminal, codeBox, callback) => {
-            const tokens = getMockTokens(q).slice(0, 3);
-            codeBox.textContent = `X = EmbeddingMatrix(IDs) \nDimensão: [${tokens.length + 5}, 4096]`;
-            
-            terminal.innerHTML = "<div class='terminal-line sys'>Buscando pesos na Lookup Table...</div>";
-            
-            tokens.forEach((t, i) => {
-                setTimeout(() => {
-                    const mockVector = Array.from({length: 4}, () => (Math.random() * 2 - 1).toFixed(4)).join(", ");
-                    terminal.innerHTML += `<div class='terminal-line out'>t_${i}: [${mockVector}, ...]</div>`;
-                }, i * 250);
-            });
-
-            setTimeout(callback, 900);
-        }
-    },
-    {
-        id: "contexto",
-        tag: "04 • CONTEXT_WINDOW",
-        title: "Positional Encoding",
-        desc: "Injeção de coordenadas senoidais para dar ao modelo a noção de ordem do texto.",
-        run: (q, terminal, codeBox, callback) => {
-            codeBox.textContent = "PE(pos, 2i) = sin(pos/10000^(2i/d))\nPE(pos, 2i+1) = cos(pos/10000^(2i/d))";
-            terminal.innerHTML = "<div class='terminal-line sys'>Computando frequências posicionais...</div>";
-            
-            setTimeout(() => {
-                terminal.innerHTML += "<div class='terminal-line out'>Matriz X_ajustada = Embeddings + PE</div>";
-                terminal.innerHTML += "<div class='terminal-line sys'>Pronto para blocos de Atenção.</div>";
-                callback();
-            }, 800);
-        }
-    },
-    {
-        id: "atencao",
-        tag: "05 • ATTENTION",
-        title: "Auto-Atenção Multicabeça",
-        desc: "Cálculo de correlação Query-Key-Value para descobrir a relevância cruzada entre termos.",
-        run: (q, terminal, codeBox, callback) => {
-            codeBox.textContent = "Attention(Q,K,V) = softmax(QKᵀ / √d_k)V";
-            terminal.innerHTML = "<div class='terminal-line sys'>Gerando projeções Q, K, V...</div>";
-            
-            setTimeout(() => {
-                terminal.innerHTML += "<div class='terminal-line out'>Matriz de correlação ativada:</div>";
-                
-                const container = document.createElement("div");
-                container.className = "attention-matrix";
-                for(let i=0; i<5; i++){
-                    const row = document.createElement("div");
-                    row.className = "matrix-row";
-                    for(let j=0; j<5; j++){
-                        const cell = document.createElement("div");
-                        cell.className = "matrix-cell";
-                        row.appendChild(cell);
-                        setTimeout(() => {
-                            cell.style.background = `rgba(100,255,191, ${Math.random().toFixed(2)})`;
-                        }, (i+j)*50);
-                    }
-                    container.appendChild(row);
-                }
-                terminal.appendChild(container);
-                terminal.scrollTop = terminal.scrollHeight;
-            }, 300);
-
-            setTimeout(callback, 1100);
-        }
-    },
-    {
-        id: "camadas",
-        tag: "06 • TRANSFORMER_LAYERS",
-        title: "Camadas Ocultas (MLP)",
-        desc: "Processamento profundo e extração de abstrações semânticas em rede neural feed-forward.",
-        run: (q, terminal, codeBox, callback) => {
-            codeBox.textContent = "Output = LayerNorm(x + SubLayer(x))";
-            
-            let layer = 0;
-            // Corrigido o vazamento de escopo limpando o intervalo com variável interna estrita
-            const layerInterval = setInterval(() => {
-                layer += 4;
-                terminal.innerHTML = `<div class='terminal-line sys'>Propagando tensores: Camada ${layer}/32</div>`;
-                terminal.innerHTML += `<div class='terminal-line out'>Ajustando pesos via SwiGLU...</div>`;
-                if(layer >= 32) {
-                    clearInterval(layerInterval);
-                    callback();
-                }
-            }, 120);
-        }
-    },
-    {
-        id: "logits",
-        tag: "07 • LOGITS / SOFTMAX",
-        title: "Previsão Estatística",
-        desc: "Projeção do estado latente de volta ao espaço do vocabulário para extrair chances de termos.",
-        run: (q, terminal, codeBox, callback) => {
-            codeBox.textContent = "Probabilidades = Softmax(Logits)";
-            terminal.innerHTML = "<div class='terminal-line sys'>Calculando Logits de última camada...</div>";
-            
-            setTimeout(() => {
-                terminal.innerHTML += "<div class='terminal-line out'>Top candidatos a próx. Token:</div>";
-                terminal.innerHTML += "<div class='terminal-line out'>• 'A' ➔ 72.4%</div>";
-                terminal.innerHTML += "<div class='terminal-line out'>• 'Fintechs' ➔ 18.1%</div>";
-                terminal.innerHTML += "<div class='terminal-line out'>• 'Redução' ➔ 4.3%</div>";
-                terminal.scrollTop = terminal.scrollHeight;
-                callback();
-            }, 800);
-        }
-    },
-    {
-        id: "geracao",
-        tag: "08 • AUTOREGRESSIVE",
-        title: "Geração Textual Ativa",
-        desc: "O modelo realimenta a si mesmo adicionando o token escolhido na entrada seguidamente.",
-        run: (q, terminal, codeBox, callback) => {
-            codeBox.textContent = "Loop: Token[t] ➔ Input[t+1]";
-            terminal.innerHTML = "<div class='terminal-line sys'>Iniciando amostragem por temperatura...</div>";
-            
-            let count = 0;
-            const genInterval = setInterval(() => {
-                count += 3;
-                terminal.innerHTML = `<div class='terminal-line out'>Tokens decodificados: ${count}</div>`;
-                if(count >= 24) {
-                    clearInterval(genInterval);
-                    callback();
-                }
-            }, 100);
-        }
-    }
-];
-
-const pipeline = document.getElementById("pipeline");
-const result = document.getElementById("result");
-const finalOutput = document.getElementById("finalOutput");
-let currentTimers = [];
-
-function buildPipelineVisuals() {
-    pipeline.innerHTML = stepsConfig.map(s => `
-        <div class="step" id="step-${s.id}">
-            <small>${s.tag}</small>
-            <h3>${s.title}</h3>
-            <p>${s.desc}</p>
-            <code id="code-${s.id}">...</code>
-            <div class="mini-terminal" id="terminal-${s.id}">
-                <div class="terminal-line">standby<span class="cursor"></span></div>
-            </div>
-            <div class="progress-line"><span id="progress-${s.id}"></span></div>
-            <div class="status">Aguardando</div>
-        </div>
-    `).join("");
-}
-
-function resetPipeline() {
-    currentTimers.forEach(t => clearTimeout(t));
-    currentTimers = [];
-    result.style.display = "none";
-    finalOutput.innerHTML = "";
-    buildPipelineVisuals();
-}
-
-function runPipeline() {
-    resetPipeline();
-    const promptValue = document.getElementById("question").value.trim() || "A Veropred mitiga risco de crédito.";
-    document.getElementById("m-tokens").textContent = getMockTokens(promptValue).length + 32;
-
-    function executeStep(index) {
-        if(index >= stepsConfig.length) {
-            setTimeout(() => {
-                result.style.display = "block";
-                result.scrollIntoView({ behavior: "smooth", block: "start" });
-                streamFinalResponse();
-            }, 400);
-            return;
-        }
-
-        const config = stepsConfig[index];
-        const stepEl = document.getElementById(`step-${config.id}`);
-        const terminalEl = document.getElementById(`terminal-${config.id}`);
-        const codeEl = document.getElementById(`code-${config.id}`);
-        const progressEl = document.getElementById(`progress-${config.id}`);
-
-        document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
-        stepEl.classList.add("active");
-        stepEl.querySelector(".status").textContent = "Processando...";
-        progressEl.style.width = "40%";
-
-        config.run(promptValue, terminalEl, codeEl, () => {
-            progressEl.style.width = "100%";
-            stepEl.classList.remove("active");
-            stepEl.classList.add("done");
-            stepEl.querySelector(".status").textContent = "Concluído";
-            
-            executeStep(index + 1);
-        });
-    }
-
-    executeStep(0);
-}
-
-function streamFinalResponse() {
-    const text = "A Veropred revoluciona a engrenagem de crédito de fintechs através de três pilares:\n\n" +
-                 "1. Engenharia de Cutoff Dinâmico: Substitui regras de corte estáticas por modelos preditivos que recalculam o risco por faixa marginal, segurando a inadimplência sem travar a esteira.\n" +
-                 "2. Orquestração de SwiGLU e Embeddings Customizados: Identifica padrões comportamentais de novos tomadores antes mesmo da negativa tradicional de birôs.\n" +
-                 "3. Simulações em Tempo Real: Executa testes de estresse contínuos sobre a carteira ativa de crédito, otimizando a rentabilidade total.";
-    
-    let i = 0;
-    finalOutput.innerHTML = "";
-    const interval = setInterval(() => {
-        finalOutput.innerHTML += text.charAt(i);
-        i++;
-        if(i >= text.length) clearInterval(interval);
-    }, 10);
-}
-
-buildPipelineVisuals();
-</script>
-
-</body>
-</html>
+Fechar
