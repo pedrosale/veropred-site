@@ -500,6 +500,32 @@ button:hover{
     grid-column:1 / -1;
 }
 
+.btn-back{
+    margin-left:2px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:28px;
+    padding:12px 18px;
+    border-radius:999px;
+    border:1px solid rgba(100,255,191,.20);
+    background:rgba(255,255,255,.03);
+    color:var(--green2);
+    text-decoration:none;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    transition:.25s ease;
+    backdrop-filter:blur(8px);
+}
+
+.btn-back:hover{
+    transform:translateY(-2px);
+    border-color:rgba(100,255,191,.55);
+    box-shadow:0 0 24px rgba(100,255,191,.12);
+    color:#fff;
+}
+
 @media(max-width:980px){
     .hero,
     .pipeline-head,
@@ -546,6 +572,7 @@ button:hover{
 <body>
 
 <main class="page">
+ <a href="index.html" class="btn-back">← Voltar ao site</a>
 
     <div class="topbar">
         <div class="brand">VEROPRED • AI LAB • PIPELINE INFERENCIAL</div>
