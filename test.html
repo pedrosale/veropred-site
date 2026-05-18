@@ -159,12 +159,60 @@ h1 {
     font-weight: 700;
 }
 
-.subtitle {
-    margin: 0;
-    max-width: 720px;
-    color: var(--cream-soft);
-    font-size: clamp(15px, 1.8vw, 18px);
-    line-height: 1.65;
+$1
+
+.court-motto {
+    display: inline-grid;
+    gap: 4px;
+    margin-top: 22px;
+    padding: 14px 18px;
+    border-left: 2px solid rgba(217,184,120,.72);
+    background: linear-gradient(90deg, rgba(217,184,120,.10), transparent);
+}
+
+.court-motto strong {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(18px, 2vw, 25px);
+    letter-spacing: -.025em;
+    color: var(--cream);
+}
+
+.court-motto span {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-weight: 900;
+}
+
+.tennis-lines {
+    position: absolute;
+    inset: 22px;
+    pointer-events: none;
+    border: 1px solid rgba(244,234,215,.08);
+    border-radius: 24px;
+    opacity: .55;
+}
+
+.tennis-lines::before,
+.tennis-lines::after {
+    content: "";
+    position: absolute;
+    background: rgba(244,234,215,.08);
+}
+
+.tennis-lines::before {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+}
+
+.tennis-lines::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
 }
 
 .header-actions {
@@ -722,8 +770,48 @@ td:nth-child(2) {
     opacity: .72;
 }
 
-.admin-section:hover {
-    opacity: 1;
+$1
+
+.score-rules {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.rule-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(0,0,0,.14);
+}
+
+.rule-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: rgba(217,184,120,.14);
+    color: var(--gold);
+    font-weight: 900;
+    border: 1px solid rgba(217,184,120,.24);
+}
+
+.rule-card strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--cream);
+}
+
+.rule-card span {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
 }
 
 .footer-space {
@@ -809,9 +897,11 @@ td:nth-child(2) {
             <div>
                 <div class="kicker">Clube privado · Temporada 2026</div>
                 <h1>Segunda Sagrada</h1>
-                <p class="subtitle">
-                    Ranking, histórico de partidas e disponibilidade dos participantes nas semanas de 2026.
-                </p>
+                $1
+                <div class="court-motto" aria-label="Frase inspirada em Roland Garros">
+                    <strong>La victoire appartient au plus opiniâtre.</strong>
+                    <span>Victory belongs to the most tenacious</span>
+                </div>
                 <nav class="header-actions" aria-label="Navegação principal">
                     <a class="nav-pill" href="#ranking">Ranking</a>
                     <a class="nav-pill" href="#lancar">Lançar resultado</a>
@@ -819,7 +909,8 @@ td:nth-child(2) {
                     <a class="nav-pill" href="#historico">Histórico</a>
                     <a class="nav-pill" href="#participantes">Participantes</a>
                 </nav>
-            </div><aside class="hero-panel" aria-label="Resumo competitivo">
+            </div>$1
+            <div class="tennis-lines"></div>
             <div class="hero-panel-top">
                 <span>Status competitivo</span>
                 <span id="heroSeason">2026</span>
@@ -962,8 +1053,50 @@ td:nth-child(2) {
                 <div class="history" id="history"></div>
             </section>
         </section>
+        <section class="subtle-section" id="pontuacao">
+            <div class="section-head">
+                <div>
+                    <div class="section-eyebrow">06 · Regra do jogo</div>
+                    <h2>Sistema de pontuação utilizado</h2>
+                </div>
+                <div class="section-note">
+                    O ranking combina resultado da partida, volume de games vencidos e critérios de desempate.
+                </div>
+            </div>
 
-        <section class="content-grid">
+            <div class="score-rules">
+                <div class="rule-card">
+                    <div class="rule-number">10</div>
+                    <div>
+                        <strong>Vitória</strong>
+                        <span>O vencedor recebe 10 pontos fixos pela vitória, além dos games vencidos na partida.</span>
+                    </div>
+                </div>
+                <div class="rule-card">
+                    <div class="rule-number">6</div>
+                    <div>
+                        <strong>Derrota</strong>
+                        <span>O perdedor recebe 6 pontos fixos pela participação, além dos games vencidos na partida.</span>
+                    </div>
+                </div>
+                <div class="rule-card">
+                    <div class="rule-number">+</div>
+                    <div>
+                        <strong>Games também contam</strong>
+                        <span>Exemplo: em um jogo 9x7, o vencedor soma 19 pontos no total; o perdedor soma 13 pontos.</span>
+                    </div>
+                </div>
+                <div class="rule-card">
+                    <div class="rule-number">≠</div>
+                    <div>
+                        <strong>Critérios de desempate</strong>
+                        <span>Em caso de empate em pontos, o sistema considera confronto direto, saldo de games, número de vitórias e, por fim, ordem alfabética.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-grid" style="margin-top:18px;">
             <section class="subtle-section" id="participantes">
                 <div class="section-head">
                     <div>
