@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Como Funciona uma IA Moderna | Veropred Analytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#050505;
+    color:#f5f5f5;
+    font-family:'Inter',sans-serif;
+    line-height:1.9;
+    overflow-x:hidden;
+}
+
+.container{
+    width:100%;
+    max-width:1000px;
+    margin:0 auto;
+    padding:80px 24px 120px;
+}
+
+.btn-back{
+    display:inline-flex;
+    align-items:center;
+    margin-bottom:40px;
+    border:1px solid rgba(100,255,191,.35);
+    border-radius:999px;
+    padding:10px 18px;
+    color:#64ffbf;
+    text-decoration:none;
+    font-weight:600;
+    background:rgba(255,255,255,.03);
+    transition:.2s ease;
+}
+
+.btn-back:hover{
+    background:rgba(100,255,191,.10);
+    transform:translateY(-2px);
+}
+
+.hero{
+    margin-bottom:90px;
+}
+
+.logo{
+    font-size:14px;
+    letter-spacing:4px;
+    color:#64ffbf;
+    margin-bottom:50px;
+    text-transform:uppercase;
+}
+
+.hero h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:76px;
+    line-height:0.95;
+    font-weight:600;
+    margin-bottom:30px;
+}
+
+.hero h1 span{
+    color:#64ffbf;
+}
+
+.hero-sub{
+    font-size:22px;
+    color:#d8d8d8;
+    max-width:820px;
+    line-height:1.6;
+}
+
+.symbolic-summary{
+    margin:10px 0 100px;
+    padding:42px;
+    border:1px solid rgba(100,255,191,.28);
+    background:
+        radial-gradient(circle at 50% 0%, rgba(100,255,191,.12), transparent 42%),
+        linear-gradient(180deg, rgba(255,255,255,.025), rgba(0,0,0,.28));
+    box-shadow:0 30px 90px rgba(0,0,0,.48);
+}
+
+.symbolic-head{
+    margin-bottom:34px;
+}
+
+.symbolic-head p{
+    color:#64ffbf;
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    margin-bottom:12px;
+}
+
+.symbolic-head h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:42px;
+    line-height:1.1;
+    font-weight:600;
+    max-width:760px;
+}
+
+.symbolic-showcase{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:44px;
+    align-items:center;
+}
+
+.visual-box{
+    border:1px solid rgba(100,255,191,.22);
+    border-radius:28px;
+    min-height:360px;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(100,255,191,.18), transparent 34%),
+        radial-gradient(circle at 80% 70%, rgba(127,216,255,.12), transparent 38%),
+        linear-gradient(145deg, #020404, #07100e);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 28px 70px rgba(0,0,0,.45);
+}
+
+.visual-box::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+        linear-gradient(rgba(100,255,191,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100,255,191,.04) 1px, transparent 1px);
+    background-size:32px 32px;
+    opacity:.55;
+}
+
+.node{
+    position:absolute;
+    width:92px;
+    height:92px;
+    border-radius:50%;
+    border:1px solid rgba(100,255,191,.42);
+    background:rgba(100,255,191,.08);
+    box-shadow:0 0 34px rgba(100,255,191,.16);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#64ffbf;
+    font-size:12px;
+    text-align:center;
+    padding:12px;
+    z-index:2;
+}
+
+.node.one{ left:42px; top:46px; }
+.node.two{ right:44px; top:80px; color:#7fd8ff; border-color:rgba(127,216,255,.42); }
+.node.three{ left:120px; bottom:54px; color:#ffb77f; border-color:rgba(255,183,127,.42); }
+.node.four{ right:86px; bottom:48px; }
+
+.line{
+    position:absolute;
+    height:1px;
+    background:linear-gradient(to right, transparent, rgba(100,255,191,.65), transparent);
+    transform-origin:left;
+    z-index:1;
+}
+
+.line.a{ width:260px; left:96px; top:100px; transform:rotate(10deg); }
+.line.b{ width:300px; left:152px; top:218px; transform:rotate(-18deg); }
+.line.c{ width:210px; left:236px; top:292px; transform:rotate(4deg); }
+
+.symbolic-text{
+    border-left:1px solid rgba(100,255,191,.28);
+    padding-left:38px;
+}
+
+.symbolic-text .eyebrow{
+    color:#64ffbf;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    margin-bottom:22px;
+}
+
+.symbolic-text h3{
+    font-family:'Cormorant Garamond',serif;
+    font-size:42px;
+    line-height:1.12;
+    font-weight:600;
+    margin-bottom:24px;
+}
+
+.symbolic-text p{
+    font-size:18px;
+    line-height:1.7;
+    color:#dedede;
+    margin-bottom:20px;
+}
+
+.symbolic-text .strong{
+    color:#64ffbf;
+    font-weight:600;
+    font-size:20px;
+}
+
+.divider{
+    width:100%;
+    height:1px;
+    background:linear-gradient(to right, transparent, #64ffbf, transparent);
+    margin:90px 0;
+    opacity:0.6;
+}
+
+.section{
+    margin-bottom:90px;
+}
+
+.section h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:44px;
+    font-weight:600;
+    margin-bottom:35px;
+    line-height:1.1;
+}
+
+.section h2 span{
+    color:#64ffbf;
+}
+
+.section p{
+    margin-bottom:28px;
+    color:#e3e3e3;
+    font-size:19px;
+}
+
+.highlight{
+    color:#64ffbf;
+}
+
+.quote{
+    margin:60px 0;
+    padding:40px;
+    border:1px solid rgba(100,255,191,0.3);
+    background:rgba(255,255,255,0.02);
+    backdrop-filter:blur(10px);
+}
+
+.quote p{
+    font-family:'Cormorant Garamond',serif;
+    font-size:42px;
+    line-height:1.2;
+    margin:0;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:24px;
+    margin-top:40px;
+}
+
+.card{
+    border:1px solid rgba(100,255,191,0.18);
+    padding:28px;
+    background:rgba(255,255,255,0.015);
+    transition:0.3s ease;
+}
+
+.card:hover{
+    border-color:#64ffbf;
+    transform:translateY(-4px);
+}
+
+.card h3{
+    color:#64ffbf;
+    margin-bottom:14px;
+    font-size:20px;
+    font-weight:500;
+}
+
+.card p{
+    font-size:16px;
+    margin:0;
+    color:#d6d6d6;
+}
+
+.final-block{
+    margin-top:120px;
+    padding:60px;
+    border:1px solid rgba(100,255,191,0.35);
+    background:linear-gradient(
+        180deg,
+        rgba(100,255,191,0.06),
+        rgba(255,255,255,0.01)
+    );
+}
+
+.final-block h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:54px;
+    margin-bottom:30px;
+    line-height:1.05;
+}
+
+.final-block p{
+    font-size:22px;
+    line-height:1.8;
+}
+
+.cta-sim{
+    margin:100px auto 0;
+    max-width:760px;
+    text-align:center;
+    border-top:1px solid rgba(100,255,191,.25);
+    padding-top:34px;
+}
+
+.cta-sim p{
+    color:#aebfba;
+    font-size:18px;
+    margin-bottom:22px;
+}
+
+.cta-sim a{
+    display:inline-block;
+    padding:14px 28px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:600;
+    color:#02110b;
+    background:linear-gradient(135deg, #64ffbf, #7fd8ff);
+    box-shadow:0 16px 40px rgba(100,255,191,.18);
+    transition:.2s ease;
+}
+
+.cta-sim a:hover{
+    transform:translateY(-2px);
+}
+
+.footer{
+    margin-top:120px;
+    text-align:center;
+    color:#888;
+    font-size:14px;
+    letter-spacing:2px;
+}
+
+@media(max-width:768px){
+
+    .container{
+        padding:60px 20px 100px;
+    }
+
+    .hero h1{
+        font-size:54px;
+    }
+
+    .hero-sub{
+        font-size:20px;
+    }
+
+    .symbolic-showcase{
+        grid-template-columns:1fr;
+    }
+
+    .symbolic-summary{
+        padding:28px;
+    }
+
+    .symbolic-text{
+        border-left:0;
+        border-top:1px solid rgba(100,255,191,.28);
+        padding-left:0;
+        padding-top:28px;
+    }
+
+    .symbolic-head h2{
+        font-size:34px;
+    }
+
+    .symbolic-text h3{
+        font-size:34px;
+    }
+
+    .symbolic-text p{
+        font-size:17px;
+    }
+
+    .section h2{
+        font-size:36px;
+    }
+
+    .section p{
+        font-size:18px;
+        line-height:1.8;
+    }
+
+    .quote p{
+        font-size:32px;
+    }
+
+    .final-block{
+        padding:36px;
+    }
+
+    .final-block h2{
+        font-size:42px;
+    }
+
+    .final-block p{
+        font-size:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html" class="btn-back">
+    ← Voltar ao site
+</a>
+
+<div class="hero">
+
+    <div class="logo">
+        VEROPRED ANALYTICS
+    </div>
+
+    <h1>
+        Como Funciona uma<br>
+        <span>IA Moderna</span>
+    </h1>
+
+    <p class="hero-sub">
+        Um modelo de linguagem não responde por mágica.
+        Ele transforma texto em números, calcula relações, distribui atenção,
+        estima probabilidades e gera uma resposta token por token.
+    </p>
+
+</div>
+
+<section class="symbolic-summary">
+
+    <div class="symbolic-head">
+        <p>RESUMO</p>
+        <h2>Da frase digitada pelo usuário à geração matemática da resposta.</h2>
+    </div>
+
+    <div class="symbolic-showcase">
+
+        <div class="visual-box">
+            <div class="line a"></div>
+            <div class="line b"></div>
+            <div class="line c"></div>
+
+            <div class="node one">Texto</div>
+            <div class="node two">Tokens</div>
+            <div class="node three">Atenção</div>
+            <div class="node four">Resposta</div>
+        </div>
+
+        <div class="symbolic-text">
+            <p class="eyebrow">IA • TRANSFORMERS • INFERÊNCIA</p>
+
+            <h3>A IA não “pensa” em frases. Ela calcula relações.</h3>
+
+            <p>
+                Quando alguém escreve uma pergunta, o modelo não interpreta o texto
+                como uma pessoa interpretaria. Ele converte a linguagem em estruturas
+                numéricas e passa essas estruturas por várias camadas matemáticas.
+            </p>
+
+            <p>
+                O resultado final parece conversa.
+                Mas por dentro é um processo de inferência probabilística.
+            </p>
+
+            <p class="strong">
+                A resposta nasce da previsão do próximo fragmento mais provável.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<div class="divider"></div>
+
+<section class="section">
+
+    <h2>
+        O primeiro passo é transformar <span>texto em números</span>
+    </h2>
+
+    <p>
+        Humanos escrevem palavras.
+        Computadores processam números.
+        Por isso, antes de qualquer resposta ser gerada, o texto precisa ser convertido
+        em uma forma matemática.
+    </p>
+
+    <p>
+        Essa etapa é chamada de tokenização.
+        O texto é quebrado em pequenos fragmentos chamados tokens.
+    </p>
+
+    <p>
+        Esses tokens podem ser palavras inteiras, partes de palavras, sinais ou pequenos
+        pedaços reutilizáveis de linguagem.
+        Por exemplo, uma palavra como “inadimplência” pode ser dividida em fragmentos
+        menores, como “inad”, “impl” e “ência”.
+    </p>
+
+</section>
+
+<div class="quote">
+    <p>
+        “A IA não lê como uma pessoa. Ela fragmenta, codifica e calcula.”
+    </p>
+</div>
+
+<section class="section">
+
+    <h2>
+        Tokens viram <span>vetores</span>
+    </h2>
+
+    <p>
+        Depois que o texto é fragmentado, cada token é convertido em uma representação
+        numérica chamada embedding.
+    </p>
+
+    <p>
+        Um embedding funciona como uma coordenada em um espaço matemático.
+        Palavras ou ideias parecidas tendem a ficar próximas nesse espaço.
+    </p>
+
+    <p>
+        Isso permite que o modelo perceba relações como proximidade semântica,
+        contexto, tema e associação entre conceitos.
+    </p>
+
+    <p>
+        Em vez de enxergar apenas letras, o modelo passa a trabalhar com relações
+        numéricas entre significados prováveis.
+    </p>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        A ordem das palavras também precisa ser <span>representada</span>
+    </h2>
+
+    <p>
+        Saber quais palavras existem não é suficiente.
+        O modelo também precisa saber em que posição cada fragmento aparece.
+    </p>
+
+    <p>
+        A frase “risco reduz aprovação” não transmite a mesma ideia que
+        “aprovação reduz risco”.
+    </p>
+
+    <p>
+        Por isso, modelos modernos usam técnicas de codificação posicional.
+        Elas ajudam o sistema a preservar a ordem e a estrutura da frase durante
+        o processamento.
+    </p>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        A atenção é o centro da <span>arquitetura Transformer</span>
+    </h2>
+
+    <p>
+        O mecanismo de atenção permite que o modelo decida quais partes do contexto
+        são mais relevantes em cada momento.
+    </p>
+
+    <p>
+        Em uma pergunta sobre inadimplência e aprovação de crédito, por exemplo,
+        o modelo pode dar mais peso a termos como risco, crédito, aprovação,
+        perda esperada e decisão.
+    </p>
+
+    <p>
+        Essa capacidade de redistribuir foco dinamicamente é uma das razões pelas quais
+        modelos de linguagem conseguem lidar com textos longos e relações complexas.
+    </p>
+
+</section>
+
+<div class="quote">
+    <p>
+        “Atenção é a capacidade do modelo de escolher onde olhar dentro do próprio contexto.”
+    </p>
+</div>
+
+<section class="section">
+
+    <h2>
+        Várias cabeças de atenção observam <span>coisas diferentes</span>
+    </h2>
+
+    <p>
+        Modelos modernos não usam uma única atenção.
+        Eles usam múltiplas cabeças de atenção.
+    </p>
+
+    <p>
+        Cada cabeça pode capturar um tipo diferente de relação:
+        sintaxe, dependência entre palavras, entidades relevantes,
+        contexto próximo, contexto distante ou relações semânticas.
+    </p>
+
+    <p>
+        Isso torna o processamento mais rico.
+        O modelo não observa a frase de uma única perspectiva.
+        Ele observa várias dimensões ao mesmo tempo.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Sintaxe</h3>
+            <p>
+                Identifica estrutura gramatical, ordem e coerência local.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Contexto</h3>
+            <p>
+                Conecta partes distantes da frase ou da conversa.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Entidades</h3>
+            <p>
+                Reconhece temas, nomes, conceitos e objetos relevantes.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Sentido</h3>
+            <p>
+                Ajuda a consolidar uma interpretação provável do texto.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        O modelo passa por <span>camadas sucessivas</span>
+    </h2>
+
+    <p>
+        Depois da atenção, o texto já convertido em números atravessa várias camadas
+        matemáticas.
+    </p>
+
+    <p>
+        Em cada camada, o modelo refina um pouco mais sua representação interna.
+        Algumas camadas organizam padrões mais simples.
+        Outras consolidam relações mais abstratas.
+    </p>
+
+    <p>
+        Esse fluxo contínuo de informação é chamado de residual stream.
+        Ele funciona como uma corrente interna que carrega e atualiza o estado do
+        processamento ao longo da rede.
+    </p>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        A IA moderna gera respostas <span>token por token</span>
+    </h2>
+
+    <p>
+        Depois de processar o prompt, o modelo não escreve a resposta inteira de uma vez.
+    </p>
+
+    <p>
+        Ele calcula qual é o próximo token mais provável.
+        Depois adiciona esse token ao contexto.
+        Em seguida, recalcula o próximo.
+        E assim por diante.
+    </p>
+
+    <p>
+        Esse processo é chamado de geração autoregressiva.
+    </p>
+
+    <p>
+        É por isso que a resposta aparece progressivamente na tela,
+        como se estivesse sendo escrita em tempo real.
+    </p>
+
+</section>
+
+<div class="quote">
+    <p>
+        “O modelo não entrega uma resposta pronta. Ele constrói uma sequência provável.”
+    </p>
+</div>
+
+<section class="section">
+
+    <h2>
+        Antes da palavra aparecer, existe uma <span>disputa probabilística</span>
+    </h2>
+
+    <p>
+        Para escolher o próximo token, o modelo projeta seu estado interno sobre todo
+        o vocabulário disponível.
+    </p>
+
+    <p>
+        Cada possível próximo fragmento recebe uma pontuação.
+        Essas pontuações são chamadas de logits.
+    </p>
+
+    <p>
+        Depois, o sistema converte essas pontuações em probabilidades.
+        O próximo token é escolhido a partir dessa distribuição.
+    </p>
+
+    <p>
+        A resposta que vemos é apenas a superfície final de uma competição matemática
+        entre milhares de possibilidades.
+    </p>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        Temperature, Top-K e Top-P controlam <span>o estilo da geração</span>
+    </h2>
+
+    <p>
+        Nem sempre o modelo escolhe simplesmente o token mais provável.
+        A geração pode ser ajustada por parâmetros.
+    </p>
+
+    <p>
+        Temperature controla o grau de variação.
+        Temperaturas mais baixas tendem a produzir respostas mais previsíveis.
+        Temperaturas mais altas aumentam diversidade, mas também podem aumentar instabilidade.
+    </p>
+
+    <p>
+        Top-K limita a escolha aos K tokens mais prováveis.
+        Top-P limita a escolha a um conjunto de tokens cuja probabilidade acumulada
+        atinge determinado limite.
+    </p>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Temperature</h3>
+            <p>
+                Ajusta o equilíbrio entre previsibilidade e variação criativa.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Top-K</h3>
+            <p>
+                Restringe a escolha aos candidatos mais prováveis.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Top-P</h3>
+            <p>
+                Seleciona tokens dentro de uma massa probabilística acumulada.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        O KV Cache funciona como <span>memória operacional</span>
+    </h2>
+
+    <p>
+        A cada novo token gerado, o modelo precisaria recalcular todo o contexto
+        se não houvesse otimizações.
+    </p>
+
+    <p>
+        Para evitar esse desperdício, arquiteturas modernas usam o chamado KV Cache,
+        uma estrutura que guarda partes importantes dos cálculos anteriores.
+    </p>
+
+    <p>
+        Isso permite reaproveitar informações, acelerar a geração e reduzir o custo
+        computacional da inferência.
+    </p>
+
+    <p>
+        Em termos simples: o modelo não esquece tudo a cada nova palavra.
+        Ele mantém uma memória matemática temporária do que já foi processado.
+    </p>
+
+</section>
+
+<section class="section">
+
+    <h2>
+        O que parece inteligência é uma <span>arquitetura de inferência</span>
+    </h2>
+
+    <p>
+        Para quem usa a IA, a experiência parece uma conversa.
+        O sistema responde, explica, resume, argumenta e adapta o tom.
+    </p>
+
+    <p>
+        Mas internamente, o que existe é uma sequência sofisticada de operações:
+        tokenização, embeddings, atenção, camadas residuais, projeção em logits,
+        filtros probabilísticos e geração autoregressiva.
+    </p>
+
+    <p>
+        Isso não diminui a potência da IA.
+        Pelo contrário.
+        Mostra por que ela é tão poderosa quando bem compreendida.
+    </p>
+
+</section>
+
+<div class="final-block">
+
+    <h2>
+        No fim, não é mágica.
+    </h2>
+
+    <p>
+        É matemática aplicada à linguagem.
+    </p>
+
+    <br>
+
+    <p>
+        Um LLM moderno transforma texto em números,
+        distribui atenção sobre o contexto,
+        calcula probabilidades e gera uma resposta fragmento por fragmento.
+    </p>
+
+    <br>
+
+    <p>
+        A verdadeira sofisticação está em tornar esse processo invisível
+        parecido com uma conversa natural.
+    </p>
+
+</div>
+
+<div class="cta-sim">
+    <p>
+        Explore o laboratório visual que demonstra esse fluxo em tempo de execução.
+    </p>
+
+    <a href="veropred_ai_lab.html">
+        Abrir AI Inference Lab →
+    </a>
+</div>
+
+<div class="footer">
+    VEROPRED ANALYTICS • IA • INFERÊNCIA • TRANSFORMERS • DECISÃO
+</div>
+
+</div>
+
+</body>
+  </html>
