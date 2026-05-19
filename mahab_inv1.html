@@ -270,14 +270,22 @@ button.secondary{
 
 .snapshot-actions{
   position:absolute;
-  top:18px;
-  left:18px;
+  top:14px;
+  left:14px;
+  right:14px;
   display:flex;
-  gap:10px;
+  gap:8px;
   flex-wrap:wrap;
   z-index:3;
 }
 
+.snapshot-actions button{
+  flex:1 1 calc(50% - 8px);
+  min-width:120px;
+  font-size:12px;
+  padding:10px 12px;
+}
+  
 .snapshot-note{
   position:absolute;
   right:18px;
