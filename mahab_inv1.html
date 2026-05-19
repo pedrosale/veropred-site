@@ -270,22 +270,14 @@ button.secondary{
 
 .snapshot-actions{
   position:absolute;
-  top:14px;
-  left:14px;
-  right:14px;
+  top:18px;
+  left:18px;
   display:flex;
-  gap:8px;
+  gap:10px;
   flex-wrap:wrap;
   z-index:3;
 }
 
-.snapshot-actions button{
-  flex:1 1 calc(50% - 8px);
-  min-width:120px;
-  font-size:12px;
-  padding:10px 12px;
-}
-  
 .snapshot-note{
   position:absolute;
   right:18px;
@@ -753,6 +745,40 @@ function animate(){
   requestAnimationFrame(animate);
 }
 
+function invert3x3(m){
+  const a=m[0][0], b=m[0][1], c=m[0][2];
+  const d=m[1][0], e=m[1][1], f=m[1][2];
+  const g=m[2][0], h=m[2][1], i=m[2][2];
+
+  const A=e*i-f*h;
+  const B=-(d*i-f*g);
+  const C=d*h-e*g;
+  const D=-(b*i-c*h);
+  const E=a*i-c*g;
+  const F=-(a*h-b*g);
+  const G=b*f-c*e;
+  const H=-(a*f-c*d);
+  const I=a*e-b*d;
+
+  let det=a*A+b*B+c*C;
+  if(Math.abs(det) < 1e-8) det = det >= 0 ? 1e-8 : -1e-8;
+
+  return [
+    [A/det, D/det, G/det],
+    [B/det, E/det, H/det],
+    [C/det, F/det, I/det]
+  ];
+}
+
+function mahalanobis3(v, mu, invCov){
+  const dx = [v[0]-mu[0], v[1]-mu[1], v[2]-mu[2]];
+  const q0 = invCov[0][0]*dx[0] + invCov[0][1]*dx[1] + invCov[0][2]*dx[2];
+  const q1 = invCov[1][0]*dx[0] + invCov[1][1]*dx[1] + invCov[1][2]*dx[2];
+  const q2 = invCov[2][0]*dx[0] + invCov[2][1]*dx[1] + invCov[2][2]*dx[2];
+  const d2 = dx[0]*q0 + dx[1]*q1 + dx[2]*q2;
+  return Math.sqrt(Math.max(d2, 0));
+}
+
 function analyzeSnapshot(){
   const img = ctx.getImageData(0,0,canvas.width,canvas.height);
   const data = img.data;
@@ -770,13 +796,16 @@ function analyzeSnapshot(){
       const goldness = r + g*.75 - b*.55;
 
       if(a > 24 && intensity > 26 && goldness > 42){
-        points.push({x,y,r,g,b,intensity});
+        points.push({
+          x,y,r,g,b,intensity,
+          v:[x / canvas.width, y / canvas.height, intensity / 255]
+        });
       }
     }
   }
 
-  if(points.length < 20){
-    return {points:[], centroids:[], data};
+  if(points.length < 30){
+    return {points:[], models:[], data};
   }
 
   const k = Math.min(4, Math.max(2, Math.floor(points.length / 260)));
@@ -784,25 +813,19 @@ function analyzeSnapshot(){
 
   for(let i=0;i<k;i++){
     const p = points[Math.floor(points.length * (i + .5) / k)] || points[Math.floor(Math.random()*points.length)];
-    centroids.push({x:p.x,y:p.y,intensity:p.intensity});
+    centroids.push([...p.v]);
   }
 
+  /* Inicialização dos grupos: K-Means apenas para formar grupos iniciais.
+     A análise final abaixo é Mahalanobis real por cluster. */
   for(let iter=0; iter<8; iter++){
     points.forEach(p => {
       let best = 0;
       let bestD = Infinity;
 
       centroids.forEach((c,idx)=>{
-        const d = Math.hypot(
-          (p.x-c.x)/520,
-          (p.y-c.y)/520,
-          (p.intensity-c.intensity)/255
-        );
-
-        if(d < bestD){
-          bestD = d;
-          best = idx;
-        }
+        const d = Math.hypot(p.v[0]-c[0], p.v[1]-c[1], p.v[2]-c[2]);
+        if(d < bestD){ bestD = d; best = idx; }
       });
 
       p.cluster = best;
@@ -810,28 +833,71 @@ function analyzeSnapshot(){
 
     centroids.forEach((c,idx)=>{
       const group = points.filter(p => p.cluster === idx);
-
       if(group.length){
-        c.x = group.reduce((s,p)=>s+p.x,0)/group.length;
-        c.y = group.reduce((s,p)=>s+p.y,0)/group.length;
-        c.intensity = group.reduce((s,p)=>s+p.intensity,0)/group.length;
+        c[0] = group.reduce((s,p)=>s+p.v[0],0)/group.length;
+        c[1] = group.reduce((s,p)=>s+p.v[1],0)/group.length;
+        c[2] = group.reduce((s,p)=>s+p.v[2],0)/group.length;
       }
     });
   }
 
-  points.forEach(p => {
-    const distances = centroids.map(c => Math.hypot(
-      (p.x-c.x)/520,
-      (p.y-c.y)/520,
-      (p.intensity-c.intensity)/255
-    ));
+  const models = [];
 
+  for(let idx=0; idx<k; idx++){
+    const group = points.filter(p => p.cluster === idx);
+    if(group.length < 6) continue;
+
+    const mu = [0,0,0];
+    group.forEach(p => {
+      mu[0] += p.v[0];
+      mu[1] += p.v[1];
+      mu[2] += p.v[2];
+    });
+    mu[0] /= group.length;
+    mu[1] /= group.length;
+    mu[2] /= group.length;
+
+    const cov = [
+      [0,0,0],
+      [0,0,0],
+      [0,0,0]
+    ];
+
+    group.forEach(p => {
+      const dx = [p.v[0]-mu[0], p.v[1]-mu[1], p.v[2]-mu[2]];
+      for(let a=0;a<3;a++){
+        for(let b=0;b<3;b++){
+          cov[a][b] += dx[a]*dx[b];
+        }
+      }
+    });
+
+    for(let a=0;a<3;a++){
+      for(let b=0;b<3;b++){
+        cov[a][b] /= Math.max(group.length-1,1);
+      }
+    }
+
+    /* Regularização para evitar matriz singular no browser. */
+    cov[0][0] += 0.0008;
+    cov[1][1] += 0.0008;
+    cov[2][2] += 0.0008;
+
+    const invCov = invert3x3(cov);
+    models.push({mu,cov,invCov,size:group.length});
+  }
+
+  points.forEach(p => {
+    const distances = models.map(model => mahalanobis3(p.v, model.mu, model.invCov));
     const ordered = [...distances].sort((a,b)=>a-b);
-    p.grayness = Math.abs(ordered[0]-ordered[1]);
+
+    p.mahalanobis = ordered[0];
+    p.secondMahalanobis = ordered[1] ?? ordered[0];
+    p.grayness = Math.abs(p.secondMahalanobis - p.mahalanobis);
     p.best = distances.indexOf(ordered[0]);
   });
 
-  return {points, centroids, data};
+  return {points, models, data};
 }
 
 function renderSnapshot(mode='original'){
