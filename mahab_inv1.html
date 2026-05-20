@@ -943,7 +943,7 @@ function renderSnapshot(mode='original'){
   ];
 
   points.forEach(p => {
-    const gray = p.grayness < 0.022;
+    const gray = p.grayness < 0.12;
 
     if(mode === 'gray' && !gray) return;
 
