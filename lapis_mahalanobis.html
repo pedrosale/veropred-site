@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lápis Mahalanobis</title>
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#f3eee5;
+font-family:Arial,sans-serif;
+}
+canvas{
+display:block;
+width:100vw;
+height:100vh;
+background:
+radial-gradient(circle at 70% 20%, rgba(255,255,255,.7), transparent 30%),
+#f3eee5;
+}
+.info{
+position:fixed;
+left:20px;
+bottom:20px;
+background:rgba(255,255,255,.7);
+padding:14px 16px;
+border-radius:14px;
+max-width:420px;
+font-size:13px;
+line-height:1.5;
+color:#333;
+backdrop-filter:blur(10px);
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="info">
+<strong>Lápis grafite sobre papel</strong><br><br>
+O desenho nasce porque cada novo ponto consulta a memória do espaço,
+mede sua incompatibilidade local e decide se continua,
+curva, rompe ou reorganiza.
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let w,h;
+let memory=[];
+let agent;
+
+function resize(){
+  w=canvas.width=window.innerWidth;
+  h=canvas.height=window.innerHeight;
+}
+window.addEventListener('resize',resize);
+resize();
+
+function rand(a,b){return a+Math.random()*(b-a)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+function reset(){
+  memory=[];
+  agent={
+    x:w*.5,
+    y:h*.5,
+    angle:Math.random()*Math.PI*2,
+    speed:2
+  };
+}
+reset();
+
+function localVector(){
+  let vx=0,vy=0,ws=0;
+
+  for(let i=Math.max(0,memory.length-1000);i<memory.length;i++){
+    const m=memory[i];
+    const dx=m.x-agent.x;
+    const dy=m.y-agent.y;
+    const d=Math.hypot(dx,dy);
+
+    if(d<160 && d>0){
+      const w=(1-d/160);
+      vx+=Math.cos(m.a)*w;
+      vy+=Math.sin(m.a)*w;
+      ws+=w;
+    }
+  }
+
+  if(ws===0){
+    return {
+      x:Math.cos(agent.angle),
+      y:Math.sin(agent.angle)
+    };
+  }
+
+  return {x:vx/ws,y:vy/ws};
+}
+
+function step(){
+  const v=localVector();
+
+  const target=
+    Math.atan2(v.y,v.x)+
+    (Math.random()-.5)*0.8;
+
+  const delta=Math.atan2(
+    Math.sin(target-agent.angle),
+    Math.cos(target-agent.angle)
+  );
+
+  agent.angle += delta*0.08;
+
+  const px=agent.x;
+  const py=agent.y;
+
+  agent.x += Math.cos(agent.angle)*agent.speed;
+  agent.y += Math.sin(agent.angle)*agent.speed;
+
+  if(agent.x<20||agent.x>w-20){
+    agent.angle=Math.PI-agent.angle;
+  }
+
+  if(agent.y<20||agent.y>h-20){
+    agent.angle=-agent.angle;
+  }
+
+  ctx.strokeStyle='rgba(25,25,25,.22)';
+  ctx.lineWidth=1.3;
+  ctx.lineCap='round';
+
+  ctx.beginPath();
+  ctx.moveTo(px,py);
+  ctx.lineTo(agent.x,agent.y);
+  ctx.stroke();
+
+  if(Math.random()<0.3){
+    ctx.fillStyle='rgba(20,20,20,.08)';
+    ctx.beginPath();
+    ctx.arc(
+      agent.x+rand(-1,1),
+      agent.y+rand(-1,1),
+      rand(.2,1.2),
+      0,
+      Math.PI*2
+    );
+    ctx.fill();
+  }
+
+  memory.push({
+    x:agent.x,
+    y:agent.y,
+    a:agent.angle
+  });
+
+  if(memory.length>4000){
+    memory.shift();
+  }
+}
+
+function animate(){
+  for(let i=0;i<3;i++) step();
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
