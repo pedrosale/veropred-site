@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,12 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#020202;color:#f6ead2;font-family:Inter,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:radial-gradient(circle at 50% 50%,#11100c 0%,#040403 55%,#000 100%)}
-.panel{
-  position:fixed;left:22px;top:22px;z-index:10;max-width:360px;
-  padding:18px 20px;border:1px solid rgba(230,185,105,.24);border-radius:22px;
-  background:rgba(5,4,3,.62);backdrop-filter:blur(14px);
-  box-shadow:0 20px 80px rgba(0,0,0,.55)
-}
+.panel{position:fixed;left:22px;top:22px;z-index:10;max-width:360px;padding:18px 20px;border:1px solid rgba(230,185,105,.24);border-radius:22px;background:rgba(5,4,3,.62);backdrop-filter:blur(14px);box-shadow:0 20px 80px rgba(0,0,0,.55)}
 .k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d6a65b;font-weight:800;margin-bottom:10px}
 h1{font-family:Georgia,serif;font-weight:500;font-size:25px;line-height:1.05;letter-spacing:-.03em;margin-bottom:10px}
 p{font-size:13px;line-height:1.5;color:rgba(246,234,210,.64)}
@@ -24,7 +20,9 @@ button:hover{background:rgba(214,166,91,.2)}
 </style>
 </head>
 <body>
+
 <canvas id="c"></canvas>
+
 <div class="panel">
   <div class="k">Fractal proprietário · v1</div>
   <h1>Ecossistema de coerência emergente.</h1>
@@ -35,49 +33,346 @@ button:hover{background:rgba(214,166,91,.2)}
     <button id="pause">pausar</button>
   </div>
 </div>
+
 <div class="hint">clique no vazio para perturbar</div>
+
 <script>
-const canvas=document.getElementById('c');
-const ctx=canvas.getContext('2d');
-let W,H,dpr,t=0,paused=false;
-let nuclei=[],agents=[],trails=[];
-const TAU=Math.PI*2;function R(a,b){return a+Math.random()*(b-a)} function C(v,a,b){return Math.max(a,Math.min(b,v))}
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
 
-function resize(){ dpr=Math.min(devicePixelRatio||1,2); W=canvas.width=Math.floor(innerWidth*dpr); H=canvas.height=Math.floor(innerHeight*dpr); canvas.style.width=innerWidth+'px'; canvas.style.height=innerHeight+'px'; } window.addEventListener('resize',resize);
+let W, H, dpr;
+let t = 0;
+let paused = false;
 
-function nucleus(x=R(W*.18,W*.82),y=R(H*.18,H*.82),p=R(.85,1.25)){ nuclei.push({x,y,p,r:R(75,135)*dpr,phase:R(0,TAU),speed:R(.004,.012),sym:Math.floor(R(5,10)),age:0}); }
+let nuclei = [];
+let agents = [];
+let trails = [];
 
-function agent(n){ const a=R(0,TAU), rr=R(5,n.r*.35); agents.push({ x:n.x+Math.cos(a)*rr,y:n.y+Math.sin(a)*rr, px:n.x,py:n.y, vx:Math.cos(a)*R(.2,1.2)*dpr,vy:Math.sin(a)*R(.2,1.2)*dpr, phase:n.phase+R(-1,1),life:R(500,1200),age:0,coh:R(.4,1),kind:Math.random()<.45?'crystal':'neural' }); }
+const TAU = Math.PI * 2;
 
-function reset(){ t=0;nuclei=[];agents=[];trails=[]; const n=innerWidth<700?4:6; for(let i=0;i<n;i++) nucleus(); nuclei.forEach(n=>{for(let i=0;i<150;i++) agent(n)}); ctx.fillStyle='#020202';ctx.fillRect(0,0,W,H); }
-
-function field(p){ let ax=0,ay=0,coh=0; for(const n of nuclei){ const dx=p.x-n.x,dy=p.y-n.y,d=Math.hypot(dx,dy)+.001; const a=Math.atan2(dy,dx); const inf=Math.exp(-d/(n.r*2.2))*n.p; const sym=Math.sin(a*n.sym+n.phase+t*.008); const ring=Math.cos(d*.025/dpr-t*.028+n.phase); ax+=Math.cos(a+sym*.8+ring*.45)*inf; ay+=Math.sin(a-sym*.45+ring*.55)*inf; coh+=inf*(.6+.4*Math.cos(p.phase-n.phase)); } const nse=Math.sin(p.x*.005/dpr+t*.006)+Math.cos(p.y*.004/dpr-t*.004); ax+=Math.cos(nse*TAU)*.12; ay+=Math.sin(nse*TAU)*.12; return {ax,ay,coh:C(coh,0,2)}; }
-
-function update(){ t++; for(const n of nuclei){ n.age++;n.phase+=n.speed; n.x+=Math.cos(n.phase*.7)*.035*dpr; n.y+=Math.sin(n.phase*.6)*.035*dpr; if(Math.random()<.55) agent(n); } for(const p of agents){ p.age++;p.px=p.x;p.py=p.y; const f=field(p); p.phase+=.015+f.coh*.018; p.vx=p.vx*.965+f.ax*.09+Math.cos(p.phase)*.045*dpr; p.vy=p.vy*.965+f.ay*.09+Math.sin(p.phase)*.045*dpr; if(p.kind==='crystal'&&f.coh>.45){ const q=Math.PI/4; const a=Math.atan2(p.vy,p.vx); const s=Math.round(a/q)*q; p.vx=p.vx*.82+Math.cos(s)*.32*dpr*f.coh; p.vy=p.vy*.82+Math.sin(s)*.32*dpr*f.coh; } p.x+=p.vx*(.85+p.coh*.45); p.y+=p.vy*(.85+p.coh*.45); p.coh=C(p.coh*.997+f.coh*.006,0,1.7); trails.push({x:p.x,y:p.y,px:p.px,py:p.py,a:C(p.coh*.18,0,.34),kind:p.kind,life:90}); if(p.x<0||p.x>W||p.y<0||p.y>H||p.age>p.life){ if(nuclei.length === 0) return; const n=nuclei[Math.floor(Math.random()*nuclei.length)]; Object.assign(p,{x:n.x,y:n.y,px:n.x,py:n.y,vx:R(-1,1)*dpr,vy:R(-1,1)*dpr,phase:n.phase+R(-1,1),life:R(500,1200),age:0,coh:R(.4,1),kind:Math.random()<.45?'crystal':'neural'}); } } trails=trails.filter(s=>--s.life>0).slice(-8500); }
-
-function draw(){ ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(2,2,2,.145)'; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='lighter';
-
-// malha invisível tornada perceptível for(let i=0;i<nuclei.length;i++){ const n=nuclei[i]; const pulse=.5+.5*Math.sin(n.phase*2); const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.8); g.addColorStop(0,`rgba(255,235,190,${.08+.08*pulse})`); g.addColorStop(.34,`rgba(209,151,73,${.05+.04*pulse})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.8,0,TAU);ctx.fill();
-
-ctx.strokeStyle=`rgba(255,230,180,${.12+.08*pulse})`;
-ctx.lineWidth=.8*dpr;
-ctx.beginPath();
-for(let k=0;k<n.sym;k++){
-  const a=n.phase+k*TAU/n.sym;
-  ctx.moveTo(n.x,n.y);
-  ctx.lineTo(n.x+Math.cos(a)*n.r*.72,n.y+Math.sin(a)*n.r*.72);
-}
-ctx.stroke();
-
+function R(a, b) {
+  return a + Math.random() * (b - a);
 }
 
-// trilhas for(const s of trails){ const alpha=s.a*(s.life/90); ctx.strokeStyle=s.kind==='crystal'?`rgba(255,226,176,${alpha})`:`rgba(199,137,72,${alpha*.9})`; ctx.lineWidth=(s.kind==='crystal'?1.1:.7)*dpr; ctx.beginPath();ctx.moveTo(s.px,s.py);ctx.lineTo(s.x,s.y);ctx.stroke(); }
+function C(v, a, b) {
+  return Math.max(a, Math.min(b, v));
+}
 
-// sincronizações entre núcleos for(let i=0;i<nuclei.length;i++) for(let j=i+1;j<nuclei.length;j++){ const a=nuclei[i],b=nuclei[j]; const sync=Math.abs(Math.cos(a.phase-b.phase)); if(sync>.72){ ctx.strokeStyle=`rgba(255,238,205,${(sync-.72)*.28})`; ctx.lineWidth=.7*dpr; ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); } }
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.width = Math.floor(window.innerWidth * dpr);
+  H = canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+}
 
-// pontos vivos for(let i=0;i<agents.length;i+=3){ const p=agents[i]; ctx.fillStyle=`rgba(255,238,206,${C(p.coh*.08,0,.18)})`; ctx.beginPath();ctx.arc(p.x,p.y,(.8+p.coh*.7)*dpr,0,TAU);ctx.fill(); } ctx.globalCompositeOperation='source-over'; }
+window.addEventListener("resize", resize);
 
-function loop(){if(!paused){update();draw()}requestAnimationFrame(loop)} canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect();nucleus((e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr,1.25)}); document.getElementById('reset').onclick=reset; document.getElementById('add').onclick=()=>nucleus(); document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'retomar':'pausar'}; resize();reset();loop(); </script>
+function createNucleus(
+  x = R(W * 0.18, W * 0.82),
+  y = R(H * 0.18, H * 0.82),
+  p = R(0.85, 1.25)
+) {
+  nuclei.push({
+    x,
+    y,
+    p,
+    r: R(75, 135) * dpr,
+    phase: R(0, TAU),
+    speed: R(0.004, 0.012),
+    sym: Math.floor(R(5, 10)),
+    age: 0
+  });
+}
+
+function createAgent(n) {
+  const a = R(0, TAU);
+  const rr = R(5, n.r * 0.35);
+
+  agents.push({
+    x: n.x + Math.cos(a) * rr,
+    y: n.y + Math.sin(a) * rr,
+    px: n.x,
+    py: n.y,
+    vx: Math.cos(a) * R(0.2, 1.2) * dpr,
+    vy: Math.sin(a) * R(0.2, 1.2) * dpr,
+    phase: n.phase + R(-1, 1),
+    life: R(500, 1200),
+    age: 0,
+    coh: R(0.4, 1),
+    kind: Math.random() < 0.45 ? "crystal" : "neural"
+  });
+}
+
+function reset() {
+  t = 0;
+  nuclei = [];
+  agents = [];
+  trails = [];
+
+  const n = window.innerWidth < 700 ? 4 : 6;
+
+  for (let i = 0; i < n; i++) {
+    createNucleus();
+  }
+
+  nuclei.forEach(nucleus => {
+    for (let i = 0; i < 150; i++) {
+      createAgent(nucleus);
+    }
+  });
+
+  ctx.fillStyle = "#020202";
+  ctx.fillRect(0, 0, W, H);
+}
+
+function field(p) {
+  let ax = 0;
+  let ay = 0;
+  let coh = 0;
+
+  for (const n of nuclei) {
+    const dx = p.x - n.x;
+    const dy = p.y - n.y;
+    const d = Math.hypot(dx, dy) + 0.001;
+    const a = Math.atan2(dy, dx);
+
+    const inf = Math.exp(-d / (n.r * 2.2)) * n.p;
+    const sym = Math.sin(a * n.sym + n.phase + t * 0.008);
+    const ring = Math.cos(d * 0.025 / dpr - t * 0.028 + n.phase);
+
+    ax += Math.cos(a + sym * 0.8 + ring * 0.45) * inf;
+    ay += Math.sin(a - sym * 0.45 + ring * 0.55) * inf;
+    coh += inf * (0.6 + 0.4 * Math.cos(p.phase - n.phase));
+  }
+
+  const nse =
+    Math.sin(p.x * 0.005 / dpr + t * 0.006) +
+    Math.cos(p.y * 0.004 / dpr - t * 0.004);
+
+  ax += Math.cos(nse * TAU) * 0.12;
+  ay += Math.sin(nse * TAU) * 0.12;
+
+  return {
+    ax,
+    ay,
+    coh: C(coh, 0, 2)
+  };
+}
+
+function update() {
+  t++;
+
+  for (const n of nuclei) {
+    n.age++;
+    n.phase += n.speed;
+
+    n.x += Math.cos(n.phase * 0.7) * 0.035 * dpr;
+    n.y += Math.sin(n.phase * 0.6) * 0.035 * dpr;
+
+    if (Math.random() < 0.55) {
+      createAgent(n);
+    }
+  }
+
+  for (const p of agents) {
+    p.age++;
+    p.px = p.x;
+    p.py = p.y;
+
+    const f = field(p);
+
+    p.phase += 0.015 + f.coh * 0.018;
+
+    p.vx =
+      p.vx * 0.965 +
+      f.ax * 0.09 +
+      Math.cos(p.phase) * 0.045 * dpr;
+
+    p.vy =
+      p.vy * 0.965 +
+      f.ay * 0.09 +
+      Math.sin(p.phase) * 0.045 * dpr;
+
+    if (p.kind === "crystal" && f.coh > 0.45) {
+      const q = Math.PI / 4;
+      const a = Math.atan2(p.vy, p.vx);
+      const s = Math.round(a / q) * q;
+
+      p.vx = p.vx * 0.82 + Math.cos(s) * 0.32 * dpr * f.coh;
+      p.vy = p.vy * 0.82 + Math.sin(s) * 0.32 * dpr * f.coh;
+    }
+
+    p.x += p.vx * (0.85 + p.coh * 0.45);
+    p.y += p.vy * (0.85 + p.coh * 0.45);
+
+    p.coh = C(p.coh * 0.997 + f.coh * 0.006, 0, 1.7);
+
+    trails.push({
+      x: p.x,
+      y: p.y,
+      px: p.px,
+      py: p.py,
+      a: C(p.coh * 0.18, 0, 0.34),
+      kind: p.kind,
+      life: 90
+    });
+
+    if (
+      p.x < 0 ||
+      p.x > W ||
+      p.y < 0 ||
+      p.y > H ||
+      p.age > p.life
+    ) {
+      if (nuclei.length === 0) continue;
+
+      const n = nuclei[Math.floor(Math.random() * nuclei.length)];
+
+      p.x = n.x;
+      p.y = n.y;
+      p.px = n.x;
+      p.py = n.y;
+      p.vx = R(-1, 1) * dpr;
+      p.vy = R(-1, 1) * dpr;
+      p.phase = n.phase + R(-1, 1);
+      p.life = R(500, 1200);
+      p.age = 0;
+      p.coh = R(0.4, 1);
+      p.kind = Math.random() < 0.45 ? "crystal" : "neural";
+    }
+  }
+
+  trails = trails.filter(s => --s.life > 0).slice(-8500);
+}
+
+function draw() {
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "rgba(2,2,2,0.145)";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.globalCompositeOperation = "lighter";
+
+  // malha invisível tornada perceptível
+  for (let i = 0; i < nuclei.length; i++) {
+    const n = nuclei[i];
+    const pulse = 0.5 + 0.5 * Math.sin(n.phase * 2);
+
+    const g = ctx.createRadialGradient(
+      n.x,
+      n.y,
+      0,
+      n.x,
+      n.y,
+      n.r * 2.8
+    );
+
+    g.addColorStop(0, `rgba(255,235,190,${0.08 + 0.08 * pulse})`);
+    g.addColorStop(0.34, `rgba(209,151,73,${0.05 + 0.04 * pulse})`);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * 2.8, 0, TAU);
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(255,230,180,${0.12 + 0.08 * pulse})`;
+    ctx.lineWidth = 0.8 * dpr;
+    ctx.beginPath();
+
+    for (let k = 0; k < n.sym; k++) {
+      const a = n.phase + k * TAU / n.sym;
+      ctx.moveTo(n.x, n.y);
+      ctx.lineTo(
+        n.x + Math.cos(a) * n.r * 0.72,
+        n.y + Math.sin(a) * n.r * 0.72
+      );
+    }
+
+    ctx.stroke();
+  }
+
+  // trilhas
+  for (const s of trails) {
+    const alpha = s.a * (s.life / 90);
+
+    ctx.strokeStyle =
+      s.kind === "crystal"
+        ? `rgba(255,226,176,${alpha})`
+        : `rgba(199,137,72,${alpha * 0.9})`;
+
+    ctx.lineWidth = (s.kind === "crystal" ? 1.1 : 0.7) * dpr;
+    ctx.beginPath();
+    ctx.moveTo(s.px, s.py);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+  }
+
+  // sincronizações entre núcleos
+  for (let i = 0; i < nuclei.length; i++) {
+    for (let j = i + 1; j < nuclei.length; j++) {
+      const a = nuclei[i];
+      const b = nuclei[j];
+      const sync = Math.abs(Math.cos(a.phase - b.phase));
+
+      if (sync > 0.72) {
+        ctx.strokeStyle = `rgba(255,238,205,${(sync - 0.72) * 0.28})`;
+        ctx.lineWidth = 0.7 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // pontos vivos
+  for (let i = 0; i < agents.length; i += 3) {
+    const p = agents[i];
+
+    ctx.fillStyle = `rgba(255,238,206,${C(p.coh * 0.08, 0, 0.18)})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (0.8 + p.coh * 0.7) * dpr, 0, TAU);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function loop() {
+  if (!paused) {
+    update();
+    draw();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+canvas.addEventListener("click", e => {
+  const r = canvas.getBoundingClientRect();
+
+  createNucleus(
+    (e.clientX - r.left) * dpr,
+    (e.clientY - r.top) * dpr,
+    1.25
+  );
+});
+
+document.getElementById("reset").onclick = reset;
+
+document.getElementById("add").onclick = () => {
+  createNucleus();
+};
+
+document.getElementById("pause").onclick = () => {
+  paused = !paused;
+  document.getElementById("pause").textContent = paused ? "retomar" : "pausar";
+};
+
+resize();
+reset();
+loop();
+</script>
 
 </body>
 </html>
