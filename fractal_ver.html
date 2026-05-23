@@ -2,123 +2,82 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ecossistema de Coerência Emergente · Protótipo v1</title>
+<title>Fractal Vivo · Coerência Emergente v1</title>
 <style>
-:root{
-  --bg:#030302;
-  --ink:#f4ead8;
-  --muted:rgba(244,234,216,.58);
-  --line:rgba(244,234,216,.12);
-  --gold:#c49a55;
-  --ember:#9f5d32;
-  --ivory:#fff4df;
-}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
-body:before{
-  content:"";
-  position:fixed;inset:0;
-  background:
-    radial-gradient(circle at 28% 22%,rgba(196,154,85,.10),transparent 34%),
-    radial-gradient(circle at 72% 68%,rgba(159,93,50,.12),transparent 36%),
-    linear-gradient(135deg,rgba(255,255,255,.025),transparent 40%,rgba(196,154,85,.025));
-  pointer-events:none;
-  z-index:2;
+html,body{width:100%;height:100%;overflow:hidden;background:#020202;color:#f6ead2;font-family:Inter,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:radial-gradient(circle at 50% 50%,#11100c 0%,#040403 55%,#000 100%)}
+.panel{
+  position:fixed;left:22px;top:22px;z-index:10;max-width:360px;
+  padding:18px 20px;border:1px solid rgba(230,185,105,.24);border-radius:22px;
+  background:rgba(5,4,3,.62);backdrop-filter:blur(14px);
+  box-shadow:0 20px 80px rgba(0,0,0,.55)
 }
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:#030302}
-.ui{
-  position:fixed;
-  left:28px;
-  top:26px;
-  z-index:5;
-  max-width:380px;
-  padding:18px 20px 20px;
-  border:1px solid var(--line);
-  background:linear-gradient(135deg,rgba(10,8,5,.72),rgba(5,4,3,.44));
-  backdrop-filter:blur(18px);
-  border-radius:22px;
-  box-shadow:0 24px 80px rgba(0,0,0,.46);
-}
-.kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
-h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:26px;line-height:1.04;letter-spacing:-.035em;margin-bottom:12px}
-p{font-size:13px;line-height:1.55;color:var(--muted)}
-.controls{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-button{
-  appearance:none;border:1px solid rgba(196,154,85,.38);background:rgba(196,154,85,.08);color:var(--ink);
-  border-radius:999px;padding:9px 13px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
-}
-button:hover{background:rgba(196,154,85,.18)}
-.legend{
-  position:fixed;right:26px;bottom:24px;z-index:5;color:rgba(244,234,216,.48);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:rgba(5,4,3,.42);backdrop-filter:blur(14px)
-}
-@media(max-width:720px){.ui{left:14px;right:14px;top:14px;max-width:none}.legend{display:none}h1{font-size:22px}}
+.k{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#d6a65b;font-weight:800;margin-bottom:10px}
+h1{font-family:Georgia,serif;font-weight:500;font-size:25px;line-height:1.05;letter-spacing:-.03em;margin-bottom:10px}
+p{font-size:13px;line-height:1.5;color:rgba(246,234,210,.64)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{border:1px solid rgba(214,166,91,.42);background:rgba(214,166,91,.10);color:#f6ead2;border-radius:999px;padding:9px 13px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+button:hover{background:rgba(214,166,91,.2)}
+.hint{position:fixed;right:22px;bottom:20px;color:rgba(246,234,210,.45);font-size:11px;letter-spacing:.11em;text-transform:uppercase;z-index:10}
+@media(max-width:720px){.panel{left:12px;right:12px;top:12px;max-width:none}.hint{display:none}h1{font-size:21px}}
 </style>
 </head>
 <body>
-<canvas id="world"></canvas>
-<section class="ui">
-  <div class="kicker">Protótipo v1 · coerência emergente</div>
-  <h1>Ecossistema relacional com núcleos despertando lentamente.</h1>
-  <p>Não há objetos fixos. Poucos núcleos iniciam a propagação de coerência, cristalizam regiões próximas, sincronizam distâncias e deixam memória residual no tecido espacial.</p>
-  <div class="controls">
+<canvas id="c"></canvas>
+<div class="panel">
+  <div class="k">Fractal proprietário · v1</div>
+  <h1>Ecossistema de coerência emergente.</h1>
+  <p>Poucos núcleos despertam lentamente, cristalizam a malha invisível e sincronizam regiões distantes. Clique no espaço para criar novas perturbações.</p>
+  <div class="actions">
     <button id="reset">renascer</button>
-    <button id="seed">novo núcleo</button>
-    <button id="still">pausar</button>
+    <button id="add">novo núcleo</button>
+    <button id="pause">pausar</button>
   </div>
-</section>
-<div class="legend">clique no espaço para perturbar o tecido</div>
+</div>
+<div class="hint">clique no vazio para perturbar</div>
 <script>
-const canvas = document.getElementById('world');
-const ctx = canvas.getContext('2d', { alpha:false });
-let W,H,DPR;
-let paused=false;
-let t=0;
-let particles=[];
-let nuclei=[];
-let memory=[];
-const TAU=Math.PI*2;function resize(){ DPR=Math.min(window.devicePixelRatio||1,2); W=canvas.width=Math.floor(innerWidthDPR); H=canvas.height=Math.floor(innerHeightDPR); canvas.style.width=innerWidth+'px'; canvas.style.height=innerHeight+'px'; ctx.setTransform(1,0,0,1,0,0); initMemory(); }
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H,dpr,t=0,paused=false;
+let nuclei=[],agents=[],trails=[];
+const TAU=Math.PI*2;function R(a,b){return a+Math.random()*(b-a)} function C(v,a,b){return Math.max(a,Math.min(b,v))}
 
-function rand(a,b){return a+Math.random()(b-a)} function clamp(v,a,b){return Math.max(a,Math.min(b,v))} function ease(x){return xx*(3-2*x)}
+function resize(){ dpr=Math.min(devicePixelRatio||1,2); W=canvas.width=Math.floor(innerWidthdpr); H=canvas.height=Math.floor(innerHeightdpr); canvas.style.width=innerWidth+'px'; canvas.style.height=innerHeight+'px'; } window.addEventListener('resize',resize);
 
-function initMemory(){ memory=[]; const step=18*DPR; for(let y=0;y<H;y+=step){ for(let x=0;x<W;x+=step){ memory.push({x,y,v:0,phase:rand(0,TAU),step}); } } }
+function nucleus(x=R(W*.18,W*.82),y=R(H*.18,H*.82),p=R(.85,1.25)){ nuclei.push({x,y,p,r:R(75,135)*dpr,phase:R(0,TAU),speed:R(.004,.012),sym:Math.floor(R(5,10)),age:0}); }
 
-function createNucleus(x=rand(W*.18,W*.82), y=rand(H*.2,H*.8), power=rand(.7,1.15)){ nuclei.push({ x,y, r:rand(40,86)*DPR, target:rand(150,300)*DPR, phase:rand(0,TAU), pulse:rand(.004,.011), power, age:0, symmetry:Math.floor(rand(4,9)), drift:rand(.05,.22)*DPR, hue:rand(0,1) }); }
+function agent(n){ const a=R(0,TAU), rr=R(5,n.r*.35); agents.push({ x:n.x+Math.cos(a)*rr,y:n.y+Math.sin(a)*rr, px:n.x,py:n.y, vx:Math.cos(a)*R(.2,1.2)*dpr,vy:Math.sin(a)*R(.2,1.2)*dpr, phase:n.phase+R(-1,1),life:R(500,1200),age:0,coh:R(.4,1),kind:Math.random()<.45?'crystal':'neural' }); }
 
-function spawnParticle(n){ const a=rand(0,TAU); const rr=rand(3,n.r*.25); particles.push({ x:n.x+Math.cos(a)*rr, y:n.y+Math.sin(a)*rr, px:n.x, py:n.y, vx:Math.cos(a)*rand(.06,.6)*DPR, vy:Math.sin(a)*rand(.06,.6)*DPR, phase:n.phase+rand(-.6,.6), life:rand(260,760), age:0, coherence:rand(.25,.85), source:n, spin:rand(-1,1), kind:Math.random()<.55?'synapse':'crystal' }); }
+function reset(){ t=0;nuclei=[];agents=[];trails=[]; const n=innerWidth<700?4:6; for(let i=0;i<n;i++) nucleus(); nuclei.forEach(n=>{for(let i=0;i<150;i++) agent(n)}); ctx.fillStyle='#020202';ctx.fillRect(0,0,W,H); }
 
-function reset(){ particles=[];nuclei=[];initMemory();t=0; const count=innerWidth<700?3:5; for(let i=0;i<count;i++) createNucleus(); for(let n of nuclei) for(let i=0;i<80;i++) spawnParticle(n); }
+function field(p){ let ax=0,ay=0,coh=0; for(const n of nuclei){ const dx=p.x-n.x,dy=p.y-n.y,d=Math.hypot(dx,dy)+.001; const a=Math.atan2(dy,dx); const inf=Math.exp(-d/(n.r2.2))n.p; const sym=Math.sin(an.sym+n.phase+t.008); const ring=Math.cos(d*.025/dpr-t*.028+n.phase); ax+=Math.cos(a+sym*.8+ring*.45)inf; ay+=Math.sin(a-sym.45+ring*.55)inf; coh+=inf(.6+.4Math.cos(p.phase-n.phase)); } const nse=Math.sin(p.x.005/dpr+t*.006)+Math.cos(p.y*.004/dpr-t*.004); ax+=Math.cos(nseTAU).12; ay+=Math.sin(nseTAU).12; return {ax,ay,coh:C(coh,0,2)}; }
 
-function field(x,y,p){ let ax=0, ay=0, coherence=0; for(const n of nuclei){ const dx=x-n.x, dy=y-n.y; const d=Math.hypot(dx,dy)+.001; const influence=Math.exp(-d/(n.r2.9))n.power; const angle=Math.atan2(dy,dx); const sym=Math.sin(anglen.symmetry + n.phase + tn.pulse18); const ring=Math.sin(d.018/DPR - t*.018 + n.phase); const pull=(.45+.55sym)influence; ax += Math.cos(angle + ring.7 + sym.55)pull; ay += Math.sin(angle + ring.7 - sym*.35)pull; coherence += influence(.5+.5Math.cos(n.phase-p.phase)); } const slowNoise=Math.sin(x.0031/DPR + t*.003)+Math.cos(y*.0027/DPR - t*.002); ax += Math.cos(slowNoiseTAU).06; ay += Math.sin(slowNoiseTAU).06; return {ax,ay,coherence:clamp(coherence,0,2)}; }
+function update(){ t++; for(const n of nuclei){ n.age++;n.phase+=n.speed; n.x+=Math.cos(n.phase*.7).035dpr; n.y+=Math.sin(n.phase*.6).035dpr; if(Math.random()<.55) agent(n); } for(const p of agents){ p.age++;p.px=p.x;p.py=p.y; const f=field(p); p.phase+=.015+f.coh*.018; p.vx=p.vx*.965+f.ax*.09+Math.cos(p.phase).045dpr; p.vy=p.vy*.965+f.ay*.09+Math.sin(p.phase).045dpr; if(p.kind==='crystal'&&f.coh>.45){ const q=Math.PI/4; const a=Math.atan2(p.vy,p.vx); const s=Math.round(a/q)q; p.vx=p.vx.82+Math.cos(s).32dprf.coh; p.vy=p.vy.82+Math.sin(s).32dprf.coh; } p.x+=p.vx(.85+p.coh*.45); p.y+=p.vy*(.85+p.coh*.45); p.coh=C(p.coh*.997+f.coh*.006,0,1.7); trails.push({x:p.x,y:p.y,px:p.px,py:p.py,a:C(p.coh*.18,0,.34),kind:p.kind,life:90}); if(p.x<0||p.x>W||p.y<0||p.y>H||p.age>p.life){ const n=nuclei[Math.floor(Math.random()*nuclei.length)]; Object.assign(p,{x:n.x,y:n.y,px:n.x,py:n.y,vx:R(-1,1)*dpr,vy:R(-1,1)*dpr,phase:n.phase+R(-1,1),life:R(500,1200),age:0,coh:R(.4,1),kind:Math.random()<.45?'crystal':'neural'}); } } trails=trails.filter(s=>--s.life>0).slice(-8500); }
 
-function update(){ t++; for(const n of nuclei){ n.age++; n.r += (n.target-n.r).0017; n.phase += n.pulse(1+.6Math.sin(t.002+n.x*.001)); n.x += Math.cos(n.phase*.37+n.y*.001)n.drift.045; n.y += Math.sin(n.phase*.31+n.x*.001)n.drift.045; if(Math.random()<.28) spawnParticle(n); } for(const p of particles){ p.age++; p.px=p.x;p.py=p.y; const f=field(p.x,p.y,p); p.phase += .012 + f.coherence*.013; const sync=Math.sin(p.phase + f.coherenceTAU); p.vx = p.vx.965 + f.ax*.052 + Math.cos(p.phase).028DPR; p.vy = p.vy*.965 + f.ay*.052 + Math.sin(p.phase).028DPR; if(p.kind==='crystal' && f.coherence>.42){ const q=Math.PI/4; const a=Math.atan2(p.vy,p.vx); const snapped=Math.round(a/q)q; p.vx=p.vx.86+Math.cos(snapped).18DPRf.coherence; p.vy=p.vy.86+Math.sin(snapped).18DPRf.coherence; } p.x += p.vx(.7+p.coherence*.7); p.y += p.vy*(.7+p.coherence*.7); p.coherence=clamp(p.coherence*.996 + f.coherence*.008 + sync*.001,0,1.5); if(p.x<0||p.x>W||p.y<0||p.y>H||p.age>p.life){ const n=nuclei[Math.floor(Math.random()nuclei.length)]; Object.assign(p,{x:n.x,y:n.y,px:n.x,py:n.y,vx:rand(-.3,.3)DPR,vy:rand(-.3,.3)DPR,age:0,life:rand(260,820),phase:n.phase+rand(-1,1),coherence:rand(.2,.7),source:n,kind:Math.random()<.55?'synapse':'crystal'}); } } for(const m of memory){ let acc=0; for(const n of nuclei){ const d=Math.hypot(m.x-n.x,m.y-n.y); acc += Math.exp(-d/(n.r2.3)).0035n.power; } m.v = clamp(m.v*.997 + acc,0,1); m.phase += .002 + m.v*.012; } }
+function draw(){ ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(2,2,2,.145)'; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='lighter';
 
-function render(){ ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(3,3,2,.165)'; ctx.fillRect(0,0,W,H);
+// malha invisível tornada perceptível for(let i=0;i<nuclei.length;i++){ const n=nuclei[i]; const pulse=.5+.5Math.sin(n.phase2); const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r2.8); g.addColorStop(0,rgba(255,235,190,${.08+.08*pulse})); g.addColorStop(.34,rgba(209,151,73,${.05+.04*pulse})); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r2.8,0,TAU);ctx.fill();
 
-ctx.globalCompositeOperation='lighter';
-
-// memória residual: tecido invisível quase aparecendo for(const m of memory){ if(m.v<.018) continue; const alpha=m.v*.09; const s=m.step*(.25+m.v*.75); ctx.beginPath(); ctx.strokeStyle=rgba(196,154,85,${alpha}); ctx.lineWidth=.55*DPR; const a=m.phase; ctx.moveTo(m.x+Math.cos(a)*s,m.y+Math.sin(a)*s); ctx.lineTo(m.x-Math.cos(a)*s,m.y-Math.sin(a)*s); ctx.stroke(); }
-
-// halos dos núcleos for(const n of nuclei){ const pulse=.5+.5Math.sin(n.phase2); const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r2.4); g.addColorStop(0,rgba(255,244,223,${.030+.045*pulse})); g.addColorStop(.28,rgba(196,154,85,${.026+.030*pulse})); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath();ctx.arc(n.x,n.y,n.r2.4,0,TAU);ctx.fill(); }
-
-// linhas vivas for(const p of particles){ const life=1-p.age/p.life; const a=clamp((p.coherence*.16)life,0,.32); const warm=p.kind==='crystal'?'255,229,184':'196,154,85'; ctx.strokeStyle=rgba(${warm},${a}); ctx.lineWidth=(p.kind==='crystal'?0.9:0.55)DPR(.55+p.coherence.55); ctx.beginPath(); ctx.moveTo(p.px,p.py); ctx.lineTo(p.x,p.y); ctx.stroke();
-
-if(p.coherence>.92 && Math.random()<.08){
-  ctx.fillStyle=`rgba(255,244,223,${.08*life})`;
-  ctx.beginPath();ctx.arc(p.x,p.y,rand(.6,1.9)*DPR,0,TAU);ctx.fill();
+ctx.strokeStyle=`rgba(255,230,180,${.12+.08*pulse})`;
+ctx.lineWidth=.8*dpr;
+ctx.beginPath();
+for(let k=0;k<n.sym;k++){
+  const a=n.phase+k*TAU/n.sym;
+  ctx.moveTo(n.x,n.y);
+  ctx.lineTo(n.x+Math.cos(a)*n.r*.72,n.y+Math.sin(a)*n.r*.72);
 }
+ctx.stroke();
 
 }
 
-// sincronizações remotas raras if(t%7===0){ for(let i=0;i<nuclei.length;i++){ for(let j=i+1;j<nuclei.length;j++){ const a=nuclei[i], b=nuclei[j]; const sync=Math.abs(Math.cos(a.phase-b.phase)); if(sync>.94){ ctx.strokeStyle=rgba(255,244,223,${(sync-.94)*.9}); ctx.lineWidth=.7*DPR; ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); } } } }
+// trilhas for(const s of trails){ const alpha=s.a*(s.life/90); ctx.strokeStyle=s.kind==='crystal'?rgba(255,226,176,${alpha}):rgba(199,137,72,${alpha*.9}); ctx.lineWidth=(s.kind==='crystal'?1.1:.7)*dpr; ctx.beginPath();ctx.moveTo(s.px,s.py);ctx.lineTo(s.x,s.y);ctx.stroke(); }
 
-ctx.globalCompositeOperation='source-over'; }
+// sincronizações entre núcleos for(let i=0;i<nuclei.length;i++) for(let j=i+1;j<nuclei.length;j++){ const a=nuclei[i],b=nuclei[j]; const sync=Math.abs(Math.cos(a.phase-b.phase)); if(sync>.72){ ctx.strokeStyle=rgba(255,238,205,${(sync-.72)*.28}); ctx.lineWidth=.7*dpr; ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); } }
 
-function loop(){ if(!paused){update();render();} requestAnimationFrame(loop); }
+// pontos vivos for(let i=0;i<agents.length;i+=3){ const p=agents[i]; ctx.fillStyle=rgba(255,238,206,${C(p.coh*.08,0,.18)}); ctx.beginPath();ctx.arc(p.x,p.y,(.8+p.coh*.7)*dpr,0,TAU);ctx.fill(); } ctx.globalCompositeOperation='source-over'; }
 
-canvas.addEventListener('click',e=>{ const rect=canvas.getBoundingClientRect(); createNucleus((e.clientX-rect.left)*DPR,(e.clientY-rect.top)*DPR,rand(.85,1.25)); });
-
-document.getElementById('reset').onclick=reset; document.getElementById('seed').onclick=()=>createNucleus(); document.getElementById('still').onclick=()=>{paused=!paused;document.getElementById('still').textContent=paused?'retomar':'pausar'}; window.addEventListener('resize',resize); resize();reset();loop(); </script>
+function loop(){if(!paused){update();draw()}requestAnimationFrame(loop)} canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect();nucleus((e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr,1.25)}); document.getElementById('reset').onclick=reset; document.getElementById('add').onclick=()=>nucleus(); document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'retomar':'pausar'}; resize();reset();loop(); </script>
 
 </body>
-  </html>
+</html>
