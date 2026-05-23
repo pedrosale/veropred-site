@@ -2,146 +2,37 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Projeto de Rede de Relacionamentos · Propagação de PD</title>
+<title>Projeto de Rede de Relacionamentos · Campo Sistêmico de PD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#040302;
-  --bg2:#100b07;
-  --panel:rgba(255,244,220,.07);
-  --panel2:rgba(255,244,220,.11);
-  --line:rgba(212,156,72,.22);
-  --line2:rgba(255,220,150,.38);
-  --gold:#d8a24d;
-  --gold2:#f0c979;
-  --copper:#a85f35;
-  --red:#e05b42;
-  --orange:#df8d3c;
-  --green:#7fb982;
-  --text:#f7eddd;
-  --muted:#b8aa96;
-  --muted2:#847867;
-  --shadow:0 30px 90px rgba(0,0,0,.55);
+  --bg:#040302; --bg2:#100b07; --panel:rgba(255,244,220,.07); --line:rgba(212,156,72,.22);
+  --gold:#d8a24d; --gold2:#f0c979; --copper:#a85f35; --red:#e05b42; --orange:#df8d3c;
+  --green:#7fb982; --text:#f7eddd; --muted:#b8aa96; --muted2:#847867; --shadow:0 30px 90px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  min-height:100vh;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(216,162,77,.16), transparent 30%),
-    radial-gradient(circle at 74% 58%, rgba(168,95,53,.14), transparent 36%),
-    radial-gradient(circle at 50% 100%, rgba(224,91,66,.10), transparent 42%),
-    linear-gradient(135deg,var(--bg),var(--bg2) 52%,#050403);
-  color:var(--text);
-  font-family:Inter,system-ui,sans-serif;
+  min-height:100vh; overflow:hidden; color:var(--text); font-family:Inter,system-ui,sans-serif;
+  background:radial-gradient(circle at 18% 22%, rgba(216,162,77,.16), transparent 30%),
+             radial-gradient(circle at 74% 58%, rgba(168,95,53,.14), transparent 36%),
+             radial-gradient(circle at 50% 100%, rgba(224,91,66,.10), transparent 42%),
+             linear-gradient(135deg,var(--bg),var(--bg2) 52%,#050403);
 }
-body::before{
-  content:"";
-  position:fixed; inset:0;
-  background-image:
-    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size:56px 56px;
-  mask-image:radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
-  pointer-events:none;
-}
-.app{
-  position:relative;
-  width:100vw;
-  height:100vh;
-  display:grid;
-  grid-template-columns:360px 1fr 330px;
-  gap:18px;
-  padding:20px;
-}
-.card{
-  background:linear-gradient(180deg,rgba(255,244,220,.09),rgba(255,244,220,.045));
-  border:1px solid var(--line);
-  border-radius:28px;
-  box-shadow:var(--shadow);
-  backdrop-filter:blur(18px);
-}
-.left,.right{padding:24px;position:relative;z-index:3;overflow:hidden}
-.kicker{
-  color:var(--gold2);
-  text-transform:uppercase;
-  letter-spacing:.22em;
-  font-size:11px;
-  font-weight:800;
-  margin-bottom:18px;
-}
-h1{
-  font-family:"Cormorant Garamond",serif;
-  font-size:48px;
-  line-height:.96;
-  font-weight:700;
-  letter-spacing:-.035em;
-  max-width:300px;
-}
-.subtitle{
-  color:var(--muted);
-  line-height:1.65;
-  font-size:14px;
-  margin-top:20px;
-}
-.controlBlock{margin-top:28px;padding:18px;border-radius:22px;background:rgba(0,0,0,.22);border:1px solid rgba(255,244,220,.10)}
-.label{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted2);font-weight:800;margin-bottom:10px}
-.shockSelect,.rangeWrap{width:100%;margin-bottom:16px}
-select,input[type=range]{width:100%}
-select{
-  background:rgba(255,244,220,.08);
-  border:1px solid rgba(216,162,77,.25);
-  color:var(--text);
-  padding:12px 14px;
-  border-radius:14px;
-  outline:none;
-}
-option{background:#120d09;color:var(--text)}
-.btn{
-  width:100%;
-  margin-top:10px;
-  border:1px solid rgba(240,201,121,.55);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(240,201,121,.20), transparent 55%),
-    linear-gradient(180deg,rgba(216,162,77,.22),rgba(168,95,53,.14));
-  color:#ffe6ae;
-  padding:15px 18px;
-  border-radius:999px;
-  cursor:pointer;
-  font-weight:800;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  box-shadow:0 0 34px rgba(216,162,77,.16), inset 0 0 24px rgba(255,244,220,.05);
-  transition:.25s ease;
-}
-.btn:hover{transform:translateY(-1px);box-shadow:0 0 54px rgba(216,162,77,.24)}
-.btn.secondary{background:rgba(255,244,220,.055);color:var(--muted);border-color:rgba(255,244,220,.14);box-shadow:none}
-.legend{margin-top:28px;display:grid;gap:13px}
-.legendItem{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 18px currentColor}.dot.mid{background:var(--orange)}.dot.high{background:var(--red)}
-.stage{
-  position:relative;
-  border-radius:34px;
-  overflow:hidden;
-  border:1px solid rgba(216,162,77,.20);
-  background:
-    radial-gradient(circle at 50% 50%, rgba(216,162,77,.10), transparent 42%),
-    rgba(0,0,0,.22);
-  box-shadow:var(--shadow);
-}
-canvas{display:block;width:100%;height:100%}
-.hudTop{
-  position:absolute;top:22px;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none
-}
-.badge{border:1px solid rgba(240,201,121,.32);background:rgba(0,0,0,.32);border-radius:999px;padding:10px 14px;color:var(--gold2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;backdrop-filter:blur(12px)}
-.status{color:var(--muted);font-size:12px;text-align:right;line-height:1.5;max-width:260px}
-.timeline{position:absolute;left:26px;right:26px;bottom:24px;z-index:2;background:rgba(0,0,0,.36);border:1px solid rgba(255,244,220,.11);border-radius:22px;padding:16px 18px;backdrop-filter:blur(14px)}
-.timelineTop{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}.bar{height:6px;background:rgba(255,244,220,.08);border-radius:999px;overflow:hidden}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--orange),var(--red));box-shadow:0 0 24px rgba(224,91,66,.5)}
-.metricGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.metric{padding:15px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(255,244,220,.09)}.metric b{display:block;font-size:24px;color:var(--gold2);margin-bottom:4px}.metric span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);font-weight:800}
-.list{margin-top:22px;display:grid;gap:10px}.company{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:16px;background:rgba(0,0,0,.20);border:1px solid rgba(255,244,220,.08);font-size:12px;color:var(--muted)}.company strong{color:var(--text)}.pd{color:var(--gold2);font-weight:800}
-.note{position:absolute;bottom:22px;left:24px;right:24px;color:var(--muted2);font-size:12px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(circle at 50% 45%,#000 0%,transparent 72%);pointer-events:none}
+.app{position:relative;width:100vw;height:100vh;display:grid;grid-template-columns:360px 1fr 330px;gap:18px;padding:20px}
+.card{background:linear-gradient(180deg,rgba(255,244,220,.09),rgba(255,244,220,.045));border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.left,.right{padding:24px;position:relative;z-index:3;overflow:hidden}.kicker{color:var(--gold2);text-transform:uppercase;letter-spacing:.22em;font-size:11px;font-weight:800;margin-bottom:18px}
+h1{font-family:"Cormorant Garamond",serif;font-size:48px;line-height:.96;font-weight:700;letter-spacing:-.035em;max-width:310px}.subtitle{color:var(--muted);line-height:1.65;font-size:14px;margin-top:20px}
+.controlBlock{margin-top:28px;padding:18px;border-radius:22px;background:rgba(0,0,0,.22);border:1px solid rgba(255,244,220,.10)}.label{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted2);font-weight:800;margin-bottom:10px}
+input[type=range]{width:100%;margin-bottom:16px}.btn{width:100%;margin-top:10px;border:1px solid rgba(240,201,121,.55);background:radial-gradient(circle at 50% 0%,rgba(240,201,121,.20),transparent 55%),linear-gradient(180deg,rgba(216,162,77,.22),rgba(168,95,53,.14));color:#ffe6ae;padding:15px 18px;border-radius:999px;cursor:pointer;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 34px rgba(216,162,77,.16),inset 0 0 24px rgba(255,244,220,.05);transition:.25s ease}.btn:hover{transform:translateY(-1px);box-shadow:0 0 54px rgba(216,162,77,.24)}.btn.secondary{background:rgba(255,244,220,.055);color:var(--muted);border-color:rgba(255,244,220,.14);box-shadow:none}
+.formula{margin-top:22px;padding:16px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(255,244,220,.09);color:var(--muted);font-size:13px;line-height:1.65}.formula strong{color:var(--gold2)}
+.legend{margin-top:24px;display:grid;gap:13px}.legendItem{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 18px currentColor}.dot.mid{background:var(--orange)}.dot.high{background:var(--red)}
+.stage{position:relative;border-radius:34px;overflow:hidden;border:1px solid rgba(216,162,77,.20);background:radial-gradient(circle at 50% 50%,rgba(216,162,77,.10),transparent 42%),rgba(0,0,0,.22);box-shadow:var(--shadow)}canvas{display:block;width:100%;height:100%}
+.hudTop{position:absolute;top:22px;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.badge{border:1px solid rgba(240,201,121,.32);background:rgba(0,0,0,.32);border-radius:999px;padding:10px 14px;color:var(--gold2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;backdrop-filter:blur(12px)}.status{color:var(--muted);font-size:12px;text-align:right;line-height:1.5;max-width:290px}
+.timeline{position:absolute;left:26px;right:26px;bottom:24px;z-index:2;background:rgba(0,0,0,.36);border:1px solid rgba(255,244,220,.11);border-radius:22px;padding:16px 18px;backdrop-filter:blur(14px)}.timelineTop{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:12px}.bar{height:6px;background:rgba(255,244,220,.08);border-radius:999px;overflow:hidden}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--orange),var(--red));box-shadow:0 0 24px rgba(224,91,66,.5)}
+.metricGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.metric{padding:15px;border-radius:18px;background:rgba(0,0,0,.24);border:1px solid rgba(255,244,220,.09)}.metric b{display:block;font-size:24px;color:var(--gold2);margin-bottom:4px}.metric span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);font-weight:800}.list{margin-top:22px;display:grid;gap:10px}.company{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:16px;background:rgba(0,0,0,.20);border:1px solid rgba(255,244,220,.08);font-size:12px;color:var(--muted)}.company strong{color:var(--text)}.pd{color:var(--gold2);font-weight:800}.note{position:absolute;bottom:22px;left:24px;right:24px;color:var(--muted2);font-size:12px;line-height:1.55}
 @media(max-width:980px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:1fr;padding:14px}.stage{height:620px}.right{min-height:420px}}
 </style>
 </head>
@@ -149,164 +40,80 @@ canvas{display:block;width:100%;height:100%}
 <div class="app">
   <aside class="left card">
     <div class="kicker">Projeto de Rede de Relacionamentos</div>
-    <h1>Propagação estrutural de PD em contratos conectados.</h1>
-    <p class="subtitle">Protótipo visual com dados fictícios. A simulação mostra a probabilidade de inadimplência se deslocando pela rede econômica como um campo de risco.</p><div class="controlBlock">
-  <div class="label">Empresa de choque inicial</div>
-  <select id="shockSelect" class="shockSelect"></select>
-  <div class="label">Intensidade do choque</div>
-  <input id="shockRange" type="range" min="0.15" max="0.75" step="0.01" value="0.42" />
-  <button class="btn" id="playBtn">▶ Iniciar Propagação</button>
-  <button class="btn secondary" id="resetBtn">Resetar Campo</button>
-</div>
-
-<div class="legend">
-  <div class="legendItem"><span class="dot"></span> PD estrutural baixa / estável</div>
-  <div class="legendItem"><span class="dot mid"></span> Pressão probabilística em expansão</div>
-  <div class="legendItem"><span class="dot high"></span> Núcleo de contágio elevado</div>
-</div>
-
-  </aside>  <main class="stage">
-    <div class="hudTop">
-      <div class="badge">Observatório Dinâmico · Safra Recente</div>
-      <div class="status" id="statusText">Rede em repouso. Selecione um nó crítico e inicie a propagação.</div>
+    <h1>Campo sistêmico de PD em contratos conectados.</h1>
+    <p class="subtitle">Nesta versão não existe empresa de choque inicial. Todas as empresas já têm PD calculada e propagam risco simultaneamente pelas relações unilaterais.</p>
+    <div class="controlBlock">
+      <div class="label">Coeficiente de propagação estrutural</div>
+      <input id="lambdaRange" type="range" min="0.05" max="0.85" step="0.01" value="0.42" />
+      <div class="label">Amortecimento / preservação da PD própria</div>
+      <input id="alphaRange" type="range" min="0.20" max="0.95" step="0.01" value="0.68" />
+      <button class="btn" id="playBtn">▶ Iniciar Propagação</button>
+      <button class="btn secondary" id="resetBtn">Resetar Campo</button>
     </div>
+    <div class="formula"><strong>Ideia:</strong><br>PD própria de todos os nós → relações fornecedor/cliente ponderadas → propagação simultânea → PD estrutural ajustada.</div>
+    <div class="legend">
+      <div class="legendItem"><span class="dot"></span> PD estrutural baixa</div>
+      <div class="legendItem"><span class="dot mid"></span> Pressão recebida relevante</div>
+      <div class="legendItem"><span class="dot high"></span> Fragilidade sistêmica elevada</div>
+    </div>
+  </aside>
+  <main class="stage">
+    <div class="hudTop"><div class="badge">Propagação simultânea · Safra recente</div><div class="status" id="statusText">Campo em repouso. Todas as PDs estão carregadas como sinal inicial.</div></div>
     <canvas id="canvas"></canvas>
-    <div class="timeline">
-      <div class="timelineTop"><span id="phaseText">T0 · Campo latente</span><span id="timeText">0%</span></div>
-      <div class="bar"><div class="fill" id="fill"></div></div>
-    </div>
-  </main>  <aside class="right card">
-    <div class="kicker">Painel de propagação</div>
-    <h1 style="font-size:36px;max-width:260px">Risco como fenômeno de rede.</h1>
+    <div class="timeline"><div class="timelineTop"><span id="phaseText">T0 · PD própria carregada</span><span id="timeText">0%</span></div><div class="bar"><div class="fill" id="fill"></div></div></div>
+  </main>
+  <aside class="right card">
+    <div class="kicker">Painel sistêmico</div>
+    <h1 style="font-size:36px;max-width:260px">Contágio múltiplo, não evento único.</h1>
     <div class="metricGrid">
-      <div class="metric"><b id="m1">0</b><span>Nós afetados</span></div>
-      <div class="metric"><b id="m2">0.0%</b><span>PD média final</span></div>
-      <div class="metric"><b id="m3">0</b><span>Links ativados</span></div>
+      <div class="metric"><b id="m1">0</b><span>Nós impactados</span></div>
+      <div class="metric"><b id="m2">0.0%</b><span>PD média ajustada</span></div>
+      <div class="metric"><b id="m3">0</b><span>Links ativos</span></div>
       <div class="metric"><b id="m4">0.00</b><span>Pressão sistêmica</span></div>
     </div>
     <div class="list" id="companyList"></div>
-    <p class="note">A lógica visual é: PD própria entra como sinal inicial; relações ponderadas conduzem o fluxo; concentração e proximidade determinam a intensidade percebida.</p>
+    <p class="note">As setas representam relações unilaterais de contágio. A visualização mostra o campo resultante após todas as empresas emitirem e receberem pressão probabilística ao mesmo tempo.</p>
   </aside>
-</div><script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-let W=0,H=0,playing=false,progress=0,shockNode='KAPPA',shock=0.42;
+</div>
+<script>
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');let W=0,H=0,playing=false,progress=0,lambda=.42,alpha=.68;
 const nodes=[
- {id:'ALFA',name:'Alfa Foods',x:.22,y:.30,pd:.032,sector:'Alimentos'},
- {id:'BETA',name:'Beta Log',x:.42,y:.22,pd:.061,sector:'Logística'},
- {id:'GAMA',name:'Gama Tech',x:.66,y:.28,pd:.024,sector:'Tecnologia'},
- {id:'DELTA',name:'Delta Parts',x:.78,y:.48,pd:.083,sector:'Autopeças'},
- {id:'EPSI',name:'Epsilon Retail',x:.58,y:.54,pd:.047,sector:'Varejo'},
- {id:'ZETA',name:'Zeta Serviços',x:.35,y:.56,pd:.116,sector:'Serviços'},
- {id:'THETA',name:'Theta Agro',x:.18,y:.66,pd:.039,sector:'Agro'},
- {id:'IOTA',name:'Iota Saúde',x:.50,y:.76,pd:.027,sector:'Saúde'},
- {id:'KAPPA',name:'Kappa Indústria',x:.72,y:.74,pd:.148,sector:'Indústria'},
- {id:'OMEGA',name:'Omega Energia',x:.30,y:.82,pd:.019,sector:'Energia'},
- {id:'SIGMA',name:'Sigma Distrib.',x:.84,y:.32,pd:.072,sector:'Distribuição'},
- {id:'NOVA',name:'Nova Farma',x:.12,y:.45,pd:.044,sector:'Farma'}
+{id:'S001',name:'Sacado Alfa',x:.20,y:.30,pd:.032,sector:'Sacado'}, {id:'S002',name:'Sacado Beta',x:.42,y:.22,pd:.061,sector:'Sacado'},
+{id:'S003',name:'Sacado Gama',x:.66,y:.28,pd:.024,sector:'Sacado'}, {id:'S004',name:'Sacado Delta',x:.78,y:.48,pd:.083,sector:'Sacado'},
+{id:'F001',name:'Fornecedor Zeta',x:.35,y:.56,pd:.116,sector:'Fornecedor'}, {id:'F002',name:'Fornecedor Theta',x:.18,y:.66,pd:.039,sector:'Fornecedor'},
+{id:'F003',name:'Fornecedor Iota',x:.50,y:.76,pd:.027,sector:'Fornecedor'}, {id:'F004',name:'Fornecedor Kappa',x:.72,y:.74,pd:.148,sector:'Fornecedor'},
+{id:'F005',name:'Fornecedor Omega',x:.30,y:.82,pd:.019,sector:'Fornecedor'}, {id:'S005',name:'Sacado Sigma',x:.84,y:.32,pd:.072,sector:'Sacado'},
+{id:'F006',name:'Fornecedor Nova',x:.12,y:.45,pd:.044,sector:'Fornecedor'}, {id:'S006',name:'Sacado Épsilon',x:.58,y:.54,pd:.047,sector:'Sacado'}
 ];
+// Relações unilaterais: risco do sacado contamina fornecedor quando o fornecedor depende economicamente daquele sacado.
 const edges=[
- ['ALFA','BETA',.48],['BETA','GAMA',.32],['GAMA','DELTA',.38],['DELTA','EPSI',.62],['EPSI','ZETA',.44],['ZETA','ALFA',.25],
- ['THETA','ALFA',.55],['THETA','NOVA',.36],['NOVA','ZETA',.29],['BETA','EPSI',.41],['EPSI','IOTA',.33],['IOTA','KAPPA',.52],
- ['KAPPA','DELTA',.64],['KAPPA','SIGMA',.71],['SIGMA','GAMA',.47],['OMEGA','THETA',.28],['OMEGA','IOTA',.22],['ZETA','OMEGA',.31],
- ['SIGMA','EPSI',.37],['DELTA','KAPPA',.26]
+['S001','F001',.48],['S002','F001',.32],['S003','F004',.38],['S004','F004',.62],['S006','F003',.44],['S005','F004',.71],
+['S001','F002',.55],['S002','F006',.36],['S006','F001',.29],['S002','F003',.41],['S006','F004',.33],['S004','F001',.52],
+['S005','F003',.47],['S003','F006',.28],['S001','F005',.22],['S006','F005',.31],['S005','F001',.37],['S004','F002',.26]
 ].map(e=>({from:e[0],to:e[1],w:e[2]}));
-
-const sel=document.getElementById('shockSelect');
-nodes.forEach(n=>{const o=document.createElement('option');o.value=n.id;o.textContent=`${n.name} · PD ${(n.pd*100).toFixed(1)}%`; if(n.id==='KAPPA')o.selected=true; sel.appendChild(o)});
-sel.onchange=e=>{shockNode=e.target.value;reset()};
-document.getElementById('shockRange').oninput=e=>{shock=parseFloat(e.target.value)};
-document.getElementById('playBtn').onclick=()=>{playing=!playing;document.getElementById('playBtn').textContent=playing?'Ⅱ Pausar Propagação':'▶ Iniciar Propagação';};
-document.getElementById('resetBtn').onclick=reset;
-
-function resize(){const r=canvas.parentElement.getBoundingClientRect();W=canvas.width=r.width*devicePixelRatio;H=canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height;}
-window.addEventListener('resize',resize);resize();
-function reset(){progress=0;playing=false;document.getElementById('playBtn').textContent='▶ Iniciar Propagação';}
-function dist(a,b){return Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)}
-function influence(n){
- const source=nodes.find(x=>x.id===shockNode);
- let d=dist(source,n)/Math.max(W,H);
- let base=Math.max(0,1-d*1.95);
- let wave=Math.sin((progress*5.8-d*7.5));
- let arrival=smoothstep(d*.85,d*.85+.28,progress);
- let linked=pathAffinity(source.id,n.id);
- return Math.min(.98,(n.pd*1.2)+(shock*base*arrival*(.45+linked*.75))+(Math.max(0,wave)*.08*arrival));
+document.getElementById('lambdaRange').oninput=e=>{lambda=parseFloat(e.target.value);};document.getElementById('alphaRange').oninput=e=>{alpha=parseFloat(e.target.value);};
+document.getElementById('playBtn').onclick=()=>{playing=!playing;document.getElementById('playBtn').textContent=playing?'Ⅱ Pausar Propagação':'▶ Iniciar Propagação';};document.getElementById('resetBtn').onclick=reset;
+function resize(){const r=canvas.parentElement.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height}window.addEventListener('resize',resize);resize();
+function reset(){progress=0;playing=false;document.getElementById('playBtn').textContent='▶ Iniciar Propagação'}
+function sigmoid(x){return 1/(1+Math.exp(-x))}function logit(p){p=Math.min(.98,Math.max(.002,p));return Math.log(p/(1-p))}function smoothstep(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+function computeVals(){
+ const base={};nodes.forEach(n=>base[n.id]=n.pd);
+ const incoming={};nodes.forEach(n=>incoming[n.id]=0);
+ edges.forEach(e=>{incoming[e.to]+=e.w*logit(base[e.from]);});
+ const vals={};nodes.forEach(n=>{const structural=sigmoid(alpha*logit(n.pd)+(1-alpha)*lambda*incoming[n.id]);vals[n.id]=n.pd+(structural-n.pd)*smoothstep(0,1,progress);});
+ return vals;
 }
-function pathAffinity(a,b){
- if(a===b)return 1;
- let score=0;
- edges.forEach(e=>{if(e.from===a&&e.to===b)score=Math.max(score,e.w); if(e.to===a&&e.from===b)score=Math.max(score,e.w*.55)});
- edges.forEach(e1=>{if(e1.from===a){edges.forEach(e2=>{if(e2.from===e1.to&&e2.to===b)score=Math.max(score,e1.w*e2.w*.65)})}});
- return score;
+function color(v){if(v>.18)return `rgba(224,91,66,${.60+v})`;if(v>.08)return `rgba(223,141,60,${.52+v*1.2})`;return `rgba(127,185,130,${.36+v*2.2})`}
+function drawArrow(ax,ay,bx,by,alphaLine,w){
+ const mx=(ax+bx)/2,my=(ay+by)/2-22*Math.sin((ax+by)/360);ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(mx,my,bx,by);ctx.strokeStyle=`rgba(216,162,77,${alphaLine})`;ctx.lineWidth=1+w*3;ctx.stroke();
+ const t=.82,px=(1-t)*(1-t)*ax+2*(1-t)*t*mx+t*t*bx,py=(1-t)*(1-t)*ay+2*(1-t)*t*my+t*t*by;const ang=Math.atan2(by-my,bx-mx);ctx.save();ctx.translate(px,py);ctx.rotate(ang);ctx.fillStyle=`rgba(240,201,121,${alphaLine+.08})`;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-4);ctx.lineTo(-3,0);ctx.lineTo(-5,4);ctx.closePath();ctx.fill();ctx.restore();
 }
-function smoothstep(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
-function color(v){
- if(v>.42)return `rgba(224,91,66,${.65+v*.3})`;
- if(v>.20)return `rgba(223,141,60,${.55+v*.45})`;
- return `rgba(127,185,130,${.38+v*.35})`;
-}
-function draw(){
- ctx.clearRect(0,0,W,H);
- ctx.save();
- ctx.globalCompositeOperation='lighter';
- for(let i=0;i<5;i++){
-  ctx.beginPath();ctx.arc(W*.5,H*.53,120+i*80+Math.sin(Date.now()/1200+i)*8,0,Math.PI*2);ctx.strokeStyle=`rgba(216,162,77,${.012-i*.001})`;ctx.lineWidth=1;ctx.stroke();
- }
- ctx.restore();
- const vals={};nodes.forEach(n=>vals[n.id]=influence(n));
- edges.forEach(e=>{
-  const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);
-  const ax=a.x*W,ay=a.y*H,bx=b.x*W,by=b.y*H;
-  const v=(vals[a.id]+vals[b.id])/2;
-  const active=smoothstep(.05,.88,progress)*pathAffinity(shockNode,b.id);
-  ctx.beginPath();ctx.moveTo(ax,ay);
-  const mx=(ax+bx)/2,my=(ay+by)/2-28*Math.sin((ax+by)/400);
-  ctx.quadraticCurveTo(mx,my,bx,by);
-  ctx.strokeStyle=`rgba(216,162,77,${.08+e.w*.12+active*.22})`;
-  ctx.lineWidth=1+e.w*2.2+active*2.8;
-  ctx.stroke();
-  if(active>.05){
-    const t=(performance.now()/1100*e.w+progress*2)%1;
-    const px=(1-t)*(1-t)*ax+2*(1-t)*t*mx+t*t*bx;
-    const py=(1-t)*(1-t)*ay+2*(1-t)*t*my+t*t*by;
-    const g=ctx.createRadialGradient(px,py,0,px,py,18+active*22);
-    g.addColorStop(0,`rgba(255,214,130,${.55*active})`);g.addColorStop(1,'rgba(255,214,130,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,22+active*20,0,Math.PI*2);ctx.fill();
-  }
- });
- nodes.forEach(n=>{
-  const x=n.x*W,y=n.y*H,v=vals[n.id];
-  const r=9+v*22+(n.id===shockNode?5:0);
-  const halo=ctx.createRadialGradient(x,y,0,x,y,r*4.8);
-  halo.addColorStop(0,color(v));halo.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*4.8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=color(v);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=n.id===shockNode?'rgba(255,235,180,.95)':'rgba(255,235,180,.38)';ctx.lineWidth=n.id===shockNode?2.5:1.2;ctx.stroke();
-  ctx.fillStyle='rgba(247,237,221,.92)';ctx.font='600 11px Inter';ctx.fillText(n.id,x+r+8,y+4);
-  ctx.fillStyle='rgba(216,162,77,.82)';ctx.font='800 10px Inter';ctx.fillText(`${(v*100).toFixed(1)}%`,x+r+8,y+18);
- });
- updateHUD(vals);
- if(playing){progress+=0.0038;if(progress>=1){progress=1;playing=false;document.getElementById('playBtn').textContent='▶ Reexecutar Propagação';}}
- requestAnimationFrame(draw);
-}
-function updateHUD(vals){
- const affected=Object.values(vals).filter(v=>v>.15).length;
- const avg=Object.values(vals).reduce((a,b)=>a+b,0)/nodes.length;
- const links=edges.filter(e=>pathAffinity(shockNode,e.to)*progress>.08).length;
- const pressure=Object.values(vals).reduce((a,b)=>a+b*b,0).toFixed(2);
- document.getElementById('m1').textContent=affected;
- document.getElementById('m2').textContent=(avg*100).toFixed(1)+'%';
- document.getElementById('m3').textContent=links;
- document.getElementById('m4').textContent=pressure;
- document.getElementById('fill').style.width=(progress*100).toFixed(0)+'%';
- document.getElementById('timeText').textContent=(progress*100).toFixed(0)+'%';
- const phases=['T0 · Campo latente','T1 · Choque inicial','T2 · Ativação de vínculos','T3 · Contágio em clusters','T4 · Pressão sistêmica','T5 · Equilíbrio propagado'];
- document.getElementById('phaseText').textContent=phases[Math.min(5,Math.floor(progress*6))];
- const s=nodes.find(n=>n.id===shockNode).name;
- document.getElementById('statusText').textContent=progress===0?`Rede em repouso. Nó de choque selecionado: ${s}.`:`Propagando PD estrutural a partir de ${s}. Pressão média: ${(avg*100).toFixed(1)}%.`;
- const top=[...nodes].sort((a,b)=>vals[b.id]-vals[a.id]).slice(0,5);
- document.getElementById('companyList').innerHTML=top.map(n=>`<div class="company"><div><strong>${n.name}</strong><br>${n.sector}</div><div class="pd">${(vals[n.id]*100).toFixed(1)}%</div></div>`).join('');
-}
+function draw(){ctx.clearRect(0,0,W,H);const vals=computeVals();ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(W*.5,H*.53,120+i*80+Math.sin(Date.now()/1200+i)*8,0,Math.PI*2);ctx.strokeStyle=`rgba(216,162,77,${.012-i*.001})`;ctx.lineWidth=1;ctx.stroke()}ctx.restore();
+ edges.forEach(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to);const ax=a.x*W,ay=a.y*H,bx=b.x*W,by=b.y*H;const active=smoothstep(.02,.8,progress)*(vals[a.id]+vals[b.id])*3;drawArrow(ax,ay,bx,by,.07+e.w*.14+active*.16,e.w);if(progress>.04){const t=(performance.now()/900*e.w+progress*2)%1;const mx=(ax+bx)/2,my=(ay+by)/2-22*Math.sin((ax+by)/360);const px=(1-t)*(1-t)*ax+2*(1-t)*t*mx+t*t*bx,py=(1-t)*(1-t)*ay+2*(1-t)*t*my+t*t*by;const g=ctx.createRadialGradient(px,py,0,px,py,12+active*18);g.addColorStop(0,`rgba(255,214,130,${Math.min(.6,active)})`);g.addColorStop(1,'rgba(255,214,130,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,18+active*16,0,Math.PI*2);ctx.fill();}});
+ nodes.forEach(n=>{const x=n.x*W,y=n.y*H,v=vals[n.id],delta=Math.max(0,v-n.pd),r=9+v*34;const halo=ctx.createRadialGradient(x,y,0,x,y,r*(4+delta*20));halo.addColorStop(0,color(v));halo.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*(4+delta*20),0,Math.PI*2);ctx.fill();ctx.fillStyle=color(v);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=n.sector==='Sacado'?'rgba(255,235,180,.78)':'rgba(168,95,53,.85)';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='rgba(247,237,221,.92)';ctx.font='700 11px Inter';ctx.fillText(n.id,x+r+8,y+4);ctx.fillStyle='rgba(216,162,77,.86)';ctx.font='800 10px Inter';ctx.fillText(`${(v*100).toFixed(1)}%`,x+r+8,y+18);});
+ updateHUD(vals);if(playing){progress+=0.004;if(progress>=1){progress=1;playing=false;document.getElementById('playBtn').textContent='▶ Reexecutar Propagação'}}requestAnimationFrame(draw)}
+function updateHUD(vals){const affected=nodes.filter(n=>vals[n.id]-n.pd>.006).length;const avg=Object.values(vals).reduce((a,b)=>a+b,0)/nodes.length;const links=edges.filter(e=>progress*e.w>.1).length;const pressure=Object.values(vals).reduce((a,b)=>a+b*b,0).toFixed(2);document.getElementById('m1').textContent=affected;document.getElementById('m2').textContent=(avg*100).toFixed(1)+'%';document.getElementById('m3').textContent=links;document.getElementById('m4').textContent=pressure;document.getElementById('fill').style.width=(progress*100).toFixed(0)+'%';document.getElementById('timeText').textContent=(progress*100).toFixed(0)+'%';const phases=['T0 · PD própria carregada','T1 · Relações ponderadas ativadas','T2 · Pressão recebida por fornecedores','T3 · Campo sistêmico em difusão','T4 · PD estrutural consolidando','T5 · Equilíbrio propagado'];document.getElementById('phaseText').textContent=phases[Math.min(5,Math.floor(progress*6))];document.getElementById('statusText').textContent=progress===0?'Campo em repouso. Todas as PDs estão carregadas como sinal inicial.':`Propagação simultânea em execução. Coeficiente estrutural ${(lambda).toFixed(2)}; preservação da PD própria ${(alpha).toFixed(2)}.`;const top=[...nodes].sort((a,b)=>vals[b.id]-vals[a.id]).slice(0,5);document.getElementById('companyList').innerHTML=top.map(n=>`<div class="company"><div><strong>${n.name}</strong><br>${n.sector} · PD própria ${(n.pd*100).toFixed(1)}%</div><div class="pd">${(vals[n.id]*100).toFixed(1)}%</div></div>`).join('')}
 draw();
-</script></body>
+</script>
+</body>
 </html>
