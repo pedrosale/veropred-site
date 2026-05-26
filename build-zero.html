@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Build Zero</title>
+    <title>Espaço Central — Build Zero</title>
     <style>
-        /* Ajuste no CSS: overflow centralizado corretamente */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body, html { width: 100%; height: 100%; background-color: #030508; cursor: none; overflow: hidden; }
         canvas { display: block; width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
@@ -24,7 +23,7 @@
     <canvas id="world"></canvas>
 
     <script>
-        // --- CONFIGURAÇÃO DO MUNDO E CÂMERA IMÓVEL ---
+        // --- 1. CONFIGURAÇÃO DO MUNDO E CÂMERA IMÓVEL ---
         const canvas = document.getElementById('world');
         const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -42,7 +41,7 @@
         camera.position.set(0, 1.65, 8);
         camera.lookAt(0, 1.25, -2);
 
-        // --- ILUMINAÇÃO CIRÚRGICA ---
+        // --- 2. ILUMINAÇÃO CIRÚRGICA ---
         const luzSol = new THREE.DirectionalLight('#ffe6cc', 1.8);
         luzSol.castShadow = true;
         luzSol.shadow.mapSize.width = 2048;
@@ -53,7 +52,7 @@
         const luzAmbiente = new THREE.AmbientLight('#0f1524', 0.5);
         scene.add(luzAmbiente);
 
-        // --- MATERIALIDADE ---
+        // --- 3. MATERIALIDADE (SAIBRO, LINHAS E CONCRETO) ---
         const saibroGeo = new THREE.PlaneGeometry(60, 60);
         const saibroMat = new THREE.MeshStandardMaterial({ color: 0x24110b, roughness: 0.95, metalness: 0.05 });
         const saibro = new THREE.Mesh(saibroGeo, saibroMat);
@@ -63,8 +62,8 @@
 
         const materialLinha = new THREE.MeshStandardMaterial({ color: 0x473d38, roughness: 0.9 });
         function criarLinha(w, d, x, z) {
-            const staticLinhaGeo = new THREE.PlaneGeometry(w, d);
-            const linha = new THREE.Mesh(staticLinhaGeo, materialLinha);
+            const linhaGeo = new THREE.PlaneGeometry(w, d);
+            const linha = new THREE.Mesh(linhaGeo, materialLinha);
             linha.rotation.x = -Math.PI / 2;
             linha.position.set(x, 0.002, z);
             linha.receiveShadow = true;
@@ -80,10 +79,12 @@
         canvasConcreto.width = 512; canvasConcreto.height = 512;
         const ctx = canvasConcreto.getContext('2d');
         ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 512, 512);
-        for(let i=0; i<512; i+=32) { ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(0, i, 512, 2); }
-        for(let i=0; i<1000; i++) {
+        for(let i = 0; i < 512; i += 32) { 
+            ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(0, i, 512, 2); 
+        }
+        for(let i = 0; i < 1000; i++) {
             ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
-            ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+            ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
         }
         const texturaConcreto = new THREE.CanvasTexture(canvasConcreto);
         const monolitoMat = new THREE.MeshStandardMaterial({ 
@@ -128,7 +129,7 @@
         mar.position.set(-44, -0.1, -10);
         scene.add(mar);
 
-        // --- PARTÍCULAS ATMOSFÉRICAS ---
+        // --- 4. PARTÍCULAS ATMOSFÉRICAS ---
         const contagemParticulas = 400;
         const particulasGeo = new THREE.BufferGeometry();
         const posicoes = new Float32Array(contagemParticulas * 3);
@@ -158,7 +159,7 @@
             particulasGeo.attributes.position.needsUpdate = true;
         }
 
-        // --- MICROINTERAÇÃO DA LUZ ---
+        // --- 5. MICROINTERAÇÃO DA LUZ ---
         let interacaoAlvoY = 0.3;
         let interacaoAtualY = 0.3;
 
@@ -181,56 +182,85 @@
             interacaoAlvoY = e.touches[0].clientY / window.innerHeight;
         }, { passive: false });
 
-        // --- ÁUDIO ESPACIAL (VENTO REAL) ---
+        // --- 6. ÁUDIO ESPACIAL (VENTO REAL) — VERSÃO BLINDADA ---
         let contextoAudio;
 
         function inicializarAudioEspacial() {
-            if (contextoAudio) return;
-            contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-            
-            const tamanhoBuffer = 2 * contextoAudio.sampleRate;
-            const bufferRuido = contextoAudio.createBuffer(1, tamanhoBuffer, contextoAudio.sampleRate);
-            const dados = bufferRuido.getChannelData(0);
-            
-            let ultimoOut = 0.0;
-            for (let i = 0; i < tamanhoBuffer; i++) {
-                const branco = Math.random() * 2 - 1;
-                dados[i] = (ultimoOut + (0.02 * branco)) / 1.02;
-                ultimoOut = dados[i];
-                dados[i] *= 3.5;
+            try {
+                if (contextoAudio) return;
+                
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                
+                contextoAudio = new AudioContextClass();
+                
+                if (contextoAudio.state === 'suspended') {
+                    contextoAudio.resume();
+                }
+
+                const tamanhoBuffer = 2 * contextoAudio.sampleRate;
+                const bufferRuido = contextoAudio.createBuffer(1, tamanhoBuffer, contextoAudio.sampleRate);
+                const dados = bufferRuido.getChannelData(0);
+                
+                let ultimoOut = 0.0;
+                for (let i = 0; i < tamanhoBuffer; i++) {
+                    const branco = Math.random() * 2 - 1;
+                    dados[i] = (ultimoOut + (0.02 * branco)) / 1.02;
+                    ultimoOut = dados[i];
+                    dados[i] *= 3.5;
+                }
+                
+                const fonteVento = contextoAudio.createBufferSource();
+                fonteVento.buffer = bufferRuido;
+                fonteVento.loop = true;
+                
+                const filtroGrave = contextoAudio.createBiquadFilter();
+                filtroGrave.type = 'lowpass';
+                filtroGrave.frequency.setValueAtTime(75, contextoAudio.currentTime);
+                
+                const ganhoVento = contextoAudio.createGain();
+                ganhoVento.gain.setValueAtTime(0.25, contextoAudio.currentTime);
+                
+                fonteVento.connect(filtroGrave);
+                filtroGrave.connect(ganhoVento);
+                ganhoVento.connect(contextoAudio.destination);
+                
+                fonteVento.start();
+                
+                const elementoInstrucao = document.getElementById('instrucao');
+                if (elementoInstrucao) {
+                    elementoInstrucao.style.opacity = '0';
+                    setTimeout(() => elementoInstrucao.remove(), 3000);
+                }
+                
+            } catch (erro) {
+                if (contextoAudio) {
+                    const oscFallback = contextoAudio.createOscillator();
+                    const ganhoFallback = contextoAudio.createGain();
+                    oscFallback.frequency.setValueAtTime(60, contextoAudio.currentTime);
+                    ganhoFallback.gain.setValueAtTime(0.1, contextoAudio.currentTime);
+                    oscFallback.connect(ganhoFallback);
+                    ganhoFallback.connect(contextoAudio.destination);
+                    oscFallback.start();
+                }
             }
-            
-            const fonteVento = contextoAudio.createBufferSource();
-            fonteVento.buffer = bufferRuido;
-            fonteVento.loop = true;
-            
-            const filtroGrave = contextoAudio.createBiquadFilter();
-            filtroGrave.type = 'lowpass';
-            filtroGrave.frequency.setValueAtTime(75, contextoAudio.currentTime);
-            
-            const ganhoVento = contextoAudio.createGain();
-            ganhoVento.gain.setValueAtTime(0.25, Hills = contextoAudio.currentTime);
-            
-            fonteVento.connect(filtroGrave);
-            filtroGrave.connect(ganhoVento);
-            ganhoVento.connect(contextoAudio.destination);
-            
-            fonteVento.start();
-            document.getElementById('instrucao').style.opacity = '0';
         }
 
         window.addEventListener('click', inicializarAudioEspacial);
-        window.addEventListener('touchstart', inicializarAudioEspacial);
+        window.addEventListener('touchstart', inicializarAudioEspacial, { passive: true });
 
-        // --- LOOP DE EXECUÇÃO ---
+        // --- 7. LOOP DE EXECUÇÃO ---
         const clock = new THREE.Clock();
 
         function renderLoop() {
             requestAnimationFrame(renderLoop);
-            marMat.uniforms.uTime.value = clock.getElapsedTime();
-            animarParticulas();
-            atualizarLuzESombras();
-            renderer.render(scene, camera);
+            
+            try {
+                marMat.uniforms.uTime.value = clock.getElapsedTime();
+                animarParticulas();
+                atualizarLuzESombras();
+                renderer.render(scene, camera);
+            } catch (erroRender) {}
         }
 
         window.addEventListener('resize', () => {
