@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Espaço Central — Build Zero</title>
+    <title>Espaço Central — Build Zero (Diagnóstico)</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body, html { width: 100%; height: 100%; background-color: #030508; cursor: none; overflow: hidden; }
+        body, html { width: 100%; height: 100%; background-color: #1b2633; cursor: none; overflow: hidden; }
         canvas { display: block; width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; z-index: 1; }
         
         #instrucao {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            color: rgba(255, 255, 255, 0.15); font-family: monospace; font-size: 10px;
+            color: rgba(255, 255, 255, 0.35); font-family: monospace; font-size: 10px;
             letter-spacing: 4px; text-transform: uppercase; z-index: 10; pointer-events: none;
             transition: opacity 3s ease; text-align: center;
         }
@@ -34,33 +34,33 @@
         renderer.toneMappingExposure = 1.0;
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#080d14');
-        scene.fog = new THREE.FogExp2('#080d14', 0.02);
+        scene.background = new THREE.Color('#1b2633');
+        scene.fog = new THREE.FogExp2('#1b2633', 0.012);
 
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 1.65, 8);
         camera.lookAt(0, 1.25, -2);
 
         // --- 2. ILUMINAÇÃO CIRÚRGICA ---
-        const luzSol = new THREE.DirectionalLight('#ffe6cc', 1.8);
+        const luzSol = new THREE.DirectionalLight('#ffe6cc', 3.5);
         luzSol.castShadow = true;
         luzSol.shadow.mapSize.width = 2048;
         luzSol.shadow.mapSize.height = 2048;
         luzSol.shadow.bias = -0.0005;
         scene.add(luzSol);
 
-        const luzAmbiente = new THREE.AmbientLight('#0f1524', 0.5);
+        const luzAmbiente = new THREE.AmbientLight('#8fa0b8', 1.2);
         scene.add(luzAmbiente);
 
-        // --- 3. MATERIALIDADE (SAIBRO, LINHAS E CONCRETO) ---
+        // --- 3. MATERIALIDADE ---
         const saibroGeo = new THREE.PlaneGeometry(60, 60);
-        const saibroMat = new THREE.MeshStandardMaterial({ color: 0x24110b, roughness: 0.95, metalness: 0.05 });
+        const saibroMat = new THREE.MeshStandardMaterial({ color: 0x5a2a16, roughness: 0.95, metalness: 0.05 });
         const saibro = new THREE.Mesh(saibroGeo, saibroMat);
         saibro.rotation.x = -Math.PI / 2;
         saibro.receiveShadow = true;
         scene.add(saibro);
 
-        const materialLinha = new THREE.MeshStandardMaterial({ color: 0x473d38, roughness: 0.9 });
+        const materialLinha = new THREE.MeshStandardMaterial({ color: 0x7a6d65, roughness: 0.9 });
         function criarLinha(w, d, x, z) {
             const linhaGeo = new THREE.PlaneGeometry(w, d);
             const linha = new THREE.Mesh(linhaGeo, materialLinha);
@@ -88,19 +88,15 @@
         }
         const texturaConcreto = new THREE.CanvasTexture(canvasConcreto);
         const monolitoMat = new THREE.MeshStandardMaterial({ 
-            color: 0x1f2429, roughness: 0.85, metalness: 0.1, bumpMap: texturaConcreto, bumpScale: 0.02
+            color: 0x3a4146, roughness: 0.85, metalness: 0.1, bumpMap: texturaConcreto, bumpScale: 0.02
         });
         const monolito = new THREE.Mesh(monolitoGeo, monolitoMat);
-        monolito.position.set(6, 4, -2);
+        
+        // Ajuste de Diagnóstico: Monólito posicionado de forma proeminente no centro-direita
+        monolito.position.set(2.8, 4, -2);
         monolito.castShadow = true;
         monolito.receiveShadow = true;
         scene.add(monolito);
-
-        const fundoGeo = new THREE.PlaneGeometry(100, 40);
-        const fundoMat = new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 1.0 });
-        const fundo = new THREE.Mesh(fundoGeo, fundoMat);
-        fundo.position.set(0, 10, -20);
-        scene.add(fundo);
 
         const marGeo = new THREE.PlaneGeometry(80, 80, 64, 64);
         const marMat = new THREE.ShaderMaterial({
@@ -119,7 +115,7 @@
             fragmentShader: `
                 varying vec3 vPosition;
                 void main() {
-                    vec3 corMar = vec3(0.04, 0.07, 0.11);
+                    vec3 corMar = vec3(0.12, 0.18, 0.25);
                     gl_FragColor = vec4(corMar, 1.0);
                 }
             `
@@ -142,7 +138,7 @@
             velocidades[i/3] = 0.3 + Math.random() * 0.5;
         }
         particulasGeo.setAttribute('position', new THREE.BufferAttribute(posicoes, 3));
-        const particulasMat = new THREE.PointsMaterial({ color: 0x3d1d14, size: 0.012, transparent: true, opacity: 0.35 });
+        const particulasMat = new THREE.PointsMaterial({ color: 0x6e3624, size: 0.015, transparent: true, opacity: 0.4 });
         const nuvemPoeira = new THREE.Points(particulasGeo, particulasMat);
         scene.add(nuvemPoeira);
 
@@ -170,7 +166,7 @@
             const posY = Math.sin(anguloRad) * 18.0;
 
             luzSol.position.set(posX, posY, -4.0);
-            luzSol.intensity = (1.7 + Math.sin(Date.now() * 0.0003) * 0.04) * (1.1 - interacaoAtualY * 0.4);
+            luzSol.intensity = (3.5 + Math.sin(Date.now() * 0.0003) * 0.08) * (1.1 - interacaoAtualY * 0.4);
         }
 
         window.addEventListener('mousemove', (e) => {
@@ -182,7 +178,7 @@
             interacaoAlvoY = e.touches[0].clientY / window.innerHeight;
         }, { passive: false });
 
-        // --- 6. ÁUDIO ESPACIAL (VENTO REAL) — VERSÃO BLINDADA ---
+        // --- 6. ÁUDIO ESPACIAL (VENTO REAL) ---
         let contextoAudio;
 
         function inicializarAudioEspacial() {
